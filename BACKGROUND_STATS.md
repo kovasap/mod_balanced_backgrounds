@@ -1,6 +1,8 @@
 # Background Stats
 
-This document lists every case-by-case background stat modifier and starting pending level-up range implemented in [`mod_balanced_backgrounds/config/background_stats.nut`](mod_balanced_backgrounds/config/background_stats.nut).
+<!-- Generated automatically by generate_background_stats.py from mod_balanced_backgrounds/config/background_stats.nut and params.nut. Do not edit manually. -->
+
+This document lists every case-by-case background stat modifier and starting extra level-up range implemented in [`mod_balanced_backgrounds/config/background_stats.nut`](mod_balanced_backgrounds/config/background_stats.nut).
 
 ## Baseline (Apprentice / Human Base)
 
@@ -20,9 +22,9 @@ All backgrounds receive a global **`+7/+7`** bonus to **Resolve** and **Ranged S
 ### Notes
 
 - **Sections**:
-  1. [Base Stat Ranges](#base-stat-ranges) — actual in-game Level-1 Min / Max stat rolls for every background.
-  2. [Stat Modifiers Relative to Unmodded](#stat-modifiers-relative-to-unmodded) — exact Min / Max delta (`with mod − without mod`, including the global `+7/+7` Resolve and Ranged Skill bonus).
-  3. [Changes vs. Vanilla / Mod Base](#changes-vs-vanilla--mod-base) — concise summary of each background's relative-to-Apprentice modifier changes (`old → new`, prior to the global `+7/+7` shift).
+  1. [Base Stat Ranges](#base-stat-ranges) — actual in-game Level-1 Min / Max stat rolls for every background, with extra starting level-ups (`Extra Lvls`) in the final column.
+  2. [Stat Deltas Relative to Apprentice](#stat-deltas-relative-to-apprentice) — exact Min / Max modifiers relative to the Balanced Backgrounds Apprentice baseline above (Apprentice = `0` across all stats), with extra starting level-ups (`Extra Lvls`) in the final column.
+  3. [Changes vs. Vanilla / Mod Base](#changes-vs-vanilla--mod-base) — concise summary of each background's relative-to-Apprentice modifier changes (`old → new`, prior to the global `+7/+7` Res and `+7/+7` RAtk shift).
 - **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's modifiers automatically.
 - **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual.
 - **Origin starts**: Day-1 Origin starting brothers keep their scenario starting levels.
@@ -36,7 +38,7 @@ Actual in-game Level-1 Min and Max stat rolls (with the starting pending level-u
 
 ### Vanilla Backgrounds (Hireable)
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Adventurous Noble** | 48 | 58 | 90 | 102 | 47 | 57 | 100 | 110 | 51 | 61 | 35 | 45 | 2 | 7 | -6 | 0 | +2-+5 |
 | **Anatomist** | 46 | 56 | 87 | 95 | 45 | 55 | 100 | 110 | 51 | 61 | 43 | 53 | 0 | 5 | 0 | 5 | 0 |
@@ -106,7 +108,7 @@ Actual in-game Level-1 Min and Max stat rolls (with the starting pending level-u
 
 ### Vanilla Event & Origin Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Belly Dancer** | 46 | 56 | 86 | 96 | 33 | 43 | 112 | 122 | 52 | 62 | 42 | 52 | 2 | 7 | 2 | 7 | 0 |
 | **Companion (1H / Southern)** | 50 | 60 | 92 | 102 | 42 | 51 | 100 | 110 | 50 | 60 | 41 | 51 | 2 | 7 | 1 | 6 | 0 |
@@ -127,14 +129,14 @@ Actual in-game Level-1 Min and Max stat rolls (with the starting pending level-u
 
 ### Reforged Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Old Swordmaster** | 45 | 55 | 85 | 95 | 47 | 57 | 92 | 102 | 53 | 63 | 34 | 44 | 4 | 10 | 0 | 5 | +2 |
 | **Renowned Swordmaster** | 46 | 56 | 90 | 100 | 43 | 53 | 106 | 115 | 52 | 62 | 34 | 44 | 3 | 9 | -4 | 1 | +2-+5 |
 
 ### More Backgrounds & Events (XBE) Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Arbalester** | 47 | 60 | 93 | 103 | 37 | 47 | 100 | 110 | 47 | 57 | 44 | 55 | 0 | 5 | 0 | 7 | +1-+3 |
 | **Atilliator** | 50 | 60 | 88 | 100 | 35 | 47 | 103 | 113 | 47 | 57 | 44 | 55 | 0 | 5 | 2 | 7 | 0 |
@@ -175,148 +177,148 @@ Actual in-game Level-1 Min and Max stat rolls (with the starting pending level-u
 
 ---
 
-## Stat Modifiers Relative to Unmodded
+## Stat Deltas Relative to Apprentice
 
-Difference between each stat's Min and Max roll **with this mod** vs. **without this mod** (including the global `+7/+7` Resolve and Ranged Skill bonus), with starting pending level-ups in the last column.
+Per-background Min and Max stat modifiers relative to the Balanced Backgrounds Apprentice baseline (`HP 50–60`, `Fat 90–100`, `Res 37–47`, `Ini 100–110`, `MAtk 47–57`, `RAtk 39–49`, `MDef 0–5`, `RDef 0–5`), with starting pending level-ups in the last column.
 
 ### Vanilla Backgrounds (Hireable)
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Adventurous Noble** | -2 | -2 | 0 | -3 | +2 | -3 | 0 | 0 | -6 | -6 | +3 | +3 | -3 | -6 | +4 | 0 | +2-+5 |
-| **Anatomist** | 0 | 0 | -3 | 0 | +5 | +5 | 0 | 0 | -3 | -3 | +2 | +2 | -1 | 0 | -1 | 0 | 0 |
-| **Apprentice *(Baseline)*** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Assassin (Event)** | 0 | 0 | 0 | 0 | +3 | +3 | -6 | -3 | -8 | -6 | +4 | +4 | -2 | -5 | 0 | 0 | +2-+5 |
-| **Assassin (Southern)** | 0 | 0 | 0 | 0 | +3 | +3 | -6 | -3 | -7 | -7 | +10 | +10 | -3 | -5 | 0 | 0 | +2-+5 |
-| **Barbarian** | -6 | -1 | -6 | -1 | +4 | +7 | -1 | -4 | -6 | -2 | +2 | +2 | -3 | -2 | -4 | -4 | +1-+3 |
-| **Bastard** | +2 | +2 | +2 | +2 | +8 | +8 | +3 | +3 | 0 | -5 | +7 | +7 | +3 | -2 | 0 | 0 | +1-+3 |
-| **Beast Slayer** | 0 | -1 | -3 | -4 | +1 | +4 | -3 | -1 | -2 | -2 | -1 | +3 | -2 | -2 | -2 | -2 | +1-+3 |
-| **Beggar *(+ Southern)*** | +7 | +7 | +8 | +8 | +13 | +10 | +8 | +8 | +2 | +2 | +7 | +7 | +3 | +3 | +3 | +3 | 0 |
-| **Bowyer** | 0 | 0 | +3 | 0 | +10 | +7 | +4 | +4 | 0 | 0 | +2 | +2 | 0 | 0 | +2 | +2 | 0 |
-| **Brawler** | -1 | -5 | -6 | -2 | +5 | +7 | -1 | 0 | -1 | +2 | +2 | +2 | 0 | 0 | -3 | -2 | 0 |
-| **Butcher *(+ Southern)*** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Caravan Hand *(+ Southern)*** | 0 | -1 | -1 | -2 | +7 | +7 | 0 | 0 | -1 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Cripple *(+ Southern)*** | +15 | +7 | +7 | 0 | +15 | +17 | +13 | +2 | +3 | +3 | +15 | +10 | +3 | +4 | 0 | 0 | 0 |
-| **Cultist** | +2 | -2 | 0 | 0 | +4 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Daytaler *(+ Southern)*** | +2 | +2 | +3 | +2 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Deserter** | 0 | 0 | 0 | 0 | +12 | +9 | +3 | +3 | -1 | -1 | +3 | +7 | -1 | -2 | -1 | -2 | +0-+1 |
-| **Disowned Noble** | -2 | -2 | +6 | +2 | +9 | +7 | +3 | +3 | -3 | -5 | +7 | +4 | +2 | 0 | 0 | 0 | +1-+3 |
-| **Eunuch *(+ Southern)*** | +3 | +3 | +3 | +3 | +17 | +17 | +1 | +1 | 0 | 0 | +7 | +7 | +2 | +3 | +2 | +2 | 0 |
-| **Executioner *(+ Southern)*** | -5 | -3 | -5 | -9 | +5 | +5 | -1 | -1 | -2 | -3 | +7 | +5 | +1 | -2 | +1 | +1 | +1-+3 |
-| **Farmhand** | -7 | -5 | -5 | -14 | +6 | +7 | -3 | -3 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Fisherman *(+ Southern)*** | -1 | 0 | -1 | -1 | +6 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Flagellant** | +5 | +2 | 0 | -5 | +7 | +7 | 0 | 0 | +2 | +2 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Gambler *(+ Southern)*** | 0 | 0 | +2 | +1 | +5 | +5 | -2 | 0 | 0 | 0 | +7 | +7 | +1 | 0 | 0 | -4 | 0 |
-| **Gladiator** | 0 | 0 | -5 | -5 | +7 | +7 | +4 | +4 | -8 | -5 | +1 | +3 | -3 | -6 | -3 | -6 | +2-+5 |
-| **Gravedigger** | 0 | 0 | -1 | -2 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Graverobber** | 0 | 0 | -1 | -1 | +6 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Hedge Knight** | -8 | -9 | -11 | -6 | +3 | +7 | +2 | -3 | -7 | -6 | +2 | +2 | -4 | -3 | -4 | -4 | +2-+5 |
-| **Historian *(+ Southern)*** | -1 | +2 | +1 | +1 | +17 | +17 | +5 | +5 | +3 | +3 | +13 | +12 | +2 | +3 | +2 | +3 | 0 |
-| **Houndmaster** | -1 | 0 | -1 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | -1 | -1 | 0 | 0 | 0 |
-| **Hunter** | -2 | -2 | -4 | -2 | +9 | +6 | +4 | +1 | -3 | -3 | -7 | -4 | -2 | -2 | +2 | 0 | +1-+3 |
-| **Indebted (Northern)** | +5 | +5 | 0 | 0 | +11 | +8 | 0 | 0 | +5 | +5 | +4 | +4 | +1 | 0 | 0 | -1 | 0 |
-| **Indebted (Southern)** | +6 | +6 | 0 | 0 | +11 | +8 | +9 | +9 | +3 | +3 | +7 | +7 | +2 | +2 | 0 | 0 | 0 |
-| **Indebted (Standard)** | +7 | +7 | +5 | +5 | +8 | +5 | +2 | +2 | +4 | +4 | +7 | +7 | +2 | +3 | 0 | 0 | 0 |
-| **Juggler *(+ Southern)*** | +2 | +2 | 0 | 0 | +7 | +7 | 0 | +2 | 0 | 0 | +8 | +9 | +2 | +2 | +2 | +3 | 0 |
-| **Killer on the Run** | 0 | 0 | +2 | +2 | +8 | +8 | +6 | +1 | 0 | +3 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Lumberjack** | -5 | -5 | -5 | -10 | +9 | +6 | -1 | -4 | -2 | 0 | +7 | +7 | -2 | -2 | 0 | 0 | 0 |
-| **Manhunter** | 0 | -1 | -1 | -2 | +6 | +7 | 0 | -1 | -2 | -2 | +5 | +5 | -1 | -1 | -1 | -1 | 0 |
-| **Mason** | +3 | +3 | 0 | 0 | +7 | +7 | -3 | -3 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Messenger** | 0 | 0 | -10 | -5 | +6 | +7 | +4 | +4 | 0 | 0 | +7 | +7 | 0 | 0 | -1 | -1 | 0 |
-| **Militia** | 0 | 0 | -1 | -2 | +7 | +6 | 0 | 0 | -2 | -2 | +4 | +5 | -1 | -1 | -1 | -1 | +0-+1 |
-| **Miller** | 0 | +3 | -3 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Miner** | -5 | -5 | +6 | +6 | +8 | +7 | 0 | 0 | -1 | +3 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Minstrel** | +2 | +1 | +6 | +6 | +10 | +7 | +8 | +5 | 0 | 0 | +10 | +10 | 0 | 0 | +2 | +3 | 0 |
-| **Monk** | +2 | +3 | +6 | -2 | +8 | +8 | 0 | 0 | +2 | +2 | +7 | +7 | +3 | +3 | +2 | +2 | 0 |
-| **Nomad (Melee)** | 0 | 0 | 0 | 0 | +3 | +6 | +3 | +3 | -7 | -5 | +4 | +7 | -4 | -2 | -4 | -2 | +1-+3 |
-| **Nomad (Ranged)** | -2 | -2 | 0 | 0 | +3 | +6 | +3 | +3 | -4 | -2 | -3 | -2 | -4 | -2 | -3 | -2 | +1-+3 |
-| **Oathtaker** | -8 | -4 | -4 | 0 | +4 | +1 | -5 | -4 | -9 | -6 | +4 | +5 | -2 | -3 | +4 | 0 | +2-+5 |
-| **Peddler *(+ Southern)*** | 0 | 0 | +3 | +3 | +7 | +7 | +6 | +1 | +6 | +5 | +7 | +7 | +2 | -2 | +2 | -2 | 0 |
-| **Pimp** | 0 | 0 | 0 | 0 | +7 | +7 | +4 | 0 | +3 | +5 | +7 | +7 | 0 | -3 | 0 | -3 | 0 |
-| **Poacher** | -2 | -2 | -1 | 0 | +8 | +6 | +3 | +1 | -2 | 0 | -3 | +4 | 0 | 0 | +1 | +1 | 0 |
-| **Raider** | 0 | 0 | 0 | 0 | +3 | +6 | +3 | +3 | -7 | -5 | +4 | +7 | -4 | -2 | -4 | -2 | +1-+3 |
-| **Ratcatcher** | +2 | +2 | 0 | 0 | +9 | +9 | -4 | -1 | 0 | 0 | +10 | +10 | +2 | +2 | 0 | 0 | 0 |
-| **Refugee** | +4 | +2 | -2 | 0 | +8 | +8 | +6 | +6 | 0 | 0 | +7 | +7 | +2 | +2 | +2 | +3 | 0 |
-| **Retired Soldier** | +5 | +10 | +5 | +5 | +4 | +5 | -3 | 0 | -8 | -5 | +4 | +7 | -2 | -4 | -2 | -4 | +1-+3 |
-| **Sellsword** | -2 | -2 | 0 | 0 | +6 | +6 | 0 | 0 | -9 | -6 | -1 | +1 | -3 | -6 | -3 | -6 | +2-+5 |
-| **Servant *(+ Southern)*** | +2 | +2 | +2 | +2 | +9 | +9 | +3 | +8 | 0 | 0 | +10 | +10 | +3 | +3 | +1 | +3 | 0 |
-| **Shepherd *(+ Southern)*** | 0 | 0 | 0 | -1 | +6 | +7 | 0 | 0 | 0 | 0 | +6 | +5 | 0 | 0 | 0 | 0 | 0 |
-| **Squire** | -2 | -2 | -5 | -3 | +2 | +2 | 0 | 0 | -4 | -2 | +3 | +2 | 0 | -2 | 0 | -2 | +1-+3 |
-| **Swordmaster** | +7 | +7 | +10 | +5 | +5 | +7 | +2 | +2 | -19 | -14 | +7 | +7 | -6 | -10 | 0 | 0 | +2-+5 |
-| **Tailor *(+ Southern)*** | +1 | 0 | +2 | +2 | +7 | +7 | +6 | +3 | +2 | +3 | +11 | +12 | +1 | +2 | 0 | 0 | 0 |
-| **Thief *(+ Southern)*** | -3 | -3 | -2 | -2 | +6 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | -2 | -4 | -2 | -4 | 0 |
-| **Vagabond** | +1 | 0 | -5 | -10 | +7 | +9 | +5 | +5 | 0 | 0 | +7 | +7 | +1 | +2 | +2 | +2 | 0 |
-| **Wildman** | -7 | -5 | -12 | -17 | +5 | +5 | 0 | 0 | -2 | 0 | +7 | +5 | +1 | -2 | +1 | +1 | +0-+1 |
-| **Witchhunter** | -2 | -2 | 0 | 0 | +5 | +7 | 0 | 0 | 0 | 0 | -3 | +3 | 0 | 0 | 0 | 0 | +1-+3 |
+| **Adventurous Noble** | -2 | -2 | 0 | +2 | +10 | +10 | 0 | 0 | +4 | +4 | -4 | -4 | +2 | +2 | -6 | -5 | +2-+5 |
+| **Anatomist** | -4 | -4 | -3 | -5 | +8 | +8 | 0 | 0 | +4 | +4 | +4 | +4 | 0 | 0 | 0 | 0 | 0 |
+| **Apprentice *(Baseline)*** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Assassin (Event)** | -5 | -5 | -5 | -5 | +6 | +6 | +14 | +12 | +4 | +4 | -3 | -3 | +3 | +3 | 0 | 0 | +2-+5 |
+| **Assassin (Southern)** | -5 | -5 | -5 | -5 | +6 | +6 | +14 | +12 | +3 | +3 | +3 | +3 | +2 | +3 | 0 | 0 | +2-+5 |
+| **Barbarian** | +4 | +4 | +4 | +4 | +7 | +5 | +4 | +6 | +4 | +3 | -5 | -5 | -3 | -2 | -4 | -4 | +1-+3 |
+| **Bastard** | +2 | +2 | +2 | +2 | -4 | -4 | +3 | +3 | +5 | +5 | 0 | 0 | -2 | +3 | 0 | 0 | +1-+3 |
+| **Beast Slayer** | 0 | +2 | +2 | +3 | +7 | +7 | +4 | +4 | +3 | +3 | +3 | +3 | -2 | -2 | -2 | -2 | +1-+3 |
+| **Beggar *(+ Southern)*** | -3 | -3 | -2 | -2 | -4 | -2 | +8 | +8 | +2 | +2 | 0 | 0 | +3 | +3 | +3 | +3 | 0 |
+| **Bowyer** | 0 | 0 | -2 | 0 | -2 | 0 | +4 | +4 | 0 | 0 | +5 | +5 | 0 | 0 | +2 | +2 | 0 |
+| **Brawler** | +4 | +5 | +4 | +3 | +5 | +5 | +4 | 0 | +4 | +2 | -5 | -5 | 0 | 0 | -3 | -2 | 0 |
+| **Butcher *(+ Southern)*** | 0 | +4 | 0 | +4 | +7 | +5 | 0 | 0 | +3 | +2 | -3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Caravan Hand *(+ Southern)*** | +3 | +4 | +4 | +5 | +3 | +3 | 0 | 0 | +3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Cripple *(+ Southern)*** | -5 | -3 | -3 | 0 | +8 | +10 | -12 | -8 | -2 | -2 | +3 | +3 | +3 | +4 | 0 | 0 | 0 |
+| **Cultist** | -3 | +3 | +3 | +3 | +12 | +10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Daytaler *(+ Southern)*** | +2 | +2 | +3 | +5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Deserter** | 0 | 0 | 0 | 0 | -10 | -8 | +3 | +3 | +4 | +4 | +3 | 0 | +2 | +3 | +2 | +3 | +0-+1 |
+| **Disowned Noble** | -2 | -2 | -4 | -3 | -3 | -2 | +3 | +3 | +5 | +5 | +3 | +3 | +2 | +3 | 0 | 0 | +1-+3 |
+| **Eunuch *(+ Southern)*** | +3 | +3 | +3 | +3 | +5 | +5 | -4 | -4 | 0 | 0 | 0 | 0 | +2 | +3 | +2 | +2 | 0 |
+| **Executioner *(+ Southern)*** | +5 | +4 | +4 | +5 | +10 | +8 | -6 | -6 | +4 | +5 | -5 | -2 | -4 | -2 | -4 | -4 | +1-+3 |
+| **Farmhand** | +5 | +5 | +5 | +6 | -3 | -3 | -3 | -3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Fisherman *(+ Southern)*** | +4 | 0 | +4 | +4 | +4 | 0 | 0 | +5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Flagellant** | -5 | -3 | +5 | +5 | +12 | +12 | 0 | 0 | +2 | +2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Gambler *(+ Southern)*** | -2 | -2 | -4 | -4 | +10 | +10 | +10 | +10 | 0 | 0 | 0 | 0 | +1 | +2 | +2 | +4 | 0 |
+| **Gladiator** | 0 | 0 | -5 | -5 | +5 | +5 | +4 | +4 | +5 | +5 | +2 | +2 | +2 | +2 | +2 | +2 | +2-+5 |
+| **Gravedigger** | 0 | +4 | +4 | +5 | +7 | +5 | -5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Graverobber** | 0 | 0 | +4 | +4 | +7 | +5 | 0 | +4 | +3 | 0 | 0 | 0 | 0 | +1 | 0 | +1 | 0 |
+| **Hedge Knight** | +4 | +4 | +4 | +4 | +5 | +4 | -12 | -10 | +4 | +4 | -5 | -5 | +2 | +2 | -4 | -4 | +2-+5 |
+| **Historian *(+ Southern)*** | -3 | -3 | -4 | -4 | +10 | +10 | +5 | +5 | -2 | -2 | +3 | +3 | +2 | +3 | +2 | +3 | 0 |
+| **Houndmaster** | +4 | 0 | +4 | 0 | +5 | +5 | +5 | 0 | 0 | 0 | 0 | 0 | +2 | +2 | 0 | 0 | 0 |
+| **Hunter** | -2 | -2 | +3 | +3 | +2 | +4 | +4 | +6 | -3 | -3 | +6 | +6 | -2 | -2 | +2 | +3 | +1-+3 |
+| **Indebted (Northern)** | +5 | +5 | +5 | +5 | -6 | -4 | -5 | -5 | +5 | +5 | -3 | -3 | -1 | -1 | -2 | -2 | 0 |
+| **Indebted (Southern)** | -4 | -4 | +5 | +5 | -6 | -4 | +4 | +4 | +3 | +3 | 0 | 0 | +2 | +2 | 0 | 0 | 0 |
+| **Indebted (Standard)** | -3 | -3 | +5 | +5 | -4 | -2 | -3 | -3 | +4 | +4 | 0 | 0 | +2 | +3 | 0 | 0 | 0 |
+| **Juggler *(+ Southern)*** | -3 | -3 | 0 | 0 | 0 | 0 | +12 | +12 | 0 | 0 | +4 | +5 | +2 | +2 | +2 | +3 | 0 |
+| **Killer on the Run** | 0 | 0 | +2 | +2 | -4 | -4 | +6 | +6 | +4 | +3 | +2 | +3 | 0 | 0 | 0 | 0 | 0 |
+| **Lumberjack** | +5 | +5 | +5 | +5 | +2 | +4 | -6 | -4 | +3 | 0 | 0 | 0 | -2 | -2 | 0 | 0 | 0 |
+| **Manhunter** | +2 | +2 | +2 | +3 | +6 | +5 | +3 | +4 | +3 | +3 | -2 | -2 | +1 | +1 | -2 | -2 | 0 |
+| **Mason** | +3 | +3 | +5 | +5 | 0 | 0 | -3 | -3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Messenger** | 0 | 0 | +5 | +5 | +4 | 0 | +4 | +4 | 0 | 0 | 0 | 0 | 0 | +2 | +2 | +2 | 0 |
+| **Militia** | 0 | 0 | +2 | +3 | +3 | +4 | 0 | 0 | +3 | +3 | +3 | +3 | +1 | +1 | +1 | +1 | +0-+1 |
+| **Miller** | +3 | +3 | +5 | +5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Miner** | +5 | +5 | -4 | -4 | +6 | +8 | 0 | 0 | +4 | +3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Minstrel** | -3 | -2 | -4 | -4 | +8 | +10 | +8 | +10 | 0 | 0 | +3 | +3 | 0 | 0 | +2 | +3 | 0 |
+| **Monk** | +2 | +3 | -4 | -2 | +12 | +12 | 0 | 0 | -3 | -3 | 0 | 0 | +3 | +3 | +2 | +2 | 0 |
+| **Nomad (Melee)** | 0 | 0 | +2 | 0 | -4 | -4 | +3 | +3 | +5 | +5 | +2 | 0 | +2 | +3 | +2 | +3 | +1-+3 |
+| **Nomad (Ranged)** | -2 | -2 | +2 | 0 | -4 | -4 | +3 | +3 | +1 | +1 | +5 | +5 | +1 | +1 | +3 | +3 | +1-+3 |
+| **Oathtaker** | +2 | +2 | -4 | -4 | +10 | +10 | +8 | +8 | +4 | +4 | -5 | -5 | +2 | +2 | -6 | -5 | +2-+5 |
+| **Peddler *(+ Southern)*** | 0 | 0 | +3 | +3 | 0 | 0 | +6 | +8 | -4 | -4 | 0 | 0 | +4 | +5 | +4 | +5 | 0 |
+| **Pimp** | 0 | 0 | 0 | 0 | +5 | +5 | +4 | +7 | -2 | 0 | 0 | 0 | +2 | +4 | +2 | +4 | 0 |
+| **Poacher** | -2 | -2 | +2 | 0 | -4 | +4 | +3 | +5 | 0 | 0 | +5 | +4 | 0 | 0 | +1 | +1 | 0 |
+| **Raider** | 0 | 0 | +2 | 0 | -4 | -4 | +3 | +3 | +5 | +5 | +2 | 0 | +2 | +3 | +2 | +3 | +1-+3 |
+| **Ratcatcher** | -3 | -3 | 0 | 0 | +2 | +2 | +14 | +14 | 0 | 0 | +3 | +3 | +2 | +2 | 0 | 0 | 0 |
+| **Refugee** | -4 | -3 | +5 | +5 | -4 | -4 | +6 | +6 | 0 | 0 | 0 | 0 | +2 | +2 | +3 | +3 | 0 |
+| **Retired Soldier** | -5 | -5 | -5 | -5 | +10 | +8 | -8 | -10 | +5 | +5 | +2 | 0 | +3 | +4 | +3 | +4 | +1-+3 |
+| **Sellsword** | -2 | -2 | 0 | 0 | +4 | +4 | 0 | 0 | +4 | +4 | +4 | +4 | +2 | +2 | +2 | +2 | +2-+5 |
+| **Servant *(+ Southern)*** | -3 | -3 | -3 | -3 | -3 | -3 | +8 | +8 | 0 | 0 | +3 | +3 | +3 | +3 | +3 | +3 | 0 |
+| **Shepherd *(+ Southern)*** | 0 | 0 | 0 | +4 | +4 | 0 | 0 | 0 | 0 | 0 | +4 | +5 | 0 | 0 | 0 | 0 | 0 |
+| **Squire** | -2 | -2 | +2 | +2 | +7 | +7 | 0 | 0 | +3 | +3 | +3 | +3 | +1 | +1 | +1 | +1 | +1-+3 |
+| **Swordmaster** | -5 | -5 | -5 | -5 | +10 | +10 | -8 | -8 | +6 | +6 | -5 | -5 | +4 | +5 | 0 | 0 | +2-+5 |
+| **Tailor *(+ Southern)*** | -2 | 0 | -3 | -3 | 0 | 0 | +6 | +8 | +2 | +3 | +4 | +5 | +1 | +2 | 0 | 0 | 0 |
+| **Thief *(+ Southern)*** | -3 | -3 | -2 | -2 | +4 | 0 | +12 | +10 | 0 | 0 | 0 | 0 | +3 | +4 | +3 | +4 | 0 |
+| **Vagabond** | -2 | 0 | +5 | +5 | -5 | -5 | +5 | +5 | 0 | 0 | 0 | 0 | +1 | +2 | +2 | +2 | 0 |
+| **Wildman** | +5 | +5 | +6 | +6 | +10 | +8 | -5 | -5 | +4 | 0 | -5 | -2 | -4 | -2 | -4 | -4 | +0-+1 |
+| **Witchhunter** | -2 | -2 | 0 | 0 | +10 | +10 | 0 | 0 | 0 | 0 | +5 | +4 | 0 | 0 | 0 | 0 | +1-+3 |
 
 ### Vanilla Event & Origin Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Belly Dancer** | +1 | +1 | +1 | +1 | +8 | +8 | +2 | +2 | -5 | -5 | +5 | +5 | +2 | +2 | +2 | +2 | 0 |
-| **Companion (1H / Southern)** | 0 | 0 | -3 | -3 | +2 | +6 | 0 | 0 | -7 | -2 | +4 | +4 | -3 | -3 | -4 | -4 | 0 |
-| **Companion (2H / Southern)** | -5 | -2 | -2 | -2 | +3 | +7 | 0 | -2 | -6 | -2 | +5 | +5 | -1 | +1 | -2 | 0 | 0 |
-| **Companion (Ranged / Southern)** | 0 | 0 | 0 | 0 | +6 | +6 | 0 | 0 | -3 | 0 | -4 | +2 | 0 | 0 | +1 | +1 | 0 |
-| **Converted Crusader** | -2 | -2 | -2 | -2 | +8 | +8 | 0 | 0 | -9 | -6 | -1 | +1 | -3 | -6 | -3 | -6 | +2-+5 |
-| **Converted Cultist** | 0 | 0 | 0 | 0 | +15 | +15 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Crusader** | -6 | -6 | -6 | -6 | +2 | -3 | -8 | -8 | -6 | -6 | +12 | +7 | 0 | 0 | 0 | -3 | +8 |
-| **Gladiator (Old)** | 0 | 0 | -5 | -5 | +7 | +7 | +4 | +4 | -8 | -5 | +1 | +3 | -3 | -6 | -3 | -6 | +2 |
-| **Gladiator (Origin)** | 0 | 0 | -5 | -5 | +7 | +7 | +4 | +4 | -8 | -5 | +1 | +3 | -3 | -6 | -3 | -6 | 0 |
-| **King's Guard** | +3 | +3 | +3 | +3 | +15 | +15 | -6 | -6 | +4 | +4 | +2 | +2 | +2 | +2 | -4 | -4 | 0 |
-| **Lindwurm Slayer** | -4 | -1 | -3 | -3 | +2 | +4 | -4 | -7 | -5 | -5 | -1 | +1 | -5 | -4 | -2 | -2 | +1-+3 |
-| **Monk Turned Flagellant** | -4 | -3 | +3 | +3 | +19 | +19 | 0 | 0 | 0 | 0 | +7 | +7 | +1 | +1 | 0 | 0 | 0 |
-| **Oathtaker (Old / Origin)** | -8 | -4 | -4 | 0 | +4 | +1 | -5 | -4 | -9 | -6 | +4 | +5 | -2 | -3 | +4 | 0 | 0 |
-| **Orc Slayer** | -6 | -6 | -6 | -6 | +2 | -3 | -8 | -8 | -6 | -6 | +12 | +7 | 0 | 0 | 0 | -3 | +8 |
-| **Pacified Flagellant** | -3 | -2 | +3 | +3 | +17 | +17 | 0 | 0 | 0 | 0 | +7 | +7 | +1 | +1 | 0 | 0 | 0 |
-| **Regent in Absentia** | 0 | 0 | -3 | -3 | +13 | +13 | 0 | 0 | +4 | +4 | +9 | +9 | +1 | +2 | 0 | 0 | 0 |
+| **Belly Dancer** | -4 | -4 | -4 | -4 | -4 | -4 | +12 | +12 | +5 | +5 | +3 | +3 | +2 | +2 | +2 | +2 | 0 |
+| **Companion (1H / Southern)** | 0 | 0 | +2 | +2 | +5 | +4 | 0 | 0 | +3 | +3 | +2 | +2 | +2 | +2 | +1 | +1 | 0 |
+| **Companion (2H / Southern)** | +5 | +3 | +3 | +3 | +6 | +5 | -5 | -2 | +4 | +3 | -2 | -2 | +1 | +1 | 0 | 0 | 0 |
+| **Companion (Ranged / Southern)** | 0 | 0 | 0 | 0 | +4 | +4 | +5 | +5 | +2 | 0 | +5 | +5 | 0 | 0 | +1 | +1 | 0 |
+| **Converted Crusader** | -2 | -2 | -2 | -2 | +6 | +6 | 0 | 0 | +4 | +4 | +4 | +4 | +2 | +2 | +2 | +2 | +2-+5 |
+| **Converted Cultist** | 0 | 0 | 0 | 0 | +8 | +8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Crusader** | +4 | +4 | +4 | +4 | +10 | +10 | -8 | -8 | +4 | +4 | -5 | -5 | 0 | 0 | -5 | -3 | +8 |
+| **Gladiator (Old)** | 0 | 0 | -5 | -5 | +5 | +5 | +4 | +4 | +5 | +5 | +2 | +2 | +2 | +2 | +2 | +2 | +2 |
+| **Gladiator (Origin)** | 0 | 0 | -5 | -5 | +5 | +5 | +4 | +4 | +5 | +5 | +2 | +2 | +2 | +2 | +2 | +2 | 0 |
+| **King's Guard** | +3 | +3 | +3 | +3 | +8 | +8 | -6 | -6 | +4 | +4 | -5 | -5 | +2 | +2 | -4 | -4 | 0 |
+| **Lindwurm Slayer** | +2 | +2 | +2 | +2 | +7 | +7 | +4 | +5 | +3 | +3 | +2 | +2 | 0 | 0 | -5 | -5 | +1-+3 |
+| **Monk Turned Flagellant** | -4 | -3 | +3 | +3 | +12 | +12 | 0 | 0 | 0 | 0 | 0 | 0 | +1 | +1 | 0 | 0 | 0 |
+| **Oathtaker (Old / Origin)** | +2 | +2 | -4 | -4 | +10 | +10 | +8 | +8 | +4 | +4 | -5 | -5 | +2 | +2 | -6 | -5 | 0 |
+| **Orc Slayer** | +4 | +4 | +4 | +4 | +10 | +10 | -8 | -8 | +4 | +4 | -5 | -5 | 0 | 0 | -5 | -3 | +8 |
+| **Pacified Flagellant** | -3 | -2 | +3 | +3 | +10 | +10 | 0 | 0 | 0 | 0 | 0 | 0 | +1 | +1 | 0 | 0 | 0 |
+| **Regent in Absentia** | 0 | 0 | -3 | -3 | +6 | +6 | 0 | 0 | +4 | +4 | +2 | +2 | +1 | +2 | 0 | 0 | 0 |
 
 ### Reforged Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Old Swordmaster** | +7 | +7 | +10 | +5 | +5 | +7 | +2 | +2 | -19 | -14 | +7 | +7 | -6 | -10 | 0 | 0 | +2 |
-| **Renowned Swordmaster** | -4 | -4 | -10 | -5 | +1 | +3 | -14 | -5 | -20 | -15 | +7 | +7 | -7 | -11 | -4 | -4 | +2-+5 |
+| **Old Swordmaster** | -5 | -5 | -5 | -5 | +10 | +10 | -8 | -8 | +6 | +6 | -5 | -5 | +4 | +5 | 0 | 0 | +2 |
+| **Renowned Swordmaster** | -4 | -4 | 0 | 0 | +6 | +6 | +6 | +5 | +5 | +5 | -5 | -5 | +3 | +4 | -4 | -4 | +2-+5 |
 
 ### More Backgrounds & Events (XBE) Backgrounds
 
-| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Level Ups |
+| Background | HP Min | HP Max | Fat Min | Fat Max | Res Min | Res Max | Ini Min | Ini Max | MAtk Min | MAtk Max | RAtk Min | RAtk Max | MDef Min | MDef Max | RDef Min | RDef Max | Extra Lvls |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Arbalester** | +2 | 0 | -1 | -1 | +7 | +7 | 0 | 0 | 0 | 0 | -1 | -2 | 0 | 0 | 0 | -1 | +1-+3 |
-| **Atilliator** | 0 | 0 | +3 | 0 | +10 | +7 | +3 | +3 | 0 | 0 | +2 | 0 | 0 | 0 | +2 | +2 | 0 |
-| **Barkeep** | -1 | -5 | -1 | -1 | +7 | +7 | 0 | 0 | -1 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Berserker** | -7 | -7 | -9 | -19 | +4 | +7 | 0 | 0 | -1 | +1 | +8 | +8 | -1 | -1 | +5 | +3 | +1-+3 |
-| **Blacksmith** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Bodyguard** | -4 | -4 | -2 | -2 | +7 | +7 | +3 | +5 | -1 | -1 | +7 | +7 | -9 | -10 | -3 | -5 | +1-+3 |
-| **Bounty Hunter** | -2 | -2 | -2 | 0 | +5 | +7 | -3 | -4 | -5 | -8 | +2 | +2 | -3 | -1 | -2 | -2 | +1-+3 |
-| **Carpenter** | 0 | 0 | +4 | +4 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Cartographer** | +6 | +2 | 0 | 0 | +11 | +11 | +6 | +6 | 0 | 0 | +12 | +12 | 0 | 0 | +3 | +3 | 0 |
-| **Champion** | -8 | -14 | -7 | -8 | +3 | +3 | +6 | +2 | -10 | -10 | +2 | +2 | -6 | -5 | -7 | -7 | +3-+6 |
-| **Cobbler** | 0 | 0 | +3 | +3 | +7 | +7 | +3 | +3 | 0 | 0 | +7 | +7 | +1 | +1 | 0 | 0 | 0 |
-| **Con Artist** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | -1 | -1 | +7 | +7 | -1 | -1 | -1 | -1 | 0 |
-| **Cook** | -3 | -9 | +1 | +5 | +9 | +9 | +1 | +1 | +3 | +3 | +9 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Dissenter** | 0 | 0 | 0 | 0 | +4 | -4 | 0 | 0 | 0 | 0 | +7 | +7 | +1 | +1 | 0 | 0 | 0 |
-| **Drifter** | +1 | 0 | -1 | -3 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Druid** | -1 | -1 | 0 | -1 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +0-+1 |
-| **Falconer** | 0 | 0 | 0 | 0 | +7 | +7 | -2 | -6 | 0 | 0 | +3 | +2 | +2 | 0 | -1 | -1 | 0 |
-| **Fletcher** | +1 | 0 | 0 | 0 | +7 | +7 | 0 | -2 | 0 | 0 | +2 | -1 | 0 | 0 | 0 | 0 | 0 |
-| **Folk Hero** | -10 | -12 | -11 | -11 | +7 | +7 | -5 | -5 | -6 | -14 | +2 | +2 | -1 | -5 | -5 | -5 | +3-+6 |
-| **Gardener** | +2 | +2 | 0 | 0 | +7 | +7 | 0 | 0 | +2 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Hangman** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Herbalist** | +5 | +5 | +2 | 0 | +13 | +11 | +3 | +3 | 0 | 0 | +10 | +10 | 0 | 0 | 0 | 0 | 0 |
-| **Lancer** | -2 | -2 | -1 | -4 | +3 | +7 | -1 | -1 | -9 | -6 | +3 | +3 | -1 | -2 | 0 | -2 | +1-+3 |
-| **Leper** | -3 | -8 | +4 | +4 | +17 | +12 | +2 | 0 | +4 | 0 | +14 | +14 | +3 | +1 | 0 | 0 | 0 |
-| **Locksmith** | 0 | 0 | 0 | 0 | +7 | +7 | +2 | +2 | +2 | 0 | +10 | +10 | +1 | +2 | 0 | 0 | 0 |
-| **Master Archer** | +14 | +14 | +10 | +3 | +8 | +8 | 0 | 0 | +7 | +2 | -17 | -16 | +3 | +3 | -1 | -4 | +2-+5 |
-| **Myrmidon** | -1 | -1 | -1 | -1 | +7 | +7 | 0 | 0 | -1 | -1 | +4 | +3 | 0 | -1 | 0 | -1 | +1-+3 |
-| **Outlander** | 0 | -3 | 0 | -6 | +7 | +1 | -5 | -5 | -9 | -4 | +7 | -2 | 0 | -2 | 0 | -2 | +1-+3 |
-| **Painter** | +4 | +2 | 0 | 0 | +12 | +8 | +6 | +3 | 0 | 0 | +12 | +12 | 0 | 0 | +2 | +2 | 0 |
-| **Paladin Commander** | -10 | -16 | -10 | -14 | +1 | -7 | -4 | -8 | -10 | -10 | +2 | +2 | -7 | -6 | -1 | -4 | +3-+6 |
-| **Pirate** | 0 | 0 | -1 | -1 | +7 | +7 | 0 | 0 | -2 | -1 | +7 | +7 | -2 | -1 | -2 | -2 | +1-+3 |
-| **Roofer** | 0 | 0 | -1 | -5 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | -1 | -2 | 0 | 0 | 0 |
-| **Skirmisher** | +1 | 0 | -2 | -3 | +7 | +7 | -2 | -2 | -2 | -2 | -3 | +3 | 0 | -1 | 0 | -1 | +0-+1 |
-| **Surgeon** | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | 0 |
-| **Torturer** | -1 | -5 | 0 | 0 | +7 | +7 | 0 | 0 | 0 | 0 | +7 | +7 | 0 | +1 | +1 | 0 | 0 |
-| **Town Watchman** | 0 | 0 | -1 | -1 | +7 | +7 | 0 | 0 | -2 | -2 | +4 | +4 | 0 | 0 | 0 | 0 | 0 |
+| **Arbalester** | -3 | 0 | +3 | +3 | 0 | 0 | 0 | 0 | 0 | 0 | +5 | +6 | 0 | 0 | 0 | +2 | +1-+3 |
+| **Atilliator** | 0 | 0 | -2 | 0 | -2 | 0 | +3 | +3 | 0 | 0 | +5 | +6 | 0 | 0 | +2 | +2 | 0 |
+| **Barkeep** | +4 | +5 | +3 | +3 | 0 | 0 | -5 | -5 | +3 | 0 | 0 | 0 | +2 | +2 | 0 | 0 | 0 |
+| **Berserker** | +5 | +5 | +5 | +6 | +12 | +10 | -5 | -5 | +5 | +3 | -5 | -5 | -3 | -3 | -5 | -5 | +1-+3 |
+| **Blacksmith** | +4 | +4 | +4 | +4 | 0 | 0 | 0 | 0 | +2 | +2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Bodyguard** | +4 | +4 | +3 | +3 | +5 | +5 | -12 | -10 | +1 | +1 | -4 | -4 | +4 | +5 | +3 | +4 | +1-+3 |
+| **Bounty Hunter** | -2 | -2 | +2 | +2 | +4 | 0 | +5 | +6 | +4 | +4 | +3 | +3 | +1 | +1 | -2 | -2 | +1-+3 |
+| **Carpenter** | +4 | +4 | +2 | +2 | 0 | 0 | 0 | 0 | +3 | +3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Cartographer** | -4 | -3 | -3 | -3 | +2 | +2 | +6 | +6 | 0 | 0 | +5 | +5 | 0 | 0 | +3 | +3 | 0 |
+| **Champion** | +4 | +4 | +3 | +4 | +6 | +6 | -12 | -8 | +4 | +4 | -5 | -5 | +2 | +3 | -3 | -3 | +3-+6 |
+| **Cobbler** | 0 | 0 | +3 | +3 | 0 | 0 | +3 | +3 | +2 | +2 | 0 | 0 | +1 | +1 | 0 | 0 | 0 |
+| **Con Artist** | 0 | 0 | 0 | 0 | 0 | 0 | +5 | +5 | +3 | +3 | +2 | +2 | +1 | +1 | +1 | +1 | 0 |
+| **Cook** | +5 | +5 | +3 | 0 | -3 | -3 | -3 | -3 | +3 | +3 | -2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Dissenter** | 0 | 0 | 0 | 0 | +12 | +12 | 0 | 0 | 0 | 0 | 0 | 0 | -2 | -2 | -1 | +1 | 0 |
+| **Drifter** | -3 | +2 | +5 | +5 | 0 | 0 | +5 | +5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | +3 | 0 |
+| **Druid** | +4 | +4 | 0 | +4 | +6 | +6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | +0-+1 |
+| **Falconer** | -3 | -3 | 0 | 0 | 0 | 0 | +12 | +14 | 0 | 0 | +4 | +5 | -3 | 0 | +3 | +3 | 0 |
+| **Fletcher** | -3 | 0 | 0 | 0 | -4 | 0 | +5 | +8 | 0 | 0 | +5 | +5 | 0 | 0 | 0 | 0 | 0 |
+| **Folk Hero** | +4 | +4 | +4 | +4 | +5 | +5 | -5 | -5 | +4 | +4 | -5 | -5 | +1 | +1 | -3 | -3 | +3-+6 |
+| **Gardener** | +2 | +2 | +4 | +4 | -3 | -3 | +4 | +4 | +2 | +2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Hangman** | +4 | +4 | 0 | 0 | +4 | +4 | 0 | -2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Herbalist** | +5 | +5 | 0 | 0 | +4 | +4 | +3 | +3 | -2 | -2 | +3 | +3 | 0 | 0 | 0 | 0 | 0 |
+| **Lancer** | -2 | -2 | +3 | +4 | +6 | +3 | +4 | +4 | +4 | +4 | -4 | -4 | +1 | +2 | 0 | +2 | +1-+3 |
+| **Leper** | +5 | +5 | -4 | -4 | +10 | +10 | -8 | -6 | -2 | 0 | -5 | -5 | +3 | +3 | 0 | 0 | 0 |
+| **Locksmith** | 0 | 0 | 0 | 0 | 0 | 0 | +6 | +6 | +2 | +2 | +3 | +3 | +1 | +2 | 0 | 0 | 0 |
+| **Master Archer** | -2 | -2 | -2 | -2 | +5 | +5 | +10 | +10 | -5 | -5 | +6 | +7 | -2 | -2 | +4 | +4 | +2-+5 |
+| **Myrmidon** | +3 | +3 | +3 | +3 | -4 | -4 | +3 | +3 | +4 | +4 | +3 | +4 | 0 | +2 | 0 | +2 | +1-+3 |
+| **Outlander** | 0 | +3 | 0 | +4 | 0 | +4 | +5 | +5 | +4 | +3 | 0 | +4 | 0 | +1 | 0 | +1 | +1-+3 |
+| **Painter** | -4 | -2 | -2 | 0 | 0 | +6 | +6 | +8 | 0 | 0 | +5 | +5 | 0 | 0 | +2 | +2 | 0 |
+| **Paladin Commander** | +4 | +4 | +4 | +4 | +9 | +9 | -12 | -8 | +4 | +4 | -5 | -5 | +1 | +2 | -5 | -4 | +3-+6 |
+| **Pirate** | 0 | 0 | +4 | +4 | 0 | -3 | +5 | +5 | +4 | +2 | 0 | 0 | +2 | +1 | +2 | +2 | +1-+3 |
+| **Roofer** | +2 | +2 | +4 | +5 | 0 | 0 | -3 | -3 | 0 | 0 | 0 | 0 | +3 | +4 | 0 | 0 | 0 |
+| **Skirmisher** | -4 | 0 | +4 | +5 | -4 | 0 | +8 | +8 | +3 | +3 | +5 | +3 | 0 | +1 | 0 | +2 | +0-+1 |
+| **Surgeon** | 0 | 0 | 0 | 0 | +4 | +4 | 0 | 0 | +4 | +4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Torturer** | +4 | +5 | +2 | +3 | -5 | +5 | 0 | 0 | +3 | +4 | 0 | 0 | 0 | -2 | -2 | 0 | 0 |
+| **Town Watchman** | 0 | +3 | +4 | +4 | -3 | +5 | 0 | +5 | +3 | +3 | +3 | +4 | 0 | 0 | 0 | 0 | 0 |
 
 ---
 
