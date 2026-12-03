@@ -3,30 +3,31 @@
 // =========================================================================================
 // Hooks both the exact `character_background` base class and all background subclasses:
 //   - Base class hooks:
-//       * `onAdded` / `onDeserialize`: remove Vanilla's hidden `DailyCost += 1` bump and
-//         random `0.90..1.10` `DailyCostMult` variance so wages depend solely on stats.
+//       * `onAdded` / `onDeserialize`: roll guaranteed pending level-ups for highborn
+//         recruits (outside Day-1 Origin spawns) and remove Vanilla's hidden `DailyCost += 1`
+//         bump and random `0.90..1.10` `DailyCostMult` variance.
 //       * `onUpdate`: compute `DailyWage` purely from `BaseProperties` (preserving Avatar
 //         0-wage rules, Manhunters unpaid Indebted rules, and flat event wage modifiers).
-//       * `adjustHiringCostBasedOnEquipment`: set `BaseHiringCost` and equipped `HiringCost`.
+//       * `adjustHiringCostBasedOnEquipment`: set stat-based `BaseHiringCost` and
+//         20%-discounted equipped `HiringCost`.
 //   - Subclass tree hooks:
-//       * `create`: filter `ExcludedTalents` down to at most 1 thematic flaw.
-//       * `onChangeAttributes`: soft-compress extreme starting stat midpoints and apply the
-//         linear lowborn-to-highborn attribute roll variance curve (automatically updating
-//         Reforged's base attribute range tooltips as well).
+//       * `onChangeAttributes`: return each background's handcrafted case-by-case stat
+//         modifiers plus the global `+7/+7` Resolve and Ranged Skill baseline bonus
+//         (automatically updating Reforged's base attribute range tooltips as well).
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/skills/backgrounds/character_background", function( q )
 {
-	// Roll Highborn starting pending level-ups (1..6 -> Level 2..7) for newly generated recruits
-	// outside Day-1 Origin scenario spawns, and prevent Vanilla's `onAdded` from incrementing
-	// `DailyCost` or applying random `0.90..1.10` wage jitter.
+	// Roll Highborn starting pending level-ups for newly generated recruits outside Day-1
+	// Origin scenario spawns, and prevent Vanilla's `onAdded` from incrementing `DailyCost`
+	// or applying random `0.90..1.10` wage jitter.
 	q.onAdded = @(__original) function()
 	{
 		local isScenarioMode = ("State" in ::Tactical) && ::Tactical.State != null && ::Tactical.State.isScenarioMode();
 
 		if (this.m.IsNew && ::BalancedBackgrounds.Temp.ScenarioSpawnDepth == 0 && !isScenarioMode)
 		{
-			this.m.Level = ::BalancedBackgrounds.Math.rollStartingLevelForBackground(this);
+			this.m.Level = ::BalancedBackgrounds.Economy.rollStartingLevelForBackground(this);
 		}
 
 		local savedDailyCost = this.m.DailyCost;
@@ -55,7 +56,7 @@
 			// Use `+=` so flat wage adjustments stored on BaseProperties.DailyWage by events
 			// (such as raise demands) continue to apply on top of the stat-based wage.
 			local actor = this.getContainer().getActor();
-			_properties.DailyWage += ::BalancedBackgrounds.Math.calcStatDailyWage(actor);
+			_properties.DailyWage += ::BalancedBackgrounds.Economy.calcStatDailyWage(actor);
 		}
 
 		// Preserve Vanilla's non-Indebted XP penalty for the Manhunters origin.
@@ -65,13 +66,13 @@
 		}
 	};
 
-	// Compute both equipment-free `BaseHiringCost` and equipped `HiringCost` from BaseProperties.
+	// Compute both equipment-free `BaseHiringCost` and 20%-discounted equipped `HiringCost`.
 	q.adjustHiringCostBasedOnEquipment = @() function()
 	{
 		local actor = this.getContainer().getActor();
-		local baseCost = ::BalancedBackgrounds.Math.calcBaseHiringCost(actor);
+		local baseCost = ::BalancedBackgrounds.Economy.calcBaseHiringCost(actor);
 		actor.m.BaseHiringCost = baseCost;
-		actor.m.HiringCost = ::BalancedBackgrounds.Math.calcEquippedHiringCost(actor, baseCost);
+		actor.m.HiringCost = ::BalancedBackgrounds.Economy.calcEquippedHiringCost(actor, baseCost);
 	};
 
 	// Normalize deserialized `DailyCostMult` on existing saves so wages stay deterministic.
@@ -84,33 +85,26 @@
 
 ::BalancedBackgrounds.hookTree("scripts/skills/backgrounds/character_background", function( q )
 {
-	// Filter `ExcludedTalents` once the outermost subclass `create()` finishes initializing `m.ID`.
-	q.create = @(__original) function()
-	{
-		::BalancedBackgrounds.Temp.CreateDepth++;
-		__original();
-		::BalancedBackgrounds.Temp.CreateDepth--;
-
-		if (::BalancedBackgrounds.Temp.CreateDepth == 0)
-		{
-			this.m.DailyCostMult = 1.0;
-			this.m.ExcludedTalents = ::BalancedBackgrounds.Math.filterExcludedTalents(this.m.ID, this.m.ExcludedTalents);
-		}
-	};
-
-	// Transform `onChangeAttributes()` ranges once at the outer call level (outlier midpoint
-	// compression + linear starting attribute roll variance).
+	// Apply case-by-case background stat modifiers + global +7/+7 Resolve & Ranged Skill
+	// once at the outermost `onChangeAttributes()` call.
 	q.onChangeAttributes = @(__original) function()
 	{
-		if (::BalancedBackgrounds.Temp.CompressionDepth > 0)
+		if (::BalancedBackgrounds.Temp.AttrOverrideDepth > 0)
 		{
 			return __original();
 		}
 
-		::BalancedBackgrounds.Temp.CompressionDepth++;
-		local rawDeltas = __original();
-		::BalancedBackgrounds.Temp.CompressionDepth--;
+		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(this);
 
-		return ::BalancedBackgrounds.Math.transformAttributeRanges(rawDeltas);
+		if (entry != null)
+		{
+			return ::BalancedBackgrounds.Economy.getAttributeChangesForBackground(this, null);
+		}
+
+		::BalancedBackgrounds.Temp.AttrOverrideDepth++;
+		local rawDeltas = __original();
+		::BalancedBackgrounds.Temp.AttrOverrideDepth--;
+
+		return ::BalancedBackgrounds.Economy.getAttributeChangesForBackground(this, rawDeltas);
 	};
 });

@@ -21,7 +21,7 @@
 				{
 					id = 2,
 					type = "description",
-					text = "Hire recruits together with their starting weapons and armor. Uncheck to hire recruits without any equipment for their base signing cost alone."
+					text = "Hire recruits together with their starting weapons and armor (at a 20% discount off base value). Uncheck to let the recruit sell their own gear and join for their base signing cost alone."
 				}
 			];
 		}

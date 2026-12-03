@@ -6,21 +6,20 @@
 // mod_hooks (::mods_registerMod, used in standalone Vanilla / XBE setups).
 //
 // All hooks are queued in a late load-order bucket after MSU, Modular Vanilla, Dynamic Perks,
-// Reforged, Hardened, and More Backgrounds & Events (XBE) so dynamic attribute evaluations
-// automatically reflect any background changes made by other mods.
+// Reforged, Hardened, and More Backgrounds & Events (XBE) so our per-background attribute
+// overrides, highborn pending level-ups, and stat-based economy apply cleanly on top.
 // =========================================================================================
 
 ::BalancedBackgrounds <- {
 	ID = "mod_balanced_backgrounds",
-	Version = "1.0.0",
+	Version = "2.0.0",
 	Name = "Balanced Backgrounds",
 	GitHubURL = "https://github.com/kovasap/mod_balanced_backgrounds",
 
 	// Re-entrancy counters used when wrapping inherited background and scenario methods so
 	// parent-to-child super calls and Day-1 scenario spawns behave predictably.
 	Temp = {
-		CreateDepth = 0,
-		CompressionDepth = 0,
+		AttrOverrideDepth = 0,
 		ScenarioSpawnDepth = 0
 	}
 };
@@ -63,12 +62,11 @@ local function loadModFiles()
 	}
 
 	::include("mod_balanced_backgrounds/config/params");
-	::include("mod_balanced_backgrounds/config/balance_math");
+	::include("mod_balanced_backgrounds/config/background_stats");
+	::include("mod_balanced_backgrounds/config/economy");
 	::include("mod_balanced_backgrounds/hooks/skills/backgrounds/character_background");
-	::include("mod_balanced_backgrounds/hooks/skills/backgrounds/companion_backgrounds");
 	::include("mod_balanced_backgrounds/hooks/entity/tactical/player");
 	::include("mod_balanced_backgrounds/hooks/scenarios/world/starting_scenario");
-	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_groups");
 	::include("mod_balanced_backgrounds/hooks/ui/global/data_helper");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/tooltip/tooltip_events");
@@ -80,19 +78,16 @@ if ("Hooks" in ::getroottable())
 {
 	::BalancedBackgrounds.HooksMod <- ::Hooks.register(::BalancedBackgrounds.ID, ::BalancedBackgrounds.Version, ::BalancedBackgrounds.Name);
 
-	// Check whether an optional mod (such as Reforged) is active in the current load order.
 	::BalancedBackgrounds.hasMod <- function( _modID )
 	{
 		return ::Hooks.hasMod(_modID);
 	};
 
-	// Hook a single exact script class using Modern Hooks semantics: _fn(q).
 	::BalancedBackgrounds.hook <- function( _script, _fn )
 	{
 		::BalancedBackgrounds.HooksMod.hook(_script, _fn);
 	};
 
-	// Hook a base script class and all classes inheriting from it: _fn(q).
 	::BalancedBackgrounds.hookTree <- function( _script, _fn )
 	{
 		::BalancedBackgrounds.HooksMod.hookTree(_script, _fn);
