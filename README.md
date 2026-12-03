@@ -4,33 +4,38 @@ All the bros you hire are humans - what they did in the past shouldn't give them
 a permanent ceiling for their power level as they gain experience with your
 company!
 
-This mod rebalances all background stats so that the differences between them
-are much less significant.
-To be specific, backgrounds keep their thematic +5 or -5 to base stats relative
-to the baseline Apprentice backgrounds.
-Backgrounds with larger stat bonuses/maluses have them reduced so that on
-average they stay at a similar power level to standard lowborns.
-Backgrounds with below average stats have them buffed in a thematic way.
+With this mod, all backgrounds have the exact same min and max attribute ranges.  This means that no backgrounds are strictly better or worse than each other in the best case looking at stats alone (not perk groups) - there is no reason now to completely avoid different backgrounds, or upgrade out of specific "early game only" backgrounds.  This should make it so that the average company has a more diverse set of backgrounds, and so there are less "feel bad moments" where players are encouraged to dismiss a bro they have trained up and used over many hours of gametime because they see a highborn bro for hire that has strictly better stat potential.  
 
-A complete list of all background changes can be found in
+The new stat ranges are:
+
+| Stat | Min | Max |
+| :--- | :---: | :---: |
+| **Hitpoints (HP)** | 45 | 65 |
+| **Fatigue (Fat)** | 85 | 110 |
+| **Resolve (Res)** | 30 | 50 |
+| **Initiative (Ini)** | 95 | 120 |
+| **Melee Skill (MAtk)** | 47 | 62 |
+| **Ranged Skill (RAtk)** | 32 | 55 |
+| **Melee Defense (MDef)** | 0 | 8 |
+| **Ranged Defense (RDef)** | 0 | 10 |
+
+To distinguish them, now each background has a different probability to have talent stars in each stat.  For example, farmhands are 50% more likely than other backgrounds to have talent stars in fatigue, reflecting their vanilla specialization.  The other 50% of the talent star distribution is totally random, so you can still have bros from backgrounds with unique statlines for that background.  Talent stars are now also 30% more common in this mod, underlining their new importance.  
+
+This mod also adds a new "negative" talent star (displayed as a red minus sign) with **reduces** the stats gained in a specific stat on each level up.  This is applied with higher probability to stats on backgrounds with below average values for that stat in vanilla.  
+
+The favored/disfavored stats for each backgrounds can be found in 
 [BACKGROUND_STATS.md](BACKGROUND_STATS.md) in a similar format to
 https://docs.google.com/spreadsheets/d/14WmAFNdYft-YVDjEW_BHQHFPfnuBhmMs-SKR6tIQ2Ws/edit?gid=1944605384#gid=1944605384.
 
-All backgrounds are given +7/+7 to the min/max of ranged skill to make it
-possible to find good ranged bros with this rebalance, since in the base game
-these stats are concentrated heavily in certain backgrounds.
-The same is done for resolve.
+Backgrounds still have the same odds to roll different perk groups (this is unchanged from base reforged/hardened).  So this also further distinguishes them.  
 
-Initiative and resolve are kept with wider differences between backgrounds given
-how those stats work in game.
-
-With this change, the incentive to hire highborn bros is greatly diminished.
+With this rework, the incentive to hire highborn bros is greatly diminished.
 To keep them relevant, now highborn bros always start with some existing level
 ups to spend.
 Thematically, this is how their prior experience is reflected mechanically in
 game.
 
-This mod also makes daily wage and hiring cost a function of base stats alone,
+This mod also makes daily wage and hiring cost a function of base stats/stars alone,
 not background.
 
 Finally, this mod gives you the option to hire bros without their equipment if
