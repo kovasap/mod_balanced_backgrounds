@@ -16,9 +16,9 @@ don't end up in this repository.
 
 ## Updating Background Stats
 
-`mod_balanced_backgrounds/config/background_stats.nut` (along with the global bonuses in `mod_balanced_backgrounds/config/params.nut`) is the single source of truth for all background stat modifiers and extra starting level-up ranges.
+`mod_balanced_backgrounds/config/background_stats.nut` (along with the uniform base attribute ranges and talent parameters in `mod_balanced_backgrounds/config/params.nut`) is the single source of truth for all background favored/disfavored stats and extra starting level-up ranges.
 
-Whenever you edit background stats, pending level-up ranges, or global bonuses, always regenerate `BACKGROUND_STATS.md` using the generator script instead of editing `BACKGROUND_STATS.md` manually:
+Whenever you edit background favored/disfavored stats, pending level-up ranges, or uniform base ranges / talent parameters, always regenerate `BACKGROUND_STATS.md` using the generator script instead of editing `BACKGROUND_STATS.md` manually:
 
 ```bash
 python3 generate_background_stats.py

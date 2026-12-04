@@ -6,14 +6,16 @@
 //       * `onAdded` / `onDeserialize`: roll guaranteed pending level-ups for highborn
 //         recruits (outside Day-1 Origin spawns) and remove Vanilla's hidden `DailyCost += 1`
 //         bump and random `0.90..1.10` `DailyCostMult` variance.
-//       * `onUpdate`: compute `DailyWage` purely from `BaseProperties` (preserving Avatar
-//         0-wage rules, Manhunters unpaid Indebted rules, and flat event wage modifiers).
-//       * `adjustHiringCostBasedOnEquipment`: set stat-based `BaseHiringCost` and
+//       * `onUpdate`: compute `DailyWage` purely from `BaseProperties` and talent stars
+//         (preserving Avatar 0-wage rules, Manhunters unpaid Indebted rules, and flat
+//         event wage modifiers).
+//       * `adjustHiringCostBasedOnEquipment`: set stat+star-based `BaseHiringCost` and
 //         20%-discounted equipped `HiringCost`.
 //   - Subclass tree hooks:
-//       * `onChangeAttributes`: return each background's handcrafted case-by-case stat
-//         modifiers plus the global `+7/+7` Resolve and Ranged Skill baseline bonus
-//         (automatically updating Reforged's base attribute range tooltips as well).
+//       * `onChangeAttributes`: return the uniform Level-1 attribute deltas for every
+//         background (automatically updating Reforged's base attribute range tooltips).
+//         When `AttrOverrideDepth > 0`, calls through to the original background method
+//         so unknown third-party backgrounds can derive fallback favored/disfavored stats.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/skills/backgrounds/character_background", function( q )
@@ -36,7 +38,7 @@
 		this.m.DailyCostMult = 1.0;
 	};
 
-	// Replace background preset wage compounding with pure BaseProperties-driven daily wages.
+	// Replace background preset wage compounding with pure BaseProperties + talent star wages.
 	q.onUpdate = @() function( _properties )
 	{
 		local isManhunterOrigin = ("State" in ::World)
@@ -54,7 +56,7 @@
 		else
 		{
 			// Use `+=` so flat wage adjustments stored on BaseProperties.DailyWage by events
-			// (such as raise demands) continue to apply on top of the stat-based wage.
+			// (such as raise demands) continue to apply on top of the stat/star-based wage.
 			local actor = this.getContainer().getActor();
 			_properties.DailyWage += ::BalancedBackgrounds.Economy.calcStatDailyWage(actor);
 		}
@@ -85,8 +87,9 @@
 
 ::BalancedBackgrounds.hookTree("scripts/skills/backgrounds/character_background", function( q )
 {
-	// Apply case-by-case background stat modifiers + global +7/+7 Resolve & Ranged Skill
-	// once at the outermost `onChangeAttributes()` call.
+	// Apply the uniform Level-1 attribute ranges to every background.
+	// When `AttrOverrideDepth > 0`, return the original unmodded modifiers so unlisted
+	// third-party backgrounds can derive fallback favored/disfavored stats.
 	q.onChangeAttributes = @(__original) function()
 	{
 		if (::BalancedBackgrounds.Temp.AttrOverrideDepth > 0)
@@ -94,17 +97,6 @@
 			return __original();
 		}
 
-		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(this);
-
-		if (entry != null)
-		{
-			return ::BalancedBackgrounds.Economy.getAttributeChangesForBackground(this, null);
-		}
-
-		::BalancedBackgrounds.Temp.AttrOverrideDepth++;
-		local rawDeltas = __original();
-		::BalancedBackgrounds.Temp.AttrOverrideDepth--;
-
-		return ::BalancedBackgrounds.Economy.getAttributeChangesForBackground(this, rawDeltas);
+		return ::BalancedBackgrounds.Economy.getUniformAttributeChanges();
 	};
 });

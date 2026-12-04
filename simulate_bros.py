@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Balanced Backgrounds v2.0 - Side-by-Side Recruit Simulator
+Balanced Backgrounds v3.0 - Side-by-Side Recruit Simulator
 ==========================================================
-Reads per-background stat modifiers from `mod_balanced_backgrounds/config/background_stats.nut`
-and economy parameters from `mod_balanced_backgrounds/config/params.nut`, then generates N
-random recruits of any Vanilla, Reforged, or XBE background side-by-side (Vanilla vs.
+Reads uniform base ranges and talent/economy parameters from
+`mod_balanced_backgrounds/config/params.nut` and per-background favored/disfavored stats
+from `mod_balanced_backgrounds/config/background_stats.nut`, then generates N random
+recruits of any Vanilla, Reforged, or XBE background side-by-side (Vanilla vs.
 Balanced Backgrounds).
 
 Usage:
@@ -58,6 +59,17 @@ ENUM_TO_KEY = [
     "RangedDefense", # 7
 ]
 
+TOKEN_TO_ENUM = {
+    "HP": 0,
+    "RES": 1,
+    "FAT": 2,
+    "INI": 3,
+    "MATK": 4,
+    "RATK": 5,
+    "MDEF": 6,
+    "RDEF": 7,
+}
+
 BASE_HUMAN_RANGES = {
     "Hitpoints": (50, 60),
     "Stamina": (90, 100),
@@ -70,17 +82,6 @@ BASE_HUMAN_RANGES = {
 }
 
 BASE_HUMAN_MIDPOINT = {k: 0.5 * (v[0] + v[1]) for k, v in BASE_HUMAN_RANGES.items()}
-
-LEVELUP_ROLL_RANGES = {
-    "Hitpoints": (2, 4),
-    "Bravery": (2, 4),
-    "Stamina": (2, 4),
-    "Initiative": (3, 5),
-    "MeleeSkill": (1, 3),
-    "RangedSkill": (2, 4),
-    "MeleeDefense": (1, 3),
-    "RangedDefense": (2, 4),
-}
 
 BYTECODE_FALLBACK_ATTRS = {
     "executioner_background": {
@@ -146,6 +147,26 @@ def parse_params(path: str) -> dict:
         else:
             params[k] = int(v)
 
+    m_u = re.search(r"UniformAttrRanges\s*=\s*\{([^}]+)\}", txt, re.S)
+    uniform = {}
+    if m_u:
+        for um in re.finditer(r"(\w+)\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", m_u.group(1)):
+            uniform[um.group(1)] = (int(um.group(2)), int(um.group(3)))
+    params["UniformAttrRanges"] = uniform
+
+    def parse_weight_pairs(name: str) -> list[tuple[int, int]]:
+        m = re.search(rf"{name}\s*=\s*\[((?:\s*\[[^\]]*\]\s*,?)*)\s*\]", txt, re.S)
+        if not m:
+            return []
+        return [(int(a), int(b)) for a, b in re.findall(r"\[\s*(-?\d+)\s*,\s*(\d+)\s*\]", m.group(1))]
+
+    params["PositiveTalentCountWeights"] = parse_weight_pairs("PositiveTalentCountWeights")
+    params["NegativeTalentCountWeights"] = parse_weight_pairs("NegativeTalentCountWeights")
+
+    m_tw = re.search(r"PositiveTalentTierWeights\s*=\s*\[([^\]]+)\]", txt)
+    if m_tw:
+        params["PositiveTalentTierWeights"] = [int(x.strip()) for x in m_tw.group(1).split(",") if x.strip()]
+
     m_pw = re.search(r"PendingLevelWeights\s*=\s*\[([^\]]+)\]", txt)
     if m_pw:
         params["PendingLevelWeights"] = [int(x.strip()) for x in m_pw.group(1).split(",") if x.strip()]
@@ -162,13 +183,6 @@ def parse_params(path: str) -> dict:
             weights[wm.group(1)] = float(wm.group(2))
     params["SSPWeights"] = weights
 
-    m_fc = re.search(r"FallbackClamp\s*=\s*\{([^}]+)\}", txt, re.S)
-    fclamp = {}
-    if m_fc:
-        for fm in re.finditer(r"(\w+)\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", m_fc.group(1)):
-            fclamp[fm.group(1)] = (int(fm.group(2)), int(fm.group(3)))
-    params["FallbackClamp"] = fclamp
-
     return params
 
 
@@ -179,15 +193,18 @@ def parse_background_stats(path: str) -> tuple[dict, dict]:
 
     m_bc = re.search(r"ByClassName\s*=\s*\{(.*?)\n\t\},", txt, re.S)
     m_bi = re.search(r"ByID\s*=\s*\{(.*?)\n\t\},", txt, re.S)
+    pattern = re.compile(
+        r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(\s*\[([^\]]*)\]\s*,\s*\[([^\]]*)\](?:\s*,\s*\[\s*(\d+)\s*,\s*(\d+)\s*\])?\s*\)'
+    )
 
     def extract_entries(block: str) -> dict:
         out = {}
-        for m in re.finditer(r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(([^)]+)\)', block):
+        for m in pattern.finditer(block):
             key = m.group(1) or m.group(2)
-            pairs = re.findall(r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", m.group(3))
-            attrs = {ATTR_KEYS[i]: (int(pairs[i][0]), int(pairs[i][1])) for i in range(8)}
-            pending = (int(pairs[8][0]), int(pairs[8][1])) if len(pairs) > 8 else None
-            out[key] = {"attrs": attrs, "pending": pending}
+            fav = [TOKEN_TO_ENUM[t.strip()] for t in m.group(3).split(",") if t.strip()]
+            dis = [TOKEN_TO_ENUM[t.strip()] for t in m.group(4).split(",") if t.strip()]
+            pending = (int(m.group(5)), int(m.group(6))) if m.group(5) is not None else None
+            out[key] = {"favored": fav, "disfavored": dis, "pending": pending}
         return out
 
     if m_bc:
@@ -270,7 +287,6 @@ def discover_backgrounds() -> dict:
         if cls in raw:
             raw[cls].update(fb)
 
-    # Resolve inheritance
     resolved = {}
     for cls, info in raw.items():
         cur = dict(info)
@@ -335,20 +351,86 @@ def get_bb_entry(bg: dict, by_class: dict, by_id: dict):
     return None
 
 
-def get_bb_attr_deltas(bg: dict, params: dict, by_class: dict, by_id: dict) -> dict:
+def get_affinities(bg: dict, by_class: dict, by_id: dict) -> tuple[list[int], list[int]]:
     entry = get_bb_entry(bg, by_class, by_id)
-    out = {}
     if entry is not None:
-        for k in ATTR_KEYS:
-            out[k] = entry["attrs"][k]
-    else:
-        for k in ATTR_KEYS:
-            lo, hi = bg["attrs"][k]
-            clo, chi = params["FallbackClamp"][k]
-            out[k] = (clamp_int(lo, clo, chi), clamp_int(hi, clo, chi))
-    out["Bravery"] = (out["Bravery"][0] + params["GlobalBraveryBonus"], out["Bravery"][1] + params["GlobalBraveryBonus"])
-    out["RangedSkill"] = (out["RangedSkill"][0] + params["GlobalRangedSkillBonus"], out["RangedSkill"][1] + params["GlobalRangedSkillBonus"])
-    return out
+        return entry["favored"], entry["disfavored"]
+    fav, dis = [], []
+    for idx, k in enumerate(ENUM_TO_KEY):
+        lo, hi = bg["attrs"][k]
+        mid = 0.5 * (lo + hi)
+        thresh = 2.0 if k in ("MeleeDefense", "RangedDefense") else 3.0
+        if mid >= thresh:
+            fav.append(idx)
+        elif mid <= -thresh:
+            dis.append(idx)
+    return fav, dis
+
+
+def roll_weighted(pairs: list[tuple[int, int]], rng: random.Random) -> int:
+    total = sum(max(0, w) for _, w in pairs)
+    if total <= 0:
+        return pairs[0][0] if pairs else 0
+    r = rng.randint(1, total)
+    acc = 0
+    for val, w in pairs:
+        acc += max(0, w)
+        if r <= acc:
+            return val
+    return pairs[-1][0]
+
+
+def roll_star_tier(tier_weights: list[int], rng: random.Random) -> int:
+    w1, w2, w3 = tier_weights[0], tier_weights[1], tier_weights[2]
+    r = rng.randint(1, w1 + w2 + w3)
+    if r <= w1:
+        return 1
+    if r <= w1 + w2:
+        return 2
+    return 3
+
+
+def roll_bb_talents(favored: list[int], disfavored: list[int], params: dict, rng: random.Random) -> dict:
+    talents = {k: 0 for k in ATTR_KEYS}
+    open_attrs = list(range(8))
+    max_pos = 7 if params.get("LeaveAtLeastOneNonPositiveAttr", True) else 8
+    num_pos = clamp_int(roll_weighted(params["PositiveTalentCountWeights"], rng), 0, max_pos)
+
+    for _ in range(num_pos):
+        if not open_attrs:
+            break
+        fav_open = [i for i in favored if i in open_attrs]
+        if fav_open and rng.randint(1, 100) <= params["FavoredTalentChancePct"]:
+            chosen = rng.choice(fav_open)
+        else:
+            chosen = rng.choice(open_attrs)
+        open_attrs.remove(chosen)
+        talents[ENUM_TO_KEY[chosen]] = roll_star_tier(params["PositiveTalentTierWeights"], rng)
+
+    num_neg = clamp_int(roll_weighted(params["NegativeTalentCountWeights"], rng), 0, len(open_attrs))
+    for _ in range(num_neg):
+        if not open_attrs:
+            break
+        dis_open = [i for i in disfavored if i in open_attrs]
+        if dis_open and rng.randint(1, 100) <= params["DisfavoredTalentChancePct"]:
+            chosen = rng.choice(dis_open)
+        else:
+            chosen = rng.choice(open_attrs)
+        open_attrs.remove(chosen)
+        talents[ENUM_TO_KEY[chosen]] = -1
+
+    return talents
+
+
+def roll_vanilla_talents(excluded: list, rng: random.Random) -> dict:
+    open_attrs = [i for i in range(8) if i not in excluded]
+    chosen = rng.sample(open_attrs, min(3, len(open_attrs)))
+    talents = {k: 0 for k in ATTR_KEYS}
+    for idx in chosen:
+        r = rng.randint(1, 100)
+        stars = 1 if r <= 60 else (2 if r <= 90 else 3)
+        talents[ENUM_TO_KEY[idx]] = stars
+    return talents
 
 
 def roll_bb_level(bg: dict, params: dict, by_class: dict, by_id: dict, rng: random.Random) -> int:
@@ -379,41 +461,40 @@ def roll_bb_level(bg: dict, params: dict, by_class: dict, by_id: dict, rng: rand
     return 1 + hi
 
 
-def roll_vanilla_talents(excluded: list, rng: random.Random) -> dict:
-    open_attrs = [i for i in range(8) if i not in excluded]
-    chosen = rng.sample(open_attrs, min(3, len(open_attrs)))
-    talents = {k: 0 for k in ATTR_KEYS}
-    for idx in chosen:
-        r = rng.randint(1, 100)
-        stars = 1 if r <= 60 else (2 if r <= 90 else 3)
-        talents[ENUM_TO_KEY[idx]] = stars
-    return talents
-
-
 def simulate_recruit(bg: dict, params: dict, by_class: dict, by_id: dict, modded: bool, rng: random.Random) -> dict:
-    deltas = get_bb_attr_deltas(bg, params, by_class, by_id) if modded else bg["attrs"]
     stats = {}
-    for k in ATTR_KEYS:
-        b0, b1 = BASE_HUMAN_RANGES[k]
-        lo, hi = b0 + deltas[k][0], b1 + deltas[k][1]
-        if lo > hi:
-            lo, hi = hi, lo
-        stats[k] = rng.randint(lo, hi)
-
-    talents = roll_vanilla_talents(bg["excluded_talents"], rng)
-    level = roll_bb_level(bg, params, by_class, by_id, rng) if modded else rng.randint(*bg["level_range"])
-
     if modded:
-        actor_deltas = {
-            k: stats[k] - (BASE_HUMAN_MIDPOINT[k] + (params["GlobalBraveryBonus"] if k == "Bravery" else (params["GlobalRangedSkillBonus"] if k == "RangedSkill" else 0.0)))
-            for k in ATTR_KEYS
-        }
+        uniform = params["UniformAttrRanges"]
+        for k in ATTR_KEYS:
+            lo, hi = uniform[k]
+            stats[k] = rng.randint(lo, hi)
+        fav, dis = get_affinities(bg, by_class, by_id)
+        talents = roll_bb_talents(fav, dis, params, rng)
+        level = roll_bb_level(bg, params, by_class, by_id, rng)
+
+        actor_deltas = {k: stats[k] - 0.5 * (uniform[k][0] + uniform[k][1]) for k in ATTR_KEYS}
         b_actor = compute_ssp(actor_deltas, params)
+        wmap = params["SSPWeights"]
+        for k in ATTR_KEYS:
+            t = talents[k]
+            if t > 0:
+                b_actor += t * params["PositiveStarEconomyMult"] * wmap[k]
+            elif t < 0:
+                b_actor -= params["NegativeStarEconomyMult"] * wmap[k]
+
         wage_l1 = max(params["MinDailyWage"], round_int(params["DailyWageBase"] + params["DailyWagePerSSP"] * b_actor))
         l1_cost = max(20.0, params["HiringCostBaseMult"] * 10.0 * math.exp(params["HiringCostExpSlope"] * b_actor))
         pend_cost = math.floor(params["PendingLevelCostMult"] * ((level - 1) ** params["PendingLevelCostExp"])) if level > 1 else 0.0
         hire_cost = 10 * math.ceil((l1_cost + pend_cost) * 0.1)
     else:
+        for k in ATTR_KEYS:
+            b0, b1 = BASE_HUMAN_RANGES[k]
+            lo, hi = b0 + bg["attrs"][k][0], b1 + bg["attrs"][k][1]
+            if lo > hi:
+                lo, hi = hi, lo
+            stats[k] = rng.randint(lo, hi)
+        talents = roll_vanilla_talents(bg["excluded_talents"], rng)
+        level = rng.randint(*bg["level_range"])
         actor_deltas = {k: stats[k] - BASE_HUMAN_MIDPOINT[k] for k in ATTR_KEYS}
         b_actor = compute_ssp(actor_deltas, params)
         wage_l1 = max(0, round_int((bg["daily_cost"] + (1 if bg["daily_cost"] > 0 else 0)) * rng.uniform(0.9, 1.1)))
@@ -429,6 +510,14 @@ def simulate_recruit(bg: dict, params: dict, by_class: dict, by_id: dict, modded
     }
 
 
+def fmt_talent(t: int) -> str:
+    if t > 0:
+        return "*" * t
+    if t < 0:
+        return "-"
+    return ""
+
+
 def print_table(title: str, bros: list):
     print(f"\n=== {title} ===")
     hdr = f"{'#':>2s} {'Start':>7s} | {'HP':>6s} {'Fat':>6s} {'Res':>6s} {'Ini':>6s} {'MAtk':>6s} {'RAtk':>6s} {'MDef':>6s} {'RDef':>6s} | {'SSP':>6s} {'NoGear':>7s} {'Wage':>5s}"
@@ -437,18 +526,18 @@ def print_table(title: str, bros: list):
     for i, b in enumerate(bros, 1):
         cells = []
         for k in ATTR_KEYS:
-            stars = "*" * b["talents"][k]
-            cells.append(f"{b['stats'][k]:>3d}{stars:<3s}")
+            mark = fmt_talent(b["talents"][k])
+            cells.append(f"{b['stats'][k]:>3d}{mark:<3s}")
         start = f"L{b['level']}(+{b['level']-1})"
         print(f"{i:>2d} {start:>7s} | {' '.join(cells)} | {b['ssp']:+6.1f} {b['hire_cost']:>6d}c {b['wage']:>4d}/d")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Simulate Battle Brothers recruits (Vanilla vs Balanced Backgrounds v2.0)")
-    parser.add_argument("background", nargs="?", help="Background name or class (e.g. beggar, hedge_knight, hunter)")
+    parser = argparse.ArgumentParser(description="Simulate Battle Brothers recruits (Vanilla vs Balanced Backgrounds v3.0)")
+    parser.add_argument("background", nargs="?", help="Background name or class (e.g. beggar, hedge_knight, farmhand)")
     parser.add_argument("count", nargs="?", type=int, default=8, help="Number of recruits to generate (default: 8)")
     parser.add_argument("--seed", type=int, default=None, help="Random seed")
-    parser.add_argument("--list", action="store_true", help="List all discovered backgrounds and their rebalanced ranges")
+    parser.add_argument("--list", action="store_true", help="List all discovered backgrounds and their favored/disfavored stats")
     args = parser.parse_args()
 
     params = parse_params(PARAMS_PATH)
@@ -457,19 +546,16 @@ def main():
 
     if args.list:
         print(f"Discovered {len(bgs)} backgrounds (Vanilla / Reforged / XBE):")
-        print(f"{'Class':38s} {'Src':8s} {'Pend':5s} {'HP':>7s} {'Fat':>7s} {'Res':>7s} {'Ini':>7s} {'MAtk':>7s} {'RAtk':>7s} {'MDef':>7s} {'RDef':>7s} {'SSP':>6s}")
+        print(f"{'Class':38s} {'Src':8s} {'Pend':6s} {'HP':>4s} {'Fat':>4s} {'Res':>4s} {'Ini':>4s} {'MAtk':>4s} {'RAtk':>4s} {'MDef':>4s} {'RDef':>4s}")
         for cls in sorted(bgs):
             bg = bgs[cls]
-            d = get_bb_attr_deltas(bg, params, by_class, by_id)
+            fav, dis = get_affinities(bg, by_class, by_id)
+            fav_keys = {ENUM_TO_KEY[i] for i in fav}
+            dis_keys = {ENUM_TO_KEY[i] for i in dis}
             entry = get_bb_entry(bg, by_class, by_id)
-            pend = f"{entry['pending'][0]}-{entry['pending'][1]}" if (entry and entry["pending"]) else "-"
-            mids = {
-                k: 0.5 * (d[k][0] + d[k][1]) - (params["GlobalBraveryBonus"] if k == "Bravery" else (params["GlobalRangedSkillBonus"] if k == "RangedSkill" else 0.0))
-                for k in ATTR_KEYS
-            }
-            s = compute_ssp(mids, params)
-            rngs = [f"{BASE_HUMAN_RANGES[k][0]+d[k][0]}-{BASE_HUMAN_RANGES[k][1]+d[k][1]}" for k in ATTR_KEYS]
-            print(f"{cls:38s} {bg['source']:8s} {pend:5s} " + " ".join(f"{r:>7s}" for r in rngs) + f" {s:+6.1f}")
+            pend = f"+{entry['pending'][0]}-+{entry['pending'][1]}" if (entry and entry["pending"]) else "0"
+            marks = ["+" if k in fav_keys else ("-" if k in dis_keys else ".") for k in ATTR_KEYS]
+            print(f"{cls:38s} {bg['source']:8s} {pend:6s} " + " ".join(f"{m:>4s}" for m in marks))
         return
 
     if not args.background:
@@ -491,12 +577,17 @@ def main():
     rng_v = random.Random(args.seed)
     rng_m = random.Random(args.seed)
 
+    fav, dis = get_affinities(bg, by_class, by_id)
+    fav_str = ", ".join(ATTR_SHORT[ENUM_TO_KEY[i]] for i in fav) or "None"
+    dis_str = ", ".join(ATTR_SHORT[ENUM_TO_KEY[i]] for i in dis) or "None"
+
     v_bros = [simulate_recruit(bg, params, by_class, by_id, False, rng_v) for _ in range(args.count)]
     m_bros = [simulate_recruit(bg, params, by_class, by_id, True, rng_m) for _ in range(args.count)]
 
     print(f"Background: {bg['class_name']} ({bg['source']}, ID={bg['id']})")
+    print(f"Favored: {fav_str} | Disfavored: {dis_str}")
     print_table("Vanilla", v_bros)
-    print_table("Balanced Backgrounds v2.0", m_bros)
+    print_table("Balanced Backgrounds v3.0", m_bros)
 
 
 if __name__ == "__main__":

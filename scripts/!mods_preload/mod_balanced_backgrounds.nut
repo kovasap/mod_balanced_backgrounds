@@ -6,18 +6,19 @@
 // mod_hooks (::mods_registerMod, used in standalone Vanilla / XBE setups).
 //
 // All hooks are queued in a late load-order bucket after MSU, Modular Vanilla, Dynamic Perks,
-// Reforged, Hardened, and More Backgrounds & Events (XBE) so our per-background attribute
-// overrides, highborn pending level-ups, and stat-based economy apply cleanly on top.
+// Reforged, Hardened, and More Backgrounds & Events (XBE) so our uniform base ranges,
+// background-weighted positive/negative talent star rolling, Keep it Simple perk rework,
+// highborn pending level-ups, and stat/star-based economy apply cleanly on top.
 // =========================================================================================
 
 ::BalancedBackgrounds <- {
 	ID = "mod_balanced_backgrounds",
-	Version = "2.0.0",
+	Version = "3.0.0",
 	Name = "Balanced Backgrounds",
 	GitHubURL = "https://github.com/kovasap/mod_balanced_backgrounds",
 
 	// Re-entrancy counters used when wrapping inherited background and scenario methods so
-	// parent-to-child super calls and Day-1 scenario spawns behave predictably.
+	// fallback affinity inspection and Day-1 scenario spawns behave predictably.
 	Temp = {
 		AttrOverrideDepth = 0,
 		ScenarioSpawnDepth = 0
@@ -33,21 +34,40 @@ local loadOrder = [
 	">mod_backgrounds_and_events"
 ];
 
-// Register frontend CSS and JS hooks for the Town Hire Screen "Include Equipment" toggle.
+// Register frontend CSS and JS hooks for the Town Hire Screen "Include Equipment" toggle
+// and the Character Screen negative talent (red minus sign) renderer.
 local function registerUI()
 {
-	local cssPath = "ui/mods/mod_balanced_backgrounds/css/hire_dialog_module.css";
-	local jsPath = "ui/mods/mod_balanced_backgrounds/js/hire_dialog_module.js";
+	local cssFiles = [
+		"ui/mods/mod_balanced_backgrounds/css/hire_dialog_module.css",
+		"ui/mods/mod_balanced_backgrounds/css/negative_talent.css"
+	];
+	local jsFiles = [
+		"ui/mods/mod_balanced_backgrounds/js/hire_dialog_module.js",
+		"ui/mods/mod_balanced_backgrounds/js/negative_talent.js"
+	];
 
 	if ("Hooks" in ::getroottable())
 	{
-		::Hooks.registerCSS(cssPath);
-		::Hooks.registerJS(jsPath);
+		foreach (path in cssFiles)
+		{
+			::Hooks.registerCSS(path);
+		}
+		foreach (path in jsFiles)
+		{
+			::Hooks.registerJS(path);
+		}
 	}
 	else
 	{
-		::mods_registerCSS(cssPath);
-		::mods_registerJS(jsPath);
+		foreach (path in cssFiles)
+		{
+			::mods_registerCSS(path);
+		}
+		foreach (path in jsFiles)
+		{
+			::mods_registerJS(path);
+		}
 	}
 }
 
@@ -70,6 +90,8 @@ local function loadModFiles()
 	::include("mod_balanced_backgrounds/hooks/ui/global/data_helper");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/tooltip/tooltip_events");
+	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_groups");
+	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/perk_hd_keep_it_simple");
 
 	registerUI();
 }
