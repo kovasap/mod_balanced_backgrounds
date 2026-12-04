@@ -40,6 +40,12 @@ you to replace with better backgrounds as you get the money to.
 It's lame to be pushed to dismiss bros you have played with a lot and made a
 core part of your company.
 
+### 4. Searching for a Bro to Fill a Specific Role is Hard
+
+Because bro stats are randomly assigned, searching for a bro with specific stats
+to fill a specific role you want on the company requires a lot of "bro rolling",
+which I don't like.
+
 ## Solution
 
 Every background should offer something unique to players that is endgame-viable
@@ -66,6 +72,8 @@ mod ["Backgrounds and Attribute
 Ranges"](https://www.nexusmods.com/battlebrothers/mods/287).
 If that mod is also installed, it should be ignored / overwritten by this mod.
 
+Stats can be Highly Favored or just regular Favored, same with Disfavored.
+
 #### Stat Combinations
 
 It's important that selecting favored/disfavored stats for each background is
@@ -75,12 +83,12 @@ backgrounds from being just better than others.
 Specifically, if particularly useful stats like mAtk and mDef are favored, there
 should be compensating drawbacks.
 For example, a retired soldier could have both mAtk and mDef favored if they
-additionally have heavily disfavored HP, Stamina, and Initiative.
+additionally have disfavored HP, Stamina, and Initiative.
 
-All backgrounds should have different combinations of favored and disfavored
-stats (including the backgrounds from the "more backgrounds and events" mod),
-with the caveat that backgrounds that are significantly different in other ways
-can have the same combinations.
+All backgrounds should have different combinations of (highly) favored and
+disfavored stats (including the backgrounds from the "more backgrounds and
+events" mod), with the caveat that backgrounds that are significantly different
+in other ways can have the same combinations.
 For example, a lowborn could have a corresponding highborn with the same
 combinations, since the highborn should have different perks and start with
 different levels.
@@ -97,6 +105,8 @@ script that generates that file (generate_background_stats.py) and run it.
 Favored stats should also be granted a talent star, whereas disfavored stats
 should be granted a "negative" talent star.
 This is to insulate somewhat from level up rng hurting a favored stat too much.
+
+Highly favored / disfavored stats get 2 stars.
 
 Other talent stars should be randomly distributed.
 "Negative" talent stars should only show up on disfavored stats.
@@ -126,7 +136,15 @@ Then their daily wage should be generally modest (all brothers get payed lowbown
 amounts daily).
 
 Additionally, the cost to hire new bros should scale with the number of bros you
-already have, so new bros are more expensive than old ones.
+have hired SO FAR IN THE RUN (including dead bros), so new bros are more
+expensive than old ones.
+
+The count of hired bros so far should be made clear on the hiring screen to show
+what is causing higher prices.
+
+IMPORTANT: Party wiping or losing too many bros can essentially lose you the run
+because rehiring will be too expensive to be feasible!
+This is by design.
 
 This should make your first bros cost 500 or so crowns, scaling to 10,000 for
 your 12th+ bro.
@@ -162,5 +180,3 @@ backgrounds are somewhat obselete.
 
 This perk now grants +10% damage to all basic attacks and -10% accuracy and -20%
 damage to all non basic attacks.
-
-
