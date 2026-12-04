@@ -1,16 +1,14 @@
 // =========================================================================================
-// Balanced Backgrounds - Uniform Stats, Weighted Talent Rolling & Stat/Star Economy
+// Balanced Backgrounds - Uniform-Max Min-Boosts, Asymmetry Pairing & Stat/Star Economy
 // =========================================================================================
-// Core logic for Balanced Backgrounds v3:
-//   1. Uniform Level-1 attribute ranges across EVERY background (via `UniformAttrRanges`).
-//   2. Background-weighted talent star rolling:
-//        - +30% more positive talent stars (mean 3.90 vs. Vanilla 3.00).
-//        - 50% of positive slots draw from the background's `Favored` stats (when open);
-//          50% draw uniformly across all remaining open stats.
-//        - Negative talent stars (`-1`, displayed as a red minus sign) reduce level-up
-//          rolls to `[Min, Max - 1]`, weighted toward the background's `Disfavored` stats.
-//        - Unknown third-party modded backgrounds automatically derive `Favored` /
-//          `Disfavored` stats from their raw `onChangeAttributes()` modifiers.
+// Core logic for Balanced Backgrounds v4:
+//   1. Uniform Maximum Level-1 attributes across EVERY background (`BaseAttrRanges`),
+//      with per-background higher minimums (`MinBoosts` in `background_stats.nut`)
+//      reflecting Vanilla/mod specializations.
+//   2. Standard random talent stars for all backgrounds, PLUS Asymmetrical Bros (the
+//      weakest backgrounds) receive +1 paired positive/negative star on spawn and Tier-1
+//      access to the reworked "Embrace Asymmetry" perk (+2 more paired stars before
+//      spending any level-ups).
 //   3. Guaranteed starting pending level-ups for highborn / veteran backgrounds.
 //   4. Pure `BaseProperties` + talent star SSP daily wages, equipment-free signing costs,
 //      and 20%-discounted equipped hiring costs.
@@ -68,250 +66,207 @@
 		return ::Math.max(_lo, ::Math.min(_hi, _v));
 	},
 
-	// Normalize a raw talent value (handling unsigned U8 `255` encoding for `-1` during
-	// mid-deserialization callbacks before `player.onDeserialize` finishes).
+	// Normalize a raw talent value (handling unsigned U8 encoding `256 + t` for negative
+	// talents `-1` -> 255, `-2` -> 254 during mid-deserialization callbacks).
 	function normalizeTalentValue( _t )
 	{
-		return _t >= 128 ? -1 : _t;
+		return _t >= 128 ? (_t - 256) : _t;
 	},
 
-	// Return a fresh `onChangeAttributes()` delta table mapping Vanilla's human base ranges
-	// to `Params.UniformAttrRanges`.
-	function getUniformAttributeChanges()
+	// Query a background's original unmodded `onChangeAttributes()` safely via re-entrancy guard.
+	function getRawAttributeChanges( _bg )
 	{
-		local uniform = ::BalancedBackgrounds.Params.UniformAttrRanges;
-		local out = {};
-
-		foreach (k in this.AttrKeys)
-		{
-			local u = uniform[k];
-			local v = this.VanillaBaseHumanRanges[k];
-			out[k] <- [ u[0] - v[0], u[1] - v[1] ];
-		}
-
-		return out;
-	},
-
-	// Roll an integer value from a weighted pair table `[ [value, weight], ... ]`.
-	function rollWeightedValue( _pairs )
-	{
-		local total = 0;
-
-		foreach (pair in _pairs)
-		{
-			total += ::Math.max(0, pair[1]);
-		}
-
-		if (total <= 0)
-		{
-			return _pairs.len() > 0 ? _pairs[0][0] : 0;
-		}
-
-		local r = ::Math.rand(1, total);
-		local acc = 0;
-
-		foreach (pair in _pairs)
-		{
-			acc += ::Math.max(0, pair[1]);
-
-			if (r <= acc)
-			{
-				return pair[0];
-			}
-		}
-
-		return _pairs[_pairs.len() - 1][0];
-	},
-
-	// Roll a positive talent star tier (1, 2, or 3) using `Params.PositiveTalentTierWeights`.
-	function rollPositiveStarTier()
-	{
-		local w = ::BalancedBackgrounds.Params.PositiveTalentTierWeights;
-		local w1 = ::Math.max(0, w[0]);
-		local w2 = ::Math.max(0, w[1]);
-		local w3 = ::Math.max(0, w[2]);
-		local total = w1 + w2 + w3;
-
-		if (total <= 0)
-		{
-			return 1;
-		}
-
-		local r = ::Math.rand(1, total);
-
-		if (r <= w1)
-		{
-			return 1;
-		}
-
-		if (r <= w1 + w2)
-		{
-			return 2;
-		}
-
-		return 3;
-	},
-
-	// Derive fallback `Favored` and `Disfavored` attribute indices for unlisted third-party
-	// modded backgrounds by inspecting their original `onChangeAttributes()` modifiers.
-	function deriveFallbackAffinities( _bg )
-	{
-		local favored = [];
-		local disfavored = [];
-
 		if (_bg == null)
 		{
-			return { Favored = favored, Disfavored = disfavored };
+			return null;
 		}
 
 		::BalancedBackgrounds.Temp.AttrOverrideDepth++;
 		local rawAttrs = _bg.onChangeAttributes();
 		::BalancedBackgrounds.Temp.AttrOverrideDepth--;
-
-		if (rawAttrs == null)
-		{
-			return { Favored = favored, Disfavored = disfavored };
-		}
-
-		for (local idx = 0; idx < ::Const.Attributes.COUNT; ++idx)
-		{
-			local key = this.AttrIndexToKey[idx];
-
-			if (!(key in rawAttrs) || rawAttrs[key] == null || rawAttrs[key].len() < 2)
-			{
-				continue;
-			}
-
-			local mid = 0.5 * (rawAttrs[key][0] + rawAttrs[key][1]);
-			local thresh = (key == "MeleeDefense" || key == "RangedDefense") ? 2.0 : 3.0;
-
-			if (mid >= thresh)
-			{
-				favored.push(idx);
-			}
-			else if (mid <= -thresh)
-			{
-				disfavored.push(idx);
-			}
-		}
-
-		return {
-			Favored = favored,
-			Disfavored = disfavored
-		};
+		return rawAttrs;
 	},
 
-	// Resolve `{ Favored = [...], Disfavored = [...] }` for a background instance.
-	function getTalentAffinitiesForBackground( _bg )
+	// Resolve per-attribute `MinBoosts` table for `_bg`:
+	//   - Handcrafted entry in `BackgroundStats` if present.
+	//   - Otherwise (unlisted third-party background), derive positive boosts from original
+	//     `onChangeAttributes()` midpoints, clamped to keep at least `FallbackMinRollSpan`.
+	function getMinBoostsForBackground( _bg )
 	{
+		local p = ::BalancedBackgrounds.Params;
+		local baseRanges = p.BaseAttrRanges;
+		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
+		local boosts = {};
+
+		if (entry != null)
+		{
+			foreach (k in this.AttrKeys)
+			{
+				local maxBoost = ::Math.max(0, baseRanges[k][1] - baseRanges[k][0]);
+				boosts[k] <- this.clampInt(entry.MinBoosts[k], 0, maxBoost);
+			}
+
+			return boosts;
+		}
+
+		local rawAttrs = this.getRawAttributeChanges(_bg);
+
+		foreach (k in this.AttrKeys)
+		{
+			local boost = 0;
+
+			if (rawAttrs != null && (k in rawAttrs) && rawAttrs[k] != null && rawAttrs[k].len() >= 2)
+			{
+				local mid = 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
+
+				if (mid > 0.0)
+				{
+					local span = p.FallbackMinRollSpan[k];
+					local maxBoost = ::Math.max(0, (baseRanges[k][1] - baseRanges[k][0]) - span);
+					boost = this.clampInt(this.roundInt(mid), 0, maxBoost);
+				}
+			}
+
+			boosts[k] <- boost;
+		}
+
+		return boosts;
+	},
+
+	// Return a fresh `onChangeAttributes()` delta table mapping Vanilla's human base ranges
+	// to `[BaseMin + MinBoost, UniformMax]` for `_bg`.
+	function getAttributeChangesForBackground( _bg )
+	{
+		local baseRanges = ::BalancedBackgrounds.Params.BaseAttrRanges;
+		local boosts = this.getMinBoostsForBackground(_bg);
+		local out = {};
+
+		foreach (k in this.AttrKeys)
+		{
+			local b = baseRanges[k];
+			local v = this.VanillaBaseHumanRanges[k];
+			local minVal = ::Math.min(b[1], b[0] + boosts[k]);
+			local maxVal = b[1];
+			out[k] <- [ minVal - v[0], maxVal - v[1] ];
+		}
+
+		return out;
+	},
+
+	// Return true if `_bg` is classified as an Asymmetrical background (weakest vanilla/mod
+	// backgrounds that receive +1 paired star/red X and "Embrace Asymmetry").
+	function isAsymmetricalBackground( _bg )
+	{
+		if (_bg == null)
+		{
+			return false;
+		}
+
 		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
 
 		if (entry != null)
 		{
-			return entry;
+			return entry.IsAsymmetrical;
 		}
 
-		return this.deriveFallbackAffinities(_bg);
+		// Fallback for unlisted third-party backgrounds: negative unmodded stat sum.
+		local rawAttrs = this.getRawAttributeChanges(_bg);
+
+		if (rawAttrs == null)
+		{
+			return false;
+		}
+
+		local sum = 0.0;
+
+		foreach (k in this.AttrKeys)
+		{
+			if ((k in rawAttrs) && rawAttrs[k] != null && rawAttrs[k].len() >= 2)
+			{
+				sum += 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
+			}
+		}
+
+		return sum < ::BalancedBackgrounds.Params.FallbackAsymmetryStatSumThreshold;
 	},
 
-	// Roll positive (`1..3`) and negative (`-1`) talent stars for `_actor`.
-	function rollTalentsForActor( _actor )
+	// Apply `_numPairs` paired (+1 positive star, -1 paired negative star) trades onto
+	// `_actor.m.Talents` using `Params.AsymmetryNegPair`.
+	//   - Positive star increments a random eligible stat (`< 3`).
+	//   - Negative star decrements its paired stat (`> -MaxNegativeTalentDepth`); if that
+	//     stat already has positive stars, a positive star is removed.
+	//   - When `_preferCleanNeg` is true (used on spawn), prefers pairs whose negative stat
+	//     currently has `<= 0` stars so asymmetrical recruits reliably spawn with a red X.
+	function applyAsymmetryPairs( _actor, _numPairs, _preferCleanNeg = false )
 	{
-		local count = ::Const.Attributes.COUNT;
-		local talents = array(count, 0);
-		local bg = _actor != null ? _actor.getBackground() : null;
-
-		if (bg != null && bg.isUntalented())
+		if (_actor == null || _numPairs <= 0)
 		{
-			return talents;
+			return;
 		}
 
 		local p = ::BalancedBackgrounds.Params;
-		local affinities = this.getTalentAffinitiesForBackground(bg);
-		local favored = affinities.Favored;
-		local disfavored = affinities.Disfavored;
+		local pairMap = p.AsymmetryNegPair;
+		local maxNegDepth = ::Math.max(1, p.MaxNegativeTalentDepth);
+		local talents = _actor.getTalents();
 
-		// Track remaining unassigned attribute indices (0..7).
-		local open = [];
-
-		for (local i = 0; i < count; ++i)
+		if (talents == null || talents.len() < ::Const.Attributes.COUNT)
 		{
-			open.push(i);
+			return;
 		}
 
-		// 1. Roll positive talent stars (50% favored pool, 50% totally random across open stats).
-		local maxPos = p.LeaveAtLeastOneNonPositiveAttr ? (count - 1) : count;
-		local numPos = this.clampInt(this.rollWeightedValue(p.PositiveTalentCountWeights), 0, maxPos);
-
-		for (local s = 0; s < numPos && open.len() > 0; ++s)
+		for (local step = 0; step < _numPairs; ++step)
 		{
-			local chosen = -1;
-			local favOpen = [];
+			local nonNegCandidates = [];
+			local cleanNegCandidates = [];
+			local anyCandidates = [];
 
-			foreach (attrIdx in favored)
+			for (local posAttr = 0; posAttr < ::Const.Attributes.COUNT; ++posAttr)
 			{
-				if (open.find(attrIdx) != null)
+				local negAttr = pairMap[posAttr];
+				local posVal = this.normalizeTalentValue(talents[posAttr]);
+				local negVal = this.normalizeTalentValue(talents[negAttr]);
+
+				if (posVal < 3 && negVal > -maxNegDepth)
 				{
-					favOpen.push(attrIdx);
+					anyCandidates.push(posAttr);
+
+					if (posVal >= 0)
+					{
+						nonNegCandidates.push(posAttr);
+
+						if (negVal <= 0)
+						{
+							cleanNegCandidates.push(posAttr);
+						}
+					}
 				}
 			}
 
-			if (favOpen.len() > 0 && ::Math.rand(1, 100) <= p.FavoredTalentChancePct)
+			local pool = null;
+
+			if (_preferCleanNeg && cleanNegCandidates.len() > 0)
 			{
-				chosen = favOpen[::Math.rand(0, favOpen.len() - 1)];
+				pool = cleanNegCandidates;
 			}
-			else
+			else if (nonNegCandidates.len() > 0)
 			{
-				chosen = open[::Math.rand(0, open.len() - 1)];
+				pool = nonNegCandidates;
+			}
+			else if (anyCandidates.len() > 0)
+			{
+				pool = anyCandidates;
 			}
 
-			local openPos = open.find(chosen);
-
-			if (openPos != null)
+			if (pool == null)
 			{
-				open.remove(openPos);
+				break;
 			}
 
-			talents[chosen] = this.rollPositiveStarTier();
+			local chosenPos = pool[::Math.rand(0, pool.len() - 1)];
+			local chosenNeg = pairMap[chosenPos];
+			talents[chosenPos] = this.normalizeTalentValue(talents[chosenPos]) + 1;
+			talents[chosenNeg] = this.normalizeTalentValue(talents[chosenNeg]) - 1;
 		}
-
-		// 2. Roll negative talent stars (`-1`, red minus sign) among remaining 0-star stats,
-		//    weighted toward `Disfavored` stats.
-		local numNeg = this.clampInt(this.rollWeightedValue(p.NegativeTalentCountWeights), 0, open.len());
-
-		for (local s = 0; s < numNeg && open.len() > 0; ++s)
-		{
-			local chosen = -1;
-			local disOpen = [];
-
-			foreach (attrIdx in disfavored)
-			{
-				if (open.find(attrIdx) != null)
-				{
-					disOpen.push(attrIdx);
-				}
-			}
-
-			if (disOpen.len() > 0 && ::Math.rand(1, 100) <= p.DisfavoredTalentChancePct)
-			{
-				chosen = disOpen[::Math.rand(0, disOpen.len() - 1)];
-			}
-			else
-			{
-				chosen = open[::Math.rand(0, open.len() - 1)];
-			}
-
-			local openPos = open.find(chosen);
-
-			if (openPos != null)
-			{
-				open.remove(openPos);
-			}
-
-			talents[chosen] = -1;
-		}
-
-		return talents;
 	},
 
 	// Roll the starting character level (`1 + pendingLevelUps`) for `_bg`.
@@ -388,7 +343,7 @@
 	},
 
 	// Compute the Standard Stat Point (SSP) value of an 8-attribute delta table relative to
-	// the uniform midpoint.
+	// the base uniform midpoint.
 	function computeSSPFromDeltas( _d )
 	{
 		local p = ::BalancedBackgrounds.Params;
@@ -437,11 +392,11 @@
 	},
 
 	// Compute an individual character's combined BaseProperties + talent star SSP relative
-	// to the uniform Level-1 midpoint. Subtracts Hardened's global +5 HP bonus when present.
+	// to the base Level-1 midpoint. Subtracts Hardened's global +5 HP bonus when present.
 	function computeActorBaseSSP( _actor )
 	{
 		local p = ::BalancedBackgrounds.Params;
-		local u = p.UniformAttrRanges;
+		local u = p.BaseAttrRanges;
 		local b = _actor.getBaseProperties();
 		local bg = _actor.getBackground();
 		local hpOffset = (bg != null && ("HD_HitpointModifier" in bg.m)) ? bg.m.HD_HitpointModifier : 0;
@@ -459,7 +414,7 @@
 
 		local totalSSP = this.computeSSPFromDeltas(deltas);
 
-		// Add talent star economy contribution (both positive stars and negative `-1` stars).
+		// Add talent star economy contribution (both positive stars and negative red X / XX).
 		local talents = _actor.getTalents();
 
 		if (talents != null && talents.len() >= ::Const.Attributes.COUNT)
@@ -483,7 +438,7 @@
 				}
 				else
 				{
-					totalSSP -= p.NegativeStarEconomyMult * w;
+					totalSSP += t * p.NegativeStarEconomyMult * w;
 				}
 			}
 		}

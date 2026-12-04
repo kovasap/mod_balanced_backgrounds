@@ -26,6 +26,83 @@ WorldTownScreenHireDialogModule.prototype.bbFormatMoney = function (_value)
 	return '' + _value;
 };
 
+// Attribute icons in ::Const.Attributes enum order (0..7) for Clever Recruiter integration.
+BalancedBackgrounds.AttrIconOrder = [
+	'health.png',        // 0 Hitpoints
+	'bravery.png',       // 1 Bravery
+	'fatigue.png',       // 2 Fatigue
+	'initiative.png',    // 3 Initiative
+	'melee_skill.png',   // 4 MeleeSkill
+	'ranged_skill.png',  // 5 RangedSkill
+	'melee_defense.png', // 6 MeleeDefense
+	'ranged_defense.png' // 7 RangedDefense
+];
+
+// Render red X / XX negative talent icons inside Clever Recruiter (or any hire-screen mod)
+// whenever talents are already revealed for `_entry` inside `_container`.
+WorldTownScreenHireDialogModule.prototype.bbApplyNegativeTalentsToContainer = function (_container, _entry)
+{
+	if (!_container || _container.length === 0 || !_entry || !_entry.BB_Talents || _entry.BB_Talents.length < 8)
+	{
+		return;
+	}
+
+	_container.find('.bb-cr-neg-talent').remove();
+
+	// Only inject/swap negative talent icons if talents are genuinely revealed on this view
+	// (indicated by at least one visible positive/negative talent image already rendered).
+	var revealedTalents = _container.find('img[src*="talent_1.png"], img[src*="talent_2.png"], img[src*="talent_3.png"], img[src*="talent_-1.png"], img[src*="talent_-2.png"]');
+	if (revealedTalents.length === 0)
+	{
+		return;
+	}
+
+	var attrIcons = BalancedBackgrounds.AttrIconOrder;
+	var attrSelector = 'img[src*="ui/icons/health.png"], img[src*="ui/icons/bravery.png"], img[src*="ui/icons/fatigue.png"], img[src*="ui/icons/initiative.png"], img[src*="ui/icons/melee_skill.png"], img[src*="ui/icons/ranged_skill.png"], img[src*="ui/icons/melee_defense.png"], img[src*="ui/icons/ranged_defense.png"]';
+
+	for (var idx = 0; idx < 8; ++idx)
+	{
+		var val = _entry.BB_Talents[idx];
+		if (typeof val !== 'number' || val >= 0)
+		{
+			continue;
+		}
+
+		var iconIdx = val <= -2 ? -2 : -1;
+		var negSrc = Path.GFX + 'ui/icons/talent_' + iconIdx + '.png';
+		var statImgs = _container.find('img[src*="ui/icons/' + attrIcons[idx] + '"]');
+
+		statImgs.each(function ()
+		{
+			var statImg = $(this);
+			// Find the tightest ancestor representing a single stat cell (contains only 1 stat icon).
+			var cell = statImg.parent();
+			if (cell.length > 0 && cell.parent().length > 0 && cell.parent().find(attrSelector).length === 1)
+			{
+				cell = cell.parent();
+			}
+			if (!cell || cell.length === 0 || cell.find(attrSelector).length > 1)
+			{
+				return;
+			}
+
+			var talentImg = cell.find('img[src*="talent_"]').first();
+			if (talentImg.length > 0)
+			{
+				talentImg.attr('src', negSrc);
+				talentImg.addClass('bb-negative-talent-img');
+				talentImg.show();
+			}
+			else
+			{
+				var injected = $('<img class="bb-cr-neg-talent bb-negative-talent-img"/>');
+				injected.attr('src', negSrc);
+				cell.append(injected);
+			}
+		});
+	}
+};
+
 // Synchronize `_entry.InitialMoneyCost` with the active "Include Equipment" toggle state.
 // Because Vanilla's own `updateListEntryValues` and `updateDetailsPanel` read `InitialMoneyCost`,
 // updating this field lets Vanilla (plus Reforged/Hardened hooks) handle red/white affordability
@@ -178,6 +255,8 @@ WorldTownScreenHireDialogModule.prototype.addListEntry = function (_data)
 	{
 		lastRow.data('bb-price-label', priceLabel);
 	}
+
+	this.bbApplyNegativeTalentsToContainer(lastRow, _data);
 };
 
 // Refresh upfront crown labels on every roster card whenever money or the gear toggle changes.
@@ -214,18 +293,39 @@ WorldTownScreenHireDialogModule.prototype.updateListEntryValues = function ()
 	}
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateListEntryValues.call(this);
+
+	if (this.mListScrollContainer)
+	{
+		this.mListScrollContainer.children().each(function ()
+		{
+			var row = $(this);
+			var listEntry = row.hasClass('list-entry') ? row : row.find('.list-entry:first');
+			var entry = listEntry.length > 0 ? listEntry.data('entry') : row.data('entry');
+			if (entry)
+			{
+				self.bbApplyNegativeTalentsToContainer(row, entry);
+			}
+		});
+	}
 };
 
 // Ensure the selected recruit's entry reflects the active price mode before updating details.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel = WorldTownScreenHireDialogModule.prototype.updateDetailsPanel;
 WorldTownScreenHireDialogModule.prototype.updateDetailsPanel = function (_element)
 {
+	var entryData = null;
 	if (_element !== null && _element !== undefined && _element.length > 0)
 	{
-		this.bbApplyEquipmentCostModeToEntry(_element.data('entry'));
+		entryData = _element.data('entry');
+		this.bbApplyEquipmentCostModeToEntry(entryData);
 	}
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel.call(this, _element);
+
+	if (entryData && this.mDetailsPanel && this.mDetailsPanel.Container)
+	{
+		this.bbApplyNegativeTalentsToContainer(this.mDetailsPanel.Container, entryData);
+	}
 };
 
 // Route backend hire calls to `onHireRosterEntryWithoutEquipment` when "Include Equipment" is off.

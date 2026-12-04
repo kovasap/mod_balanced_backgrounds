@@ -4,21 +4,23 @@
 // Hooks `scripts/entity/tactical/player` to:
 //   1. Store and lazily compute equipment-free `BaseHiringCost`, and scale `getTryoutCost()`
 //      from `BaseHiringCost` rather than equipped `HiringCost`.
-//   2. Replace `fillTalentValues()` with background-weighted positive (+30% more common) and
-//      negative (`-1`, red minus sign) talent star rolling, then refresh `BaseHiringCost`,
-//      `HiringCost`, and `DailyWage` so costs reflect rolled stars.
-//   3. Hook `fillAttributeLevelUpValues()` so negative (`-1`) talents roll `[Min, Max - 1]`
-//      on each regular level-up (`-0.5/level`, always `>= 1`), without interfering with
-//      Vanilla, Reforged, or Hardened positive-star logic.
-//   4. Safely serialize and deserialize `-1` talents inside Vanilla's existing `U8` talent
-//      slots using sentinel `255` (zero extra save bytes, safe mid-campaign add/remove).
+//   2. Keep Vanilla's standard random talent rolling for all backgrounds (preserving
+//      pre-assigned Companion stars on `isUntalented()` origins), then apply +1 paired
+//      positive/negative talent star on spawn for Asymmetrical backgrounds and refresh
+//      `BaseHiringCost`, `HiringCost`, and `DailyWage` so costs reflect rolled stars.
+//   3. Hook `fillAttributeLevelUpValues()` so negative talents roll `[Min, max(Min, Max + t)]`
+//      on each regular level-up (`-1` -> `-0.5/level`, `-2` -> `-1.0/level`, always `>= 1`),
+//      without interfering with Vanilla, Reforged, or Hardened positive-star logic.
+//   4. Safely serialize and deserialize negative talents (`-1`, `-2`) inside Vanilla's
+//      existing `U8` talent slots using `256 + t` (`255`, `254` — zero extra save bytes).
 //   5. Hook Reforged's `getProjectedAttributes()` (when Reforged is loaded) so Level-11
-//      attribute projections accurately reflect negative talents.
+//      attribute projections accurately reflect `-1` and `-2` negative talents.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/entity/tactical/player", function( q )
 {
 	q.m.BaseHiringCost <- 0;
+	q.m.BB_RolledTalents <- null;
 
 	// Return the recruit's equipment-free signing cost, computing it lazily if loaded from a save.
 	q.getBaseHiringCost <- function()
@@ -42,16 +44,25 @@
 		return ::Math.ceil(::Math.maxf(10.0, ::Math.minf(baseCost - 25.0, tryoutCost))).tointeger();
 	};
 
-	// Roll background-weighted positive and negative talent stars, then refresh hiring costs
-	// and daily wage (since Vanilla's `setStartValuesEx` calls `addEquipment` and `Skills.update`
-	// before `fillTalentValues`).
-	q.fillTalentValues = @() function()
+	// Keep standard random talent stars, apply +1 paired positive/negative star for
+	// Asymmetrical backgrounds, and refresh hiring costs & daily wage so rolled stars
+	// are priced in immediately.
+	q.fillTalentValues = @(__original) function()
 	{
-		this.m.Talents = ::BalancedBackgrounds.Economy.rollTalentsForActor(this);
+		__original();
 
-		if (this.getBackground() != null)
+		local bg = this.getBackground();
+
+		if (bg != null && !bg.isUntalented() && ::BalancedBackgrounds.Economy.isAsymmetricalBackground(bg))
 		{
-			this.getBackground().adjustHiringCostBasedOnEquipment();
+			::BalancedBackgrounds.Economy.applyAsymmetryPairs(this, ::BalancedBackgrounds.Params.AsymmetryStartingPairs, true);
+		}
+
+		this.m.BB_RolledTalents = clone this.m.Talents;
+
+		if (bg != null)
+		{
+			bg.adjustHiringCostBasedOnEquipment();
 		}
 
 		if (this.getSkills() != null)
@@ -60,39 +71,43 @@
 		}
 	};
 
-	// Apply negative (`-1`) talent level-up roll range `[Min, max(Min, Max - 1)]`.
+	// Apply negative talent level-up roll ranges:
+	//   -1 (red X)  : [Min, max(Min, Max - 1)] (-0.5/level)
+	//   -2 (red XX) : [Min, max(Min, Max - 2)] (-1.0/level)
 	// Temporarily masks `< 0` talents as `0` during `__original()` so Vanilla/Reforged/Hardened
 	// do not subtract from `Min` (which could roll 0 on MeleeSkill/MeleeDefense).
 	q.fillAttributeLevelUpValues = @(__original) function( _amount, _maxOnly = false, _minOnly = false )
 	{
-		local negIndices = [];
+		local negEntries = [];
 
 		for (local i = 0; i < this.m.Talents.len(); ++i)
 		{
 			if (this.m.Talents[i] < 0)
 			{
-				negIndices.push(i);
+				negEntries.push([ i, this.m.Talents[i] ]);
 				this.m.Talents[i] = 0;
 			}
 		}
 
 		__original(_amount, _maxOnly, _minOnly);
 
-		foreach (idx in negIndices)
+		foreach (pair in negEntries)
 		{
-			this.m.Talents[idx] = -1;
+			this.m.Talents[pair[0]] = pair[1];
 		}
 
-		if (_amount <= 0 || _maxOnly || _minOnly || negIndices.len() == 0)
+		if (_amount <= 0 || _maxOnly || _minOnly || negEntries.len() == 0)
 		{
 			return;
 		}
 
-		foreach (idx in negIndices)
+		foreach (pair in negEntries)
 		{
+			local idx = pair[0];
+			local tVal = pair[1];
 			local lvlCfg = ::Const.AttributesLevelUp[idx];
 			local minGain = lvlCfg.Min;
-			local maxGain = ::Math.max(minGain, lvlCfg.Max - 1);
+			local maxGain = ::Math.max(minGain, lvlCfg.Max + tVal);
 
 			for (local j = 0; j < _amount && j < this.m.Attributes[idx].len(); ++j)
 			{
@@ -101,29 +116,29 @@
 		}
 	};
 
-	// Encode `-1` talents as `255` before Vanilla's `writeU8(this.m.Talents[i])`, then restore.
+	// Encode negative talents (`-1` -> 255, `-2` -> 254) before Vanilla's `writeU8`, then restore.
 	q.onSerialize = @(__original) function( _out )
 	{
-		local negIndices = [];
+		local negEntries = [];
 
 		for (local i = 0; i < this.m.Talents.len(); ++i)
 		{
 			if (this.m.Talents[i] < 0)
 			{
-				negIndices.push(i);
-				this.m.Talents[i] = 255;
+				negEntries.push([ i, this.m.Talents[i] ]);
+				this.m.Talents[i] = 256 + this.m.Talents[i];
 			}
 		}
 
 		__original(_out);
 
-		foreach (idx in negIndices)
+		foreach (pair in negEntries)
 		{
-			this.m.Talents[idx] = -1;
+			this.m.Talents[pair[0]] = pair[1];
 		}
 	};
 
-	// Decode `255` (or any `>= 128`) U8 talent byte back to `-1` after Vanilla's `onDeserialize`.
+	// Decode unsigned `>= 128` U8 talent bytes (`255` -> -1, `254` -> -2) after `onDeserialize`.
 	q.onDeserialize = @(__original) function( _in )
 	{
 		__original(_in);
@@ -134,7 +149,7 @@
 		{
 			if (this.m.Talents[i] >= 128)
 			{
-				this.m.Talents[i] = -1;
+				this.m.Talents[i] = this.m.Talents[i] - 256;
 				converted = true;
 			}
 		}
@@ -202,9 +217,10 @@
 					continue;
 				}
 
+				local tVal = this.m.Talents[attribute];
 				local lvlCfg = ::Const.AttributesLevelUp[attribute];
 				local minGain = lvlCfg.Min;
-				local maxGain = ::Math.max(minGain, lvlCfg.Max - 1);
+				local maxGain = ::Math.max(minGain, lvlCfg.Max + tVal);
 				local propName = attributeName == "Fatigue" ? "Stamina" : attributeName;
 
 				local minChange = minGain * levelUpsRemaining;

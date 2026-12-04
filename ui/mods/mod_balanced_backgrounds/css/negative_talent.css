@@ -1,40 +1,18 @@
 /* =========================================================================================
- * Balanced Backgrounds - Negative Talent (Red Minus Sign) Styling
+ * Balanced Backgrounds - Negative Talent Icon Styling (Red X / XX)
  * ========================================================================================= */
 
-.bb-talent-hidden
+.bb-negative-talent-img
 {
-	visibility: hidden !important;
+	visibility: visible !important;
+	opacity: 1 !important;
 }
 
-.bb-negative-talent-host
+.bb-cr-neg-talent
 {
-	position: relative;
-}
-
-.bb-negative-talent
-{
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	pointer-events: none;
-	z-index: 3;
-}
-
-.bb-negative-talent-bar
-{
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: 1.5rem;
-	height: 0.36rem;
-	margin-top: -0.22rem;
-	margin-left: -0.8rem;
-	background: #c82323;
-	background: linear-gradient(to bottom, #e8453c 0%, #bd1c1c 60%, #7d0f0f 100%);
-	border: 0.1rem solid #260505;
-	border-radius: 0.12rem;
-	box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.8);
+	height: 1.6rem;
+	width: auto;
+	vertical-align: middle;
+	margin-left: 0.2rem;
+	display: inline-block;
 }

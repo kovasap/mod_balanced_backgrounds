@@ -4,7 +4,7 @@ All the bros you hire are humans - what they did in the past shouldn't give them
 a permanent ceiling for their power level as they gain experience with your
 company!
 
-With this mod, all backgrounds have the exact same min and max attribute ranges.
+With this mod, all backgrounds have the exact same max attribute ranges.
 This means that no backgrounds are strictly better or worse than each other in
 the best case looking at stats alone (not perk groups) - there is no reason now
 to completely avoid different backgrounds, or upgrade out of specific "early
@@ -29,30 +29,61 @@ The new stat ranges are:
 | **Ranged Defense (RDef)** | 0 | 10 |
 
 To distinguish them, now each background has a different probability to have
-talent stars in each stat.
-For example, farmhands are 50% more likely than other backgrounds to have talent
-stars in fatigue, reflecting their vanilla specialization.
-The other 50% of the talent star distribution is totally random, so you can
-still have bros from backgrounds with unique statlines for that background.
-Talent stars are now also 30% more common in this mod, underlining their new
-importance.
+higher minimums in specific stats.
+For example, farmhands will have a +15 minimum to Fat, reflecting their vanilla
+specialization.
+This makes it so that some backgrounds are more consistent in some stats, but
+all backgrounds have the same max theoretical potential.
 
-This mod also adds a new "negative" talent star (displayed as a red minus sign)
-with **reduces** the stats gained in a specific stat on each level up.
-This is applied with higher probability to stats on backgrounds with below
-average values for that stat in vanilla.
-
-The favored/disfavored stats for each backgrounds can be found in 
+The higher min stats for each backgrounds can be found in 
 [BACKGROUND_STATS.md](BACKGROUND_STATS.md) in a similar format to
 https://docs.google.com/spreadsheets/d/14WmAFNdYft-YVDjEW_BHQHFPfnuBhmMs-SKR6tIQ2Ws/edit?gid=1944605384#gid=1944605384.
 
 Backgrounds still have the same odds to roll different perk groups (this is unchanged from base reforged/hardened).  So this also further distinguishes them.  
+
+## Highborn
 
 With this rework, the incentive to hire highborn bros is greatly diminished.
 To keep them relevant, now highborn bros always start with some existing level
 ups to spend.
 Thematically, this is how their prior experience is reflected mechanically in
 game.
+
+Highborn still keep their perk groups distributions as well, making them useful
+to hire if you are interested in specific perks.
+
+## Talent Stars
+
+With the above changes, talent stars become more important to distinguish
+standout bros for specific roles.
+Stars are still randomly distributed as before.
+
+## Asymmetrical Bros
+
+This mod also adds a new "negative" talent star (displayed as a red X) which
+**reduces** the stats gained in a specific stat on each level up.
+Only the weakest vanilla backgrounds have these (e.g. beggars and cripples).
+These backgrounds will all have an additional talent star, which will be
+balanced with a negative star in another stat according to this table:
+
+| Positive Stat | Negative Stat |
+| :---: | :---: |
+| HP   | mDef |
+| mAtk | Fat |
+| mDef | Res |
+| rAtk | Fat |
+| rDef | INI |
+| Fat  | HP |
+| Res  | rDef |
+| INI  | HP |
+
+All of these bros will have access to a new "Embrace Asymmetry" perk, which is
+now reworked to only be pickable before leveling up.
+Once chosen, this perk grants two more positive talent stars in random stats, as
+well as their two corresponding negative stars.
+
+If a negative star would be given to a stat with talent stars in it, a talent
+star is removed.
 
 ## Hiring Cost Changes
 

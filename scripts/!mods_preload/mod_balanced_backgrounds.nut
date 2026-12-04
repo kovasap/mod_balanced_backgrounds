@@ -13,7 +13,7 @@
 
 ::BalancedBackgrounds <- {
 	ID = "mod_balanced_backgrounds",
-	Version = "3.0.0",
+	Version = "4.0.0",
 	Name = "Balanced Backgrounds",
 	GitHubURL = "https://github.com/kovasap/mod_balanced_backgrounds",
 
@@ -31,20 +31,27 @@ local loadOrder = [
 	">mod_dynamic_perks",
 	">mod_reforged",
 	">mod_hardened",
-	">mod_backgrounds_and_events"
+	">mod_backgrounds_and_events",
+	">mod_clever_recruiter",
+	">mod_backgrounds_attribute_ranges",
+	">mod_BAR",
+	">mod_background_attribute_ranges",
+	">mod_backgrounds_and_attribute_ranges"
 ];
 
-// Register frontend CSS and JS hooks for the Town Hire Screen "Include Equipment" toggle
-// and the Character Screen negative talent (red minus sign) renderer.
+// Register frontend CSS and JS hooks for the Town Hire Screen "Include Equipment" toggle,
+// Character Screen negative talent (red minus sign) renderer, and Background Tooltip panel.
 local function registerUI()
 {
 	local cssFiles = [
 		"ui/mods/mod_balanced_backgrounds/css/hire_dialog_module.css",
-		"ui/mods/mod_balanced_backgrounds/css/negative_talent.css"
+		"ui/mods/mod_balanced_backgrounds/css/negative_talent.css",
+		"ui/mods/mod_balanced_backgrounds/css/background_tooltip.css"
 	];
 	local jsFiles = [
 		"ui/mods/mod_balanced_backgrounds/js/hire_dialog_module.js",
-		"ui/mods/mod_balanced_backgrounds/js/negative_talent.js"
+		"ui/mods/mod_balanced_backgrounds/js/negative_talent.js",
+		"ui/mods/mod_balanced_backgrounds/js/background_tooltip.js"
 	];
 
 	if ("Hooks" in ::getroottable())
@@ -91,6 +98,8 @@ local function loadModFiles()
 	::include("mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/tooltip/tooltip_events");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_groups");
+	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_embrace_asymmetry");
+	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/perk_hd_keep_it_simple");
 
 	registerUI();
@@ -116,6 +125,13 @@ if ("Hooks" in ::getroottable())
 	};
 
 	::BalancedBackgrounds.HooksMod.queue(loadOrder, loadModFiles, ::Hooks.QueueBucket.Late);
+	::BalancedBackgrounds.HooksMod.queue([">mod_reforged", ">mod_hardened"], function()
+	{
+		if ("applyEmbraceAsymmetryPerkDef" in ::BalancedBackgrounds)
+		{
+			::BalancedBackgrounds.applyEmbraceAsymmetryPerkDef(true);
+		}
+	}, ::Hooks.QueueBucket.FirstWorldInit);
 }
 else
 {
@@ -182,5 +198,5 @@ else
 		});
 	};
 
-	::mods_queue(::BalancedBackgrounds.ID, ">msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events", loadModFiles);
+	::mods_queue(::BalancedBackgrounds.ID, ">msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events, >mod_clever_recruiter, >mod_backgrounds_attribute_ranges, >mod_BAR, >mod_background_attribute_ranges, >mod_backgrounds_and_attribute_ranges", loadModFiles);
 }

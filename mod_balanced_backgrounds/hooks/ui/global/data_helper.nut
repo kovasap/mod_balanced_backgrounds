@@ -23,6 +23,20 @@
 		ret.NoEquipMoneyCost <- ::Math.ceil(_entity.getBaseHiringCost() * mult).tointeger();
 		ret.HasEquipment <- _entity.getItems().getAllItems().len() > 0;
 
+		if ("getTalents" in _entity)
+		{
+			local rawTalents = _entity.getTalents();
+			if (rawTalents != null && rawTalents.len() >= ::Const.Attributes.COUNT)
+			{
+				local cleanTalents = [];
+				for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
+				{
+					cleanTalents.push(::BalancedBackgrounds.Economy.normalizeTalentValue(rawTalents[i]));
+				}
+				ret.BB_Talents <- cleanTalents;
+			}
+		}
+
 		return ret;
 	};
 });

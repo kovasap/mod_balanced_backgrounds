@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 MOD_NAME="mod_balanced_backgrounds"
 ZIP_FILE="${MOD_NAME}.zip"
-CONTENTS=(scripts "${MOD_NAME}" ui)
+CONTENTS=(scripts "${MOD_NAME}" ui gfx)
 
 if ! command -v zip >/dev/null 2>&1; then
 	echo "error: 'zip' is required but was not found in PATH" >&2

@@ -1,0 +1,78 @@
+/* =========================================================================================
+ * Balanced Backgrounds - Background Tooltip Ranges & Asymmetry Panel
+ * ========================================================================================= */
+
+.bb-bg-affinities-header
+{
+	border-top: 1px solid rgba(0, 0, 0, 0.55);
+	margin-top: 0.9rem;
+	padding-top: 0.4rem;
+	margin-bottom: 0.35rem;
+	font-weight: bold;
+}
+
+.bb-bg-affinities-container
+{
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.bb-bg-affinities-item
+{
+	width: 50%;
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.2rem;
+}
+
+.bb-bg-affinities-item > img
+{
+	width: 20px;
+	height: 20px;
+	margin-right: 0.25rem;
+}
+
+.bb-bg-rolled
+{
+	width: 28px;
+	font-size: 15px;
+	text-align: right;
+	margin-right: 0.25rem;
+}
+
+.bb-range-boosted
+{
+	color: #1e861e;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+.bb-range-base
+{
+	color: #3a342c;
+	font-size: 12px;
+}
+
+.bb-bg-affinities-asym
+{
+	margin-top: 0.35rem;
+	font-size: 1.25rem;
+}
+
+.bb-affinity-asym-tag
+{
+	color: #8f1e1e;
+	font-weight: bold;
+}
+
+.bb-bg-affinities-pending
+{
+	margin-top: 0.25rem;
+	font-size: 1.25rem;
+}
+
+.bb-affinity-pending-val
+{
+	color: #1e861e;
+	font-weight: bold;
+}
