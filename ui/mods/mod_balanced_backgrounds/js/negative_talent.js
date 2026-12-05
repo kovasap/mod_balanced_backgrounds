@@ -48,7 +48,7 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		return _val;
 	}
 
-	function findStatsRow(_rows, _entry)
+	function findStatsRowInMap(_rows, _entry)
 	{
 		if (!_rows || !_entry)
 		{
@@ -90,6 +90,20 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		return null;
 	}
 
+	// Search both left and middle stats columns (HP/Fat/Res/Ini live in mLeftStatsRows
+	// while MAtk/RAtk/MDef/RDef live in mMiddleStatsRows).
+	function findStatsRow(_module, _entry)
+	{
+		if (!_module || !_entry)
+		{
+			return null;
+		}
+
+		return findStatsRowInMap(_module.mMiddleStatsRows, _entry)
+			|| findStatsRowInMap(_module.mLeftStatsRows, _entry)
+			|| findStatsRowInMap(_module.mRightStatsRows, _entry);
+	}
+
 	function unwrapImage(_el)
 	{
 		if (!_el || _el.length === 0)
@@ -115,8 +129,23 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 			return null;
 		}
 
-		// After masking negative talents to `1` during Vanilla's `setProgressbarValues`,
-		// Vanilla itself sets `src` to `.../talent_1.png` on the exact talent `<img>`.
+		// If `_rowObj` itself is a jQuery element (e.g. passed directly to `setTalentValue`).
+		if (typeof _rowObj.is === 'function')
+		{
+			var direct = unwrapImage(_rowObj);
+			if (direct)
+			{
+				return direct;
+			}
+			var inside = _rowObj.find('img[src*="talent_"]').first();
+			if (inside && inside.length > 0)
+			{
+				return inside;
+			}
+		}
+
+		// After masking negative talents to `1` during Vanilla's `setProgressbarValues` /
+		// `setTalentValue`, Vanilla itself sets `src` to `.../talent_1.png` on the exact `<img>`.
 		if (_rowObj.Row && _rowObj.Row.length > 0)
 		{
 			var srcImg = _rowObj.Row.find('img[src*="talent_"]').first();
@@ -136,6 +165,28 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		if (fromTalentImage)
 		{
 			return fromTalentImage;
+		}
+
+		// Scan every jQuery property on `_rowObj` for an `<img>` whose `src` contains `talent_`.
+		for (var prop in _rowObj)
+		{
+			if (!_rowObj.hasOwnProperty(prop))
+			{
+				continue;
+			}
+			var val = _rowObj[prop];
+			if (val && typeof val.is === 'function' && typeof val.find === 'function')
+			{
+				if (val.is('img[src*="talent_"]'))
+				{
+					return val;
+				}
+				var nestedSrc = val.find('img[src*="talent_"]').first();
+				if (nestedSrc && nestedSrc.length > 0)
+				{
+					return nestedSrc;
+				}
+			}
 		}
 
 		if (_rowObj.Row && _rowObj.Row.length > 0)
@@ -159,6 +210,53 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		return null;
 	}
 
+	function applyNegativeTalentToElement(_target, _negVal)
+	{
+		if (!_target || typeof _negVal !== 'number' || _negVal >= 0)
+		{
+			return false;
+		}
+
+		var iconIdx = _negVal <= -2 ? -2 : -1;
+		var negSrc = Path.GFX + 'ui/icons/talent_' + iconIdx + '.png';
+		var talentImg = findTalentImage(_target);
+
+		if (talentImg && talentImg.length > 0)
+		{
+			talentImg.attr('src', negSrc);
+			talentImg.removeClass('display-none');
+			talentImg.parent().removeClass('display-none');
+			if (talentImg.css('display') === 'none')
+			{
+				talentImg.show();
+			}
+			talentImg.addClass('bb-negative-talent-img');
+			return true;
+		}
+
+		// Fallback if a row renders talent via CSS `background-image` instead of `<img>`.
+		if (_target.Row && _target.Row.length > 0)
+		{
+			var swappedBg = false;
+			_target.Row.find('*').each(function ()
+			{
+				var el = $(this);
+				var bg = el.css('background-image');
+				if (typeof bg === 'string' && bg.indexOf('talent_') !== -1)
+				{
+					el.css('background-image', bg.replace(/talent_-?\d+\.png/g, 'talent_' + iconIdx + '.png'));
+					el.removeClass('display-none');
+					el.addClass('bb-negative-talent-img');
+					swappedBg = true;
+					return false;
+				}
+			});
+			return swappedBg;
+		}
+
+		return false;
+	}
+
 	CharacterScreenStatsModule.prototype.mBBProjectedToggleContainer = null;
 	CharacterScreenStatsModule.prototype.mBBProjectedToggleCheckbox = null;
 	CharacterScreenStatsModule.prototype.mBBLastStatsData = null;
@@ -171,7 +269,7 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 
 	CharacterScreenStatsModule.prototype.bbUpdateProjectedStatsDisplay = function ()
 	{
-		if (!this.mMiddleStatsRows)
+		if (!this.mMiddleStatsRows && !this.mLeftStatsRows)
 		{
 			return;
 		}
@@ -182,7 +280,7 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		for (var i = 0; i < TALENT_ROW_MAP.length; ++i)
 		{
 			var entry = TALENT_ROW_MAP[i];
-			var rowObj = findStatsRow(this.mMiddleStatsRows, entry);
+			var rowObj = findStatsRow(this, entry);
 			if (!rowObj || !rowObj.Progressbar || rowObj.Progressbar.length === 0)
 			{
 				continue;
@@ -280,6 +378,15 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		}
 
 		var isChecked = !!BalancedBackgrounds.ShowEndgamePotential;
+		host.addClass('bb-stats-module-host bb-allow-overflow');
+		if (host.parent().length > 0)
+		{
+			host.parent().addClass('bb-allow-overflow');
+			if (host.parent().parent().length > 0)
+			{
+				host.parent().parent().addClass('bb-allow-overflow');
+			}
+		}
 		this.mBBProjectedToggleContainer = $('<div class="bb-projected-toggle-container"/>');
 		this.mBBProjectedToggleCheckbox = $('<input type="checkbox" class="bb-projected-toggle-checkbox" id="cb-bb-endgame-potential"/>');
 		if (isChecked)
@@ -344,6 +451,111 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		};
 	}
 
+	// Hook `setTalentValue` directly if defined on `CharacterScreenStatsModule.prototype`,
+	// supporting both 2-arg `(_target, _value)` and 3-arg `(_target, _data, _key)` signatures.
+	if (typeof CharacterScreenStatsModule.prototype.setTalentValue === 'function')
+	{
+		BalancedBackgrounds.Hooks.CharacterScreenStatsModule_setTalentValue = CharacterScreenStatsModule.prototype.setTalentValue;
+		CharacterScreenStatsModule.prototype.setTalentValue = function (_target, _arg2, _arg3)
+		{
+			var negVal = null;
+			var rawVal = null;
+			var isThreeArg = (_arg3 !== undefined && _arg2 !== null && typeof _arg2 === 'object');
+
+			if (isThreeArg)
+			{
+				rawVal = _arg2[_arg3];
+				var norm3 = normalizeTalentValue(rawVal);
+				if (norm3 < 0)
+				{
+					negVal = norm3;
+					_arg2[_arg3] = 1;
+				}
+			}
+			else if (typeof _arg2 === 'number')
+			{
+				var norm2 = normalizeTalentValue(_arg2);
+				if (norm2 < 0)
+				{
+					negVal = norm2;
+					_arg2 = 1;
+				}
+			}
+
+			var ret = BalancedBackgrounds.Hooks.CharacterScreenStatsModule_setTalentValue.call(this, _target, _arg2, _arg3);
+
+			if (isThreeArg && negVal !== null)
+			{
+				_arg2[_arg3] = rawVal;
+			}
+
+			if (negVal !== null)
+			{
+				applyNegativeTalentToElement(_target, negVal);
+			}
+
+			return ret;
+		};
+	}
+
+	// Hook `setTalentValues` directly if defined separately from `setProgressbarValues`.
+	if (typeof CharacterScreenStatsModule.prototype.setTalentValues === 'function')
+	{
+		BalancedBackgrounds.Hooks.CharacterScreenStatsModule_setTalentValues = CharacterScreenStatsModule.prototype.setTalentValues;
+		CharacterScreenStatsModule.prototype.setTalentValues = function (_data)
+		{
+			var negativeValues = {};
+			var rawNegativeValues = {};
+
+			if (_data !== null && _data !== undefined)
+			{
+				for (var i = 0; i < TALENT_ROW_MAP.length; ++i)
+				{
+					var entry = TALENT_ROW_MAP[i];
+					var rawVal = _data[entry.dataKey];
+					var val = normalizeTalentValue(rawVal);
+					if (val < 0)
+					{
+						negativeValues[entry.rowKey] = val;
+						rawNegativeValues[entry.rowKey] = rawVal;
+						_data[entry.dataKey] = 1;
+					}
+				}
+			}
+
+			var ret = BalancedBackgrounds.Hooks.CharacterScreenStatsModule_setTalentValues.call(this, _data);
+
+			if (_data !== null && _data !== undefined)
+			{
+				for (var j = 0; j < TALENT_ROW_MAP.length; ++j)
+				{
+					var item = TALENT_ROW_MAP[j];
+					if (negativeValues[item.rowKey] !== undefined)
+					{
+						_data[item.dataKey] = rawNegativeValues[item.rowKey];
+					}
+				}
+			}
+
+			for (var k = 0; k < TALENT_ROW_MAP.length; ++k)
+			{
+				var rowEntry = TALENT_ROW_MAP[k];
+				var negVal = negativeValues[rowEntry.rowKey];
+				if (negVal === undefined)
+				{
+					continue;
+				}
+				var rowObj = findStatsRow(this, rowEntry);
+				if (rowObj)
+				{
+					applyNegativeTalentToElement(rowObj, negVal);
+				}
+			}
+
+			return ret;
+		};
+	}
+
 	BalancedBackgrounds.Hooks.CharacterScreenStatsModule_setProgressbarValues = CharacterScreenStatsModule.prototype.setProgressbarValues;
 	CharacterScreenStatsModule.prototype.setProgressbarValues = function (_data)
 	{
@@ -389,13 +601,13 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 			this.mContainer.find('.bb-negative-talent-img').removeClass('bb-negative-talent-img');
 		}
 
-		if (this.mMiddleStatsRows)
+		if (this.mMiddleStatsRows || this.mLeftStatsRows)
 		{
 			for (var k = 0; k < TALENT_ROW_MAP.length; ++k)
 			{
 				var rowEntry = TALENT_ROW_MAP[k];
 				var rowKey = rowEntry.rowKey;
-				var rowObj = findStatsRow(this.mMiddleStatsRows, rowEntry);
+				var rowObj = findStatsRow(this, rowEntry);
 				if (!rowObj)
 				{
 					continue;
@@ -407,17 +619,7 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 					continue;
 				}
 
-				var talentImg = findTalentImage(rowObj);
-				if (!talentImg || talentImg.length === 0)
-				{
-					continue;
-				}
-
-				var iconIdx = negVal <= -2 ? -2 : -1;
-				talentImg.attr('src', Path.GFX + 'ui/icons/talent_' + iconIdx + '.png');
-				talentImg.removeClass('display-none');
-				talentImg.parent().removeClass('display-none');
-				talentImg.addClass('bb-negative-talent-img');
+				applyNegativeTalentToElement(rowObj, negVal);
 			}
 
 			// In standalone Vanilla (without Reforged), include entityId on attribute row
@@ -430,14 +632,22 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 					var entityID = selectedBrother[CharacterScreenIdentifier.Entity.Id];
 					if (entityID !== undefined)
 					{
-						$.each(this.mMiddleStatsRows, function (_key, _value)
+						var rowMaps = [this.mLeftStatsRows, this.mMiddleStatsRows];
+						for (var rm = 0; rm < rowMaps.length; ++rm)
 						{
-							if (_value && _value.Row && _value.TooltipId && typeof _value.Row.bindTooltip === 'function')
+							if (!rowMaps[rm])
 							{
-								_value.Row.unbindTooltip();
-								_value.Row.bindTooltip({ contentType: 'ui-element', elementId: _value.TooltipId, entityId: entityID });
+								continue;
 							}
-						});
+							$.each(rowMaps[rm], function (_key, _value)
+							{
+								if (_value && _value.Row && _value.TooltipId && typeof _value.Row.bindTooltip === 'function')
+								{
+									_value.Row.unbindTooltip();
+									_value.Row.bindTooltip({ contentType: 'ui-element', elementId: _value.TooltipId, entityId: entityID });
+								}
+							});
+						}
 					}
 				}
 			}

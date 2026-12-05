@@ -56,6 +56,7 @@
 			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
 			ret.BrosHired <- brosHired;
 			ret.NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+			ret.HasCleverRecruiter <- ::BalancedBackgrounds.hasMod("mod_clever_recruiter") || ::BalancedBackgrounds.hasMod("clever_recruiter");
 		}
 
 		return ret;
@@ -72,6 +73,7 @@
 			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
 			ret.BrosHired <- brosHired;
 			ret.NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+			ret.HasCleverRecruiter <- ::BalancedBackgrounds.hasMod("mod_clever_recruiter") || ::BalancedBackgrounds.hasMod("clever_recruiter");
 			ret.RosterCosts <- this.BB_buildUpdatedRosterCosts();
 		}
 

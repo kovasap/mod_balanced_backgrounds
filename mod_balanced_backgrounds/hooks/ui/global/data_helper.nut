@@ -31,6 +31,19 @@
 		ret.TryoutCost = _entity.getTryoutCost();
 		ret.HasEquipment <- _entity.getItems().getAllItems().len() > 0;
 
+		local profile = ::BalancedBackgrounds.Economy.getBackgroundProfile(_entity.getBackground());
+		ret.BB_BackgroundAffinities <- {
+			IsAllArounder = profile.IsAllArounder,
+			Hitpoints     = profile.Affinities.Hitpoints,
+			Stamina       = profile.Affinities.Stamina,
+			Bravery       = profile.Affinities.Bravery,
+			Initiative    = profile.Affinities.Initiative,
+			MeleeSkill    = profile.Affinities.MeleeSkill,
+			RangedSkill   = profile.Affinities.RangedSkill,
+			MeleeDefense  = profile.Affinities.MeleeDefense,
+			RangedDefense = profile.Affinities.RangedDefense
+		};
+
 		return ret;
 	};
 

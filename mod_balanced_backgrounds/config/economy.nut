@@ -299,6 +299,29 @@
 		_actor.m.Talents = talents;
 	},
 
+	// Re-apply our standard Favored/Disfavored + random talent generation to `_actor`,
+	// rebuilding its pending/future level-up attribute rolls and refreshing costs/skills.
+	// Used after origin scenario spawns so origin brothers use the exact same talent rules
+	// as hired and event brothers.
+	function applyStandardTalentsToActor( _actor )
+	{
+		if (_actor == null || _actor.getBackground() == null)
+		{
+			return;
+		}
+
+		this.rollTalentsForActor(_actor);
+		_actor.m.BB_RolledTalents = clone _actor.m.Talents;
+		_actor.m.Attributes = [];
+		_actor.fillAttributeLevelUpValues(::Const.XP.MaxLevelWithPerkpoints - 1);
+		_actor.getBackground().adjustHiringCostBasedOnEquipment();
+
+		if (_actor.getSkills() != null)
+		{
+			_actor.getSkills().update();
+		}
+	},
+
 	// Roll the starting character level (`1 + pendingLevelUps`) for `_bg`.
 	// Highborn & veteran backgrounds with `PendingLevels = [min, max]` always start with
 	// pending level-ups to spend; Origin Companions and Crisis Level-8+ recruits keep theirs.

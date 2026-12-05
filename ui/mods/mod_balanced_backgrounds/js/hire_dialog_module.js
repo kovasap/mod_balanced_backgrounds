@@ -15,6 +15,10 @@
 
 var BalancedBackgrounds = window.BalancedBackgrounds || { Hooks: {} };
 window.BalancedBackgrounds = BalancedBackgrounds;
+if (BalancedBackgrounds.CleverRecruiterWarningShown === undefined)
+{
+	BalancedBackgrounds.CleverRecruiterWarningShown = false;
+}
 
 WorldTownScreenHireDialogModule.prototype.mIncludeEquipment = true;
 WorldTownScreenHireDialogModule.prototype.mIncludeEquipmentContainer = null;
@@ -23,6 +27,164 @@ WorldTownScreenHireDialogModule.prototype.mBrosHiredContainer = null;
 WorldTownScreenHireDialogModule.prototype.mBrosHiredLabel = null;
 WorldTownScreenHireDialogModule.prototype.mBrosHiredCount = 0;
 WorldTownScreenHireDialogModule.prototype.mNextBaseHiringCost = 500;
+WorldTownScreenHireDialogModule.prototype.mBBDetailsAffinityBox = null;
+WorldTownScreenHireDialogModule.prototype.mBBPerkGroupsAffinityBox = null;
+WorldTownScreenHireDialogModule.prototype.mBBCleverRecruiterPopup = null;
+
+// Show a once-per-play-session warning popup if Clever Recruiter is installed.
+WorldTownScreenHireDialogModule.prototype.bbMaybeShowCleverRecruiterWarning = function (_data)
+{
+	if (BalancedBackgrounds.CleverRecruiterWarningShown)
+	{
+		return;
+	}
+
+	var hasCR = (_data && _data.HasCleverRecruiter === true)
+		|| (typeof window.CleverRecruiter !== 'undefined');
+	if (!hasCR)
+	{
+		return;
+	}
+
+	BalancedBackgrounds.CleverRecruiterWarningShown = true;
+
+	var self = this;
+	var host = $('.world-town-screen');
+	if (!host || host.length === 0)
+	{
+		host = this.mContainer;
+	}
+	if (!host || host.length === 0 || typeof host.createPopupDialog !== 'function')
+	{
+		return;
+	}
+
+	if (this.mBBCleverRecruiterPopup !== null)
+	{
+		this.mBBCleverRecruiterPopup.destroyPopupDialog();
+		this.mBBCleverRecruiterPopup = null;
+	}
+
+	this.mBBCleverRecruiterPopup = host.createPopupDialog(
+		'Balanced Backgrounds',
+		null,
+		null,
+		'bb-clever-recruiter-warning-popup'
+	);
+
+	this.mBBCleverRecruiterPopup.addPopupDialogOkButton(function (_dialog)
+	{
+		self.mBBCleverRecruiterPopup = null;
+		_dialog.destroyPopupDialog();
+	});
+
+	var content = $('<div class="bb-cr-warning-content"/>');
+	content.append(
+		$('<div class="text-font-medium font-color-description bb-cr-warning-text"/>').html(
+			'<b>Clever Recruiter</b> is currently enabled.<br/><br/>' +
+			'<b>Balanced Backgrounds</b> is best used <b>without Clever Recruiter</b> — every background already has guaranteed Favored and Disfavored stats (shown on the hiring screen) and tryouts are intended to reveal perks and traits only.'
+		)
+	);
+	this.mBBCleverRecruiterPopup.addPopupDialogContent(content);
+};
+
+BalancedBackgrounds.HireAffinityMeta = [
+	{ key: 'MeleeSkill',    label: 'MAtk', icon: 'ui/icons/melee_skill.png' },
+	{ key: 'MeleeDefense',  label: 'MDef', icon: 'ui/icons/melee_defense.png' },
+	{ key: 'RangedSkill',   label: 'RAtk', icon: 'ui/icons/ranged_skill.png' },
+	{ key: 'Hitpoints',     label: 'HP',   icon: 'ui/icons/health.png' },
+	{ key: 'Stamina',       label: 'Fat',  icon: 'ui/icons/fatigue.png' },
+	{ key: 'Bravery',       label: 'Res',  icon: 'ui/icons/bravery.png' },
+	{ key: 'Initiative',    label: 'Ini',  icon: 'ui/icons/initiative.png' },
+	{ key: 'RangedDefense', label: 'RDef', icon: 'ui/icons/ranged_defense.png' }
+];
+
+// Build HTML for a recruit's Favored / Disfavored background affinity summary.
+WorldTownScreenHireDialogModule.prototype.bbBuildAffinitySummaryHTML = function (_entry)
+{
+	if (!_entry || !_entry.BB_BackgroundAffinities)
+	{
+		return '';
+	}
+
+	var aff = _entry.BB_BackgroundAffinities;
+	if (aff.IsAllArounder)
+	{
+		return '<div class="bb-hire-aff-allaround text-font-small">All-Arounder</div>' +
+			'<div class="bb-hire-aff-sub text-font-very-small">Elevated stats</div>';
+	}
+
+	var meta = BalancedBackgrounds.HireAffinityMeta;
+	var favored = [];
+	var disfavored = [];
+
+	for (var i = 0; i < meta.length; ++i)
+	{
+		var item = meta[i];
+		var val = aff[item.key];
+		if (typeof val === 'number' && val > 0)
+		{
+			favored.push({ item: item, val: val });
+		}
+		else if (typeof val === 'number' && val < 0)
+		{
+			disfavored.push({ item: item, val: val });
+		}
+	}
+
+	if (favored.length === 0 && disfavored.length === 0)
+	{
+		return '';
+	}
+
+	// Sort Highly Favored (+2) ahead of Favored (+1), and Highly Disfavored (-2) ahead of (-1).
+	favored.sort(function (a, b) { return b.val - a.val; });
+	disfavored.sort(function (a, b) { return a.val - b.val; });
+
+	var combined = favored.concat(disfavored);
+	var html = '';
+	for (var j = 0; j < combined.length; ++j)
+	{
+		var row = combined[j];
+		var isPos = row.val > 0;
+		var cls = isPos ? 'is-favored' : 'is-disfavored';
+		var tIdx = isPos ? (row.val >= 2 ? 2 : 1) : (row.val <= -2 ? -2 : -1);
+		html += '<div class="bb-hire-aff-row ' + cls + '">'
+			+ '<img class="bb-hire-aff-stat-icon" src="' + Path.GFX + row.item.icon + '"/>'
+			+ '<span class="bb-hire-aff-label">' + row.item.label + '</span>'
+			+ '<img class="bb-hire-aff-talent-icon" src="' + Path.GFX + 'ui/icons/talent_' + tIdx + '.png"/>'
+			+ '</div>';
+	}
+
+	return html;
+};
+
+// Render the Favored / Disfavored summary under the recruit portrait AND on the left of
+// Reforged's Perk Groups tryout screen.
+WorldTownScreenHireDialogModule.prototype.bbUpdateDetailsAffinitySummary = function (_entry)
+{
+	var html = this.bbBuildAffinitySummaryHTML(_entry);
+	var boxes = [this.mBBDetailsAffinityBox, this.mBBPerkGroupsAffinityBox];
+
+	for (var i = 0; i < boxes.length; ++i)
+	{
+		var box = boxes[i];
+		if (!box || box.length === 0)
+		{
+			continue;
+		}
+		box.empty();
+		if (html.length > 0)
+		{
+			box.html(html);
+			box.show();
+		}
+		else
+		{
+			box.hide();
+		}
+	}
+};
 
 // Format crown amounts with thousands separators using Battle Brothers' Helper when present.
 WorldTownScreenHireDialogModule.prototype.bbFormatMoney = function (_value)
@@ -225,6 +387,38 @@ WorldTownScreenHireDialogModule.prototype.createDIV = function (_parentDiv)
 			});
 		}
 	}
+
+	// Mount the Favored/Disfavored summary box inside `.is-character-container`, positioned
+	// cleanly beneath the portrait on the left (so Reforged's Perk/PerkGroup toggle hides it).
+	if (this.mDetailsPanel && this.mDetailsPanel.Container)
+	{
+		var charContainer = this.mDetailsPanel.Container.find('.is-character-container:first');
+		var mountHost = charContainer.length > 0 ? charContainer : this.mDetailsPanel.Container;
+
+		if (mountHost.css('position') === 'static')
+		{
+			mountHost.css('position', 'relative');
+		}
+
+		this.mBBDetailsAffinityBox = $('<div class="bb-hire-affinity-summary"/>');
+		this.mBBDetailsAffinityBox.hide();
+		mountHost.append(this.mBBDetailsAffinityBox);
+
+		// Also mount the stat overview on the left side of Reforged's Perk Groups tryout view
+		// and shift/shrink the Perk Groups element to the right to make room for it.
+		var perkGroupsHost = this.mDetailsPanel.CharacterBackgroundPerkGroupsContainer;
+		if (!perkGroupsHost || perkGroupsHost.length === 0)
+		{
+			perkGroupsHost = this.mDetailsPanel.Container.find('.hire-screen-perkgroups-container:first');
+		}
+		if (perkGroupsHost && perkGroupsHost.length > 0)
+		{
+			perkGroupsHost.addClass('bb-perkgroups-with-stats');
+			this.mBBPerkGroupsAffinityBox = $('<div class="bb-hire-affinity-summary bb-perkgroups-affinity-summary"/>');
+			this.mBBPerkGroupsAffinityBox.hide();
+			perkGroupsHost.append(this.mBBPerkGroupsAffinityBox);
+		}
+	}
 };
 
 // Clean up footer controls and tooltips when destroying the Hire Dialog.
@@ -253,6 +447,24 @@ WorldTownScreenHireDialogModule.prototype.destroyDIV = function ()
 	}
 	this.mIncludeEquipmentCheckbox = null;
 
+	if (this.mBBDetailsAffinityBox !== null)
+	{
+		this.mBBDetailsAffinityBox.remove();
+		this.mBBDetailsAffinityBox = null;
+	}
+
+	if (this.mBBPerkGroupsAffinityBox !== null)
+	{
+		this.mBBPerkGroupsAffinityBox.remove();
+		this.mBBPerkGroupsAffinityBox = null;
+	}
+
+	if (this.mBBCleverRecruiterPopup !== null)
+	{
+		this.mBBCleverRecruiterPopup.destroyPopupDialog();
+		this.mBBCleverRecruiterPopup = null;
+	}
+
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_destroyDIV.call(this);
 };
 
@@ -267,6 +479,7 @@ if (typeof WorldTownScreenHireDialogModule.prototype.loadFromData === 'function'
 			this.bbUpdateBrosHiredDisplay(_data.BrosHired, _data.NextBaseHiringCost);
 		}
 		BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_loadFromData.call(this, _data);
+		this.bbMaybeShowCleverRecruiterWarning(_data);
 	};
 }
 
@@ -350,16 +563,20 @@ WorldTownScreenHireDialogModule.prototype.updateListEntryValues = function ()
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateListEntryValues.call(this);
 };
 
-// Ensure the selected recruit's entry reflects the active price mode before updating details.
+// Ensure the selected recruit's entry reflects the active price mode before updating details,
+// and refresh the Favored/Disfavored summary under their portrait.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel = WorldTownScreenHireDialogModule.prototype.updateDetailsPanel;
 WorldTownScreenHireDialogModule.prototype.updateDetailsPanel = function (_element)
 {
+	var entry = null;
 	if (_element !== null && _element !== undefined && _element.length > 0)
 	{
-		this.bbApplyEquipmentCostModeToEntry(_element.data('entry'));
+		entry = _element.data('entry');
+		this.bbApplyEquipmentCostModeToEntry(entry);
 	}
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel.call(this, _element);
+	this.bbUpdateDetailsAffinitySummary(entry);
 };
 
 // Route backend hire calls and refresh BrosHired + remaining recruit prices live after each hire.

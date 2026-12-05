@@ -66,3 +66,126 @@
 	user-select: none;
 	-webkit-user-select: none;
 }
+
+/* Brief Favored / Disfavored background summary under the recruit portrait */
+.world-town-screen > .l-hire-dialog-container .bb-hire-affinity-summary
+{
+	position: absolute;
+	top: 14.6rem;
+	left: 0.0rem;
+	width: 9.4rem;
+	padding: 0.3rem 0.35rem;
+	box-sizing: border-box;
+	background: rgba(0, 0, 0, 0.28);
+	border: 1px solid rgba(110, 92, 68, 0.45);
+	border-radius: 3px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	z-index: 5;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-row
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 1.65rem;
+	line-height: 1.65rem;
+	white-space: nowrap;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-stat-icon
+{
+	width: 1.4rem;
+	height: 1.4rem;
+	margin-right: 0.25rem;
+	flex-shrink: 0;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-label
+{
+	font-size: 1.1rem;
+	font-weight: bold;
+	width: 3.0rem;
+	margin-right: 0.2rem;
+	flex-shrink: 0;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-row.is-favored .bb-hire-aff-label
+{
+	color: #7cc47c;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-row.is-disfavored .bb-hire-aff-label
+{
+	color: #d96b6b;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-talent-icon
+{
+	height: 1.1rem;
+	width: auto;
+	flex-shrink: 0;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-allaround
+{
+	color: #88cf88;
+	font-weight: bold;
+	text-align: center;
+	font-size: 1.2rem;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-sub
+{
+	color: #c8bca8;
+	text-align: center;
+	font-size: 1.05rem;
+	margin-top: 0.15rem;
+}
+
+/* Post-tryout Perk Groups screen: stat overview on the left, shifted & shrunk perk groups on the right */
+.world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats
+{
+	position: relative;
+	padding-left: 10.4rem;
+	box-sizing: border-box;
+}
+
+.world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats .generic-perkgroups-module
+{
+	max-width: 100%;
+}
+
+.world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats .generic-perkgroups-module .generic-perkgroups-content-container .perks-row .dpf-l-perk-container
+{
+	width: 3.5rem;
+}
+
+.world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container .bb-perkgroups-affinity-summary
+{
+	top: 50%;
+	left: 0.4rem;
+	transform: translateY(-50%);
+	-webkit-transform: translateY(-50%);
+}
+
+/* Once-per-session Clever Recruiter compatibility warning popup */
+.bb-clever-recruiter-warning-popup
+{
+	width: 50.0rem;
+	min-height: 24.0rem;
+}
+
+.bb-clever-recruiter-warning-popup .bb-cr-warning-content
+{
+	padding: 1.6rem 2.2rem;
+	box-sizing: border-box;
+}
+
+.bb-clever-recruiter-warning-popup .bb-cr-warning-text
+{
+	line-height: 1.5;
+	text-align: left;
+}

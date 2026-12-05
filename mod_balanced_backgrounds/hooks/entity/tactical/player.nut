@@ -61,16 +61,13 @@
 	};
 
 	// Assign guaranteed Favored/Disfavored talent stars plus random positive stars on
-	// non-disfavored attributes, then refresh hiring costs & skills.
+	// non-disfavored attributes for all brothers (including Companions and event recruits),
+	// then refresh hiring costs & skills.
 	q.fillTalentValues = @(__original) function()
 	{
 		local bg = this.getBackground();
 
-		if (bg != null && bg.isUntalented())
-		{
-			__original();
-		}
-		else if (bg != null)
+		if (bg != null)
 		{
 			::BalancedBackgrounds.Economy.rollTalentsForActor(this);
 		}
@@ -90,6 +87,43 @@
 		{
 			this.getSkills().update();
 		}
+	};
+
+	// Ensure event recruits whose scripts overwrite `m.Talents` after `setStartValuesEx()`
+	// (such as King's Guard or Anatomist Blighted Guy) keep our standard Favored/Disfavored
+	// + random talents when joining the company.
+	q.onHired = @(__original) function()
+	{
+		if (this.m.BB_RolledTalents != null && this.m.Talents != null)
+		{
+			local overwritten = this.m.Talents.len() != this.m.BB_RolledTalents.len();
+
+			if (!overwritten)
+			{
+				for (local i = 0; i < this.m.Talents.len(); ++i)
+				{
+					if (this.m.Talents[i] != this.m.BB_RolledTalents[i])
+					{
+						overwritten = true;
+						break;
+					}
+				}
+			}
+
+			if (overwritten)
+			{
+				this.m.Talents = clone this.m.BB_RolledTalents;
+				this.m.Attributes = [];
+				this.fillAttributeLevelUpValues(::Const.XP.MaxLevelWithPerkpoints - 1);
+
+				if (this.getSkills() != null)
+				{
+					this.getSkills().update();
+				}
+			}
+		}
+
+		__original();
 	};
 
 	// Apply negative talent level-up roll ranges:

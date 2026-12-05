@@ -42,63 +42,63 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Assassin (Southern)** | XX | X |  | ★★ | ★ |  | ★ |  |  | +2-+5 |
 | **Barbarian** | ★ | ★ |  |  | ★ |  | X | X |  | +1-+3 |
 | **Bastard** |  |  | X |  | ★★ |  | X |  |  | +1-+3 |
-| **Beast Slayer** |  | ★ | ★ |  |  | ★ | X |  |  | +1-+3 |
+| **Beast Slayer** |  | ★ |  |  |  | ★ | X |  |  | +1-+3 |
 | **Beggar *(+ Southern)*** | X |  |  | ★ |  |  | ★ |  |  | 0 |
 | **Bowyer** |  |  | X |  |  | ★★ |  |  |  | 0 |
 | **Brawler** | ★★ |  | X |  | ★ |  | X |  |  | 0 |
 | **Butcher *(+ Southern)*** |  |  | ★ |  | ★ |  | X |  |  | 0 |
-| **Caravan Hand *(+ Southern)*** | ★ | ★ |  | X |  |  |  |  |  | 0 |
+| **Caravan Hand *(+ Southern)*** | ★ | ★ | ★ |  |  |  |  |  |  | 0 |
 | **Cripple *(+ Southern)*** | XX |  | ★★ | X | ★ |  |  |  |  | 0 |
-| **Cultist** | ★ |  | ★★ | X |  |  | X |  |  | 0 |
+| **Cultist** | ★ |  | ★★ | X |  |  |  |  |  | 0 |
 | **Daytaler *(+ Southern)*** |  |  |  |  |  |  |  |  | Yes | 0 |
 | **Deserter** |  |  | XX |  | ★ |  | ★ |  |  | +0-+1 |
 | **Disowned Noble** |  | X | X |  | ★★ |  |  |  |  | +1-+3 |
-| **Eunuch *(+ Southern)*** |  | ★ | X | X |  |  | ★ |  |  | 0 |
-| **Executioner *(+ Southern)*** | ★ | ★ |  | X | ★ |  | X | X |  | +1-+3 |
-| **Farmhand** | ★ | ★★ | X | X |  |  |  |  |  | 0 |
-| **Fisherman *(+ Southern)*** |  | ★ | X | ★ |  |  |  | ★ |  | 0 |
-| **Flagellant** | X | ★ | ★★ |  |  |  | X |  |  | 0 |
-| **Gambler *(+ Southern)*** | X | X | ★ | ★★ |  |  |  |  |  | 0 |
+| **Eunuch *(+ Southern)*** |  | ★ | X | X |  |  | ★ | ★ |  | 0 |
+| **Executioner *(+ Southern)*** | ★ | ★ | X | X | ★★ |  | XX |  |  | +1-+3 |
+| **Farmhand** | ★ | ★★ |  |  |  |  |  |  |  | 0 |
+| **Fisherman *(+ Southern)*** | ★ | ★ |  | ★ |  |  |  |  |  | 0 |
+| **Flagellant** | X | ★ | ★★ |  |  |  |  |  |  | 0 |
+| **Gambler *(+ Southern)*** |  |  | ★ | ★★ |  |  |  |  |  | 0 |
 | **Gladiator** | X | X | X | ★ | ★ |  | ★ |  |  | +2-+5 |
-| **Gravedigger** |  | ★ | ★ | X |  |  |  |  |  | 0 |
+| **Gravedigger** |  | ★★ | ★ |  |  |  |  |  |  | 0 |
 | **Graverobber** | X | ★ | ★ |  | ★ |  | X |  |  | 0 |
-| **Hedge Knight** | ★ | ★ |  | XX | ★ |  |  | XX |  | +2-+5 |
+| **Hedge Knight** | ★ | ★ | X | XX | ★ |  |  | XX |  | +2-+5 |
 | **Historian *(+ Southern)*** | X | X | ★ |  |  |  | ★ |  |  | 0 |
 | **Houndmaster** |  |  | ★ |  | X |  | ★ |  |  | 0 |
 | **Hunter** | X |  |  | ★ |  | ★★ | X |  |  | +1-+3 |
-| **Indebted (Northern)** | ★ | ★ | X | X |  |  |  |  |  | 0 |
-| **Indebted (Southern)** |  | ★ | X | ★ |  |  |  |  |  | 0 |
+| **Indebted (Northern)** | ★ |  | ★ | ★ |  |  |  |  |  | 0 |
+| **Indebted (Southern)** |  | ★ |  | ★★ |  |  |  |  |  | 0 |
 | **Indebted (Standard)** |  |  | X | ★ |  |  | ★ |  |  | 0 |
 | **Juggler *(+ Southern)*** | X |  | X | ★★ |  | ★ |  |  |  | 0 |
 | **Killer on the Run** |  |  | X | ★ | ★ |  |  |  |  | 0 |
 | **Lumberjack** |  | ★★ |  | X | ★ |  | X |  |  | 0 |
 | **Manhunter** | X | ★ | ★ | X | ★ |  |  |  |  | 0 |
-| **Mason** | ★ | ★ |  | X | X |  | ★ |  |  | 0 |
-| **Messenger** |  | ★★ |  |  | X |  |  | ★ |  | 0 |
+| **Mason** | ★ | ★ | X |  | X |  | ★ |  |  | 0 |
+| **Messenger** |  | ★★ |  |  |  |  |  | ★ |  | 0 |
 | **Militia** |  |  | X |  | ★ | ★ |  |  |  | +0-+1 |
-| **Miller** |  | ★★ |  | X |  |  |  |  |  | 0 |
-| **Miner** | ★★ | XX | ★ |  |  |  |  |  |  | 0 |
-| **Minstrel** | X | X | ★★ | ★ |  |  |  |  |  | 0 |
-| **Monk** |  |  | ★★ |  | X |  |  |  |  | 0 |
+| **Miller** | ★★ | ★ |  |  |  |  |  |  |  | 0 |
+| **Miner** | ★★ |  | ★ |  |  |  |  |  |  | 0 |
+| **Minstrel** |  | X | ★★ | ★ |  |  |  |  |  | 0 |
+| **Monk** |  |  | ★★ |  |  |  |  |  |  | 0 |
 | **Nomad (Melee)** | X |  | X |  | ★ |  | ★ | ★ |  | +1-+3 |
 | **Nomad (Ranged)** | X | X |  |  |  | ★ | ★ | ★ |  | +1-+3 |
 | **Oathtaker** | X | X | ★★ | ★ | ★ |  |  | X |  | +2-+5 |
 | **Peddler *(+ Southern)*** |  |  |  |  | XX |  | ★★ | ★ |  | 0 |
 | **Pimp** |  | X | ★ |  | X |  | ★ | ★ |  | 0 |
 | **Poacher** | X |  |  | ★ |  | ★ |  |  |  | 0 |
-| **Raider** |  | ★ | XX |  | ★ |  | ★ | X |  | +1-+3 |
-| **Ratcatcher** | X |  |  | ★★ |  |  |  | ★ |  | 0 |
-| **Refugee** | X | ★ | X |  |  |  | ★ |  |  | 0 |
+| **Raider** |  | ★ | X |  | ★ |  |  | X |  | +1-+3 |
+| **Ratcatcher** |  |  |  | ★★ |  |  |  | ★ |  | 0 |
+| **Refugee** | X | ★★ | X |  |  |  | ★ |  |  | 0 |
 | **Retired Soldier** | X | X |  | X | ★ |  | ★ |  |  | +1-+3 |
 | **Sellsword** | X | X | X |  | ★ | ★ | ★ |  |  | +2-+5 |
 | **Servant *(+ Southern)*** |  | X |  | ★ |  |  | ★ |  |  | 0 |
-| **Shepherd *(+ Southern)*** |  | ★ | ★ |  |  | ★ | X |  |  | 0 |
+| **Shepherd *(+ Southern)*** |  | ★ |  |  |  | ★ | X |  |  | 0 |
 | **Squire** |  |  |  |  |  |  |  |  | Yes | +1-+3 |
 | **Swordmaster** | XX | X |  | X | ★★ |  | ★ |  |  | +2-+5 |
 | **Tailor *(+ Southern)*** |  | X |  | ★ |  | ★ |  |  |  | 0 |
 | **Thief *(+ Southern)*** | X | X |  | ★ | X |  | ★★ |  |  | 0 |
-| **Vagabond** | ★ | ★★ | XX |  |  |  |  |  |  | 0 |
-| **Wildman** | ★ | ★★ | ★ |  |  |  | X | XX |  | +0-+1 |
+| **Vagabond** |  | ★★ |  | ★ |  |  |  |  |  | 0 |
+| **Wildman** | ★★ | ★★ | ★ |  |  |  | X | XX |  | +0-+1 |
 | **Witchhunter** | X |  | ★★ |  |  | ★ | X |  |  | +1-+3 |
 
 ## Vanilla Event & Origin Backgrounds
@@ -110,16 +110,16 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Companion (2H / Southern)** | ★ |  |  | X | ★ |  |  |  |  | 0 |
 | **Companion (Ranged / Southern)** | X |  |  | ★ |  | ★ |  |  |  | 0 |
 | **Converted Crusader** | XX | X | ★★ |  | ★ |  | ★ |  |  | +2-+5 |
-| **Converted Cultist** | ★ |  | ★★ | X |  |  | X |  |  | 0 |
+| **Converted Cultist** | ★ |  | ★★ | X |  |  |  |  |  | 0 |
 | **Crusader** | ★ | X | ★★ | XX | ★ |  |  | X |  | +8 |
 | **Gladiator (Old)** | X | X | X | ★ | ★ |  | ★ |  |  | +2 |
 | **Gladiator (Origin)** | X | X | X | ★ | ★ |  | ★ |  |  | 0 |
 | **King's Guard** | ★ | ★ | X | XX | ★ |  | ★ | XX |  | 0 |
 | **Lindwurm Slayer** | X | X | ★ | ★ | ★ | ★ |  | X |  | +1-+3 |
-| **Monk Turned Flagellant** | X | ★ | ★★ |  |  |  | X |  |  | 0 |
+| **Monk Turned Flagellant** | X | ★ | ★★ |  |  |  |  |  |  | 0 |
 | **Oathtaker (Old / Origin)** | X | X | ★★ | ★ | ★ |  |  | X |  | 0 |
 | **Orc Slayer** | ★ | ★ | ★ | XX | ★ |  | X | X |  | +8 |
-| **Pacified Flagellant** | X | ★ | ★★ |  | X |  |  |  |  | 0 |
+| **Pacified Flagellant** |  | ★ | ★★ |  | X |  |  |  |  | 0 |
 | **Regent in Absentia** |  | X | ★ |  | ★ |  |  |  |  | 0 |
 
 ## Reforged Backgrounds
@@ -141,22 +141,22 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Bodyguard** | ★ |  |  | XX | X |  | ★★ | ★ |  | +1-+3 |
 | **Bounty Hunter** | X | X |  | ★ | ★ | ★ |  |  |  | +1-+3 |
 | **Carpenter** | ★ | X |  |  | ★ |  |  |  |  | 0 |
-| **Cartographer** | X | X | ★ | ★ |  |  |  | ★★ |  | 0 |
+| **Cartographer** |  |  | ★ | ★ |  |  |  | ★★ |  | 0 |
 | **Champion** | ★★ | X | X | XX | ★ |  | ★ |  |  | +3-+6 |
 | **Cobbler** |  | ★ | X |  |  |  | ★ |  |  | 0 |
 | **Con Artist** | X |  | X | ★ | ★ |  |  | ★ |  | 0 |
-| **Cook** | ★★ |  | X |  |  |  |  |  |  | 0 |
+| **Cook** | ★★ |  |  | ★ |  |  |  |  |  | 0 |
 | **Dissenter** |  |  | ★★ | ★ |  |  | X |  |  | 0 |
-| **Drifter** | X | ★ |  | ★ |  |  |  | ★ |  | 0 |
-| **Druid** | ★ | X | ★★ |  | X |  |  |  |  | +0-+1 |
+| **Drifter** |  | ★ |  | ★ |  |  |  | ★ |  | 0 |
+| **Druid** | ★ |  | ★★ |  | X |  |  |  |  | +0-+1 |
 | **Falconer** | X |  |  | ★★ |  | ★ | X | ★ |  | 0 |
 | **Fletcher** | X |  | X | ★ |  | ★★ |  |  |  | 0 |
-| **Folk Hero** | ★ | ★ | ★ | X | ★ |  | XX |  |  | +3-+6 |
-| **Gardener** | ★ | ★ |  |  | X |  |  | ★ |  | 0 |
-| **Hangman** | ★ | X | ★★ | X |  |  |  |  |  | 0 |
-| **Herbalist** | ★ |  | ★ |  | X |  |  | ★ |  | 0 |
+| **Folk Hero** | ★★ |  | ★ | X | ★ |  | XX | X |  | +3-+6 |
+| **Gardener** | ★ | ★ |  |  |  |  |  | ★ |  | 0 |
+| **Hangman** | ★ | X | ★★ |  |  |  |  |  |  | 0 |
+| **Herbalist** | ★ |  | ★ |  |  |  |  | ★ |  | 0 |
 | **Lancer** | X |  |  | ★ | ★★ |  | X |  |  | +1-+3 |
-| **Leper** | ★★ | X | ★ | X |  | X |  |  |  | 0 |
+| **Leper** | ★★ | XX | ★★ |  |  |  |  |  |  | 0 |
 | **Locksmith** | X |  |  | ★★ | X |  | ★ |  |  | 0 |
 | **Master Archer** | XX |  |  | ★ |  | ★★ | X | ★ |  | +2-+5 |
 | **Myrmidon** | ★ |  | XX |  | ★ | ★ | X |  |  | +1-+3 |

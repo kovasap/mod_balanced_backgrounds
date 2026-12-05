@@ -31,7 +31,8 @@ local loadOrder = [
 	">mod_dynamic_perks",
 	">mod_reforged",
 	">mod_hardened",
-	">mod_backgrounds_and_events"
+	">mod_backgrounds_and_events",
+	">mod_clever_recruiter"
 ];
 
 // Register frontend CSS and JS hooks for the Town Hire Screen ("Include Equipment" &
