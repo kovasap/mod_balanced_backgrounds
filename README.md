@@ -57,6 +57,8 @@ The biggest changes are:
 
 See GOALS.md for much more detail.
 
+See BACKGROUND_STATS.md for details about individual background stats.
+
 ## Notes
 
 This mod should work with other mods that add more backgrounds, specifically
