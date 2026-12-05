@@ -55,9 +55,9 @@ The biggest changes are:
    Highborn are now distinguished by started with extra level ups (and the
    equipment they often start with).
 
-See GOALS.md for much more detail.
+See [GOALS.md](GOALS.md) for much more detail.
 
-See BACKGROUND_STATS.md for details about individual background stats.
+See [BACKGROUND_STATS.md](BACKGROUND_STATS.md) for details about individual background stats.
 
 ## Notes
 

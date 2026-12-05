@@ -22,17 +22,19 @@
 //      `onSpawnAssets()`, all bespoke origin profiles align cleanly with their perk trees.
 // =========================================================================================
 
-::BalancedBackgrounds.hookTree("scripts/scenarios/world/starting_scenario", function( q )
+// Append concise Balanced Backgrounds notes to modified origin descriptions on the
+// New Campaign selection screen via `getDescription()` on the base class (since the
+// base `starting_scenario` class does not define `create()`, and hooking `getDescription()`
+// ensures our note appears cleanly after other mods' `create()` hooks).
+::BalancedBackgrounds.hook("scripts/scenarios/world/starting_scenario", function( q )
 {
-	// Append concise Balanced Backgrounds notes to modified origin descriptions on the
-	// New Campaign selection screen.
-	q.create = @(__original) function()
+	q.getDescription = @(__original) function()
 	{
-		__original();
+		local desc = __original();
 
-		if (!::BalancedBackgrounds.Params.EnableOriginRebalance || !("Description" in this.m) || typeof this.m.Description != "string")
+		if (!::BalancedBackgrounds.Params.EnableOriginRebalance || typeof desc != "string")
 		{
-			return;
+			return desc;
 		}
 
 		local id = this.getID();
@@ -63,28 +65,29 @@
 			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starting trio uses mixed Scholar, Dissector, and Field Guard stat profiles matching their gear.";
 		}
 
-		if (note != null && this.m.Description.find("Balanced Backgrounds:") == null)
+		if (note != null && desc.find("Balanced Backgrounds:") == null)
 		{
-			local closeIdx = this.m.Description.find("[/p]");
+			local closeIdx = desc.find("[/p]");
 			if (closeIdx != null)
 			{
-				// Insert before the last [/p] tag.
 				local lastIdx = closeIdx;
 				while (true)
 				{
-					local nextIdx = this.m.Description.find("[/p]", lastIdx + 4);
+					local nextIdx = desc.find("[/p]", lastIdx + 4);
 					if (nextIdx == null) break;
 					lastIdx = nextIdx;
 				}
-				this.m.Description = this.m.Description.slice(0, lastIdx) + note + this.m.Description.slice(lastIdx);
+				return desc.slice(0, lastIdx) + note + desc.slice(lastIdx);
 			}
-			else
-			{
-				this.m.Description += note;
-			}
+			return desc + note;
 		}
-	};
 
+		return desc;
+	};
+});
+
+::BalancedBackgrounds.hookTree("scripts/scenarios/world/starting_scenario", function( q )
+{
 	// Apply origin-wide World.Assets modifiers (e.g. Cultists hiring friction).
 	q.onInit = @(__original) function()
 	{
