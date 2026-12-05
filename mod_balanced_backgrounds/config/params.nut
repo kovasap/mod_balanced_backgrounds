@@ -67,12 +67,14 @@
 	// Negative talent stars ONLY appear on disfavored stats.
 	//
 	// Remaining random positive stars:
-	//   - Backgrounds with >= 1 favored stat roll `BonusRandomTalentSlots` distinct
-	//     non-disfavored stats (each gaining +1 at `100 - BonusTwoStarChance`% or +2 at
-	//     `BonusTwoStarChance`%, capped at 3 stars per stat).
+	//   - Backgrounds with >= 1 favored stat normally roll `BonusRandomTalentSlots` (1)
+	//     non-disfavored stat, with a rare `BonusExtraSlotChance`% (10%) chance of rolling
+	//     one extra slot (2 total). Each rolled slot adds +1 (`100 - BonusTwoStarChance`%)
+	//     or +2 (`BonusTwoStarChance`%) stars, capped at 3 stars per stat.
 	//   - All-Arounder backgrounds (0 favored stats) roll standard Vanilla 3-stat talents
 	//     (`AllArounderRandomTalentSlots`, 60%/30%/10% for 1*/2*/3*).
-	BonusRandomTalentSlots = 2,
+	BonusRandomTalentSlots = 1,
+	BonusExtraSlotChance = 10,
 	BonusTwoStarChance = 30,
 	AllArounderRandomTalentSlots = 3,
 	MaxNegativeTalentDepth = 2,

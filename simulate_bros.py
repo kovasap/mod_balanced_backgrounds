@@ -330,7 +330,11 @@ def roll_bb_talents(entry: dict, params: dict, rng: random.Random) -> dict:
             talents[idx] = 1 if r <= 60 else (2 if r <= 90 else 3)
     else:
         cands = [i for i in range(8) if aff[ENUM_TO_KEY[i]] >= 0 and talents[i] < 3]
-        slots = min(params.get("BonusRandomTalentSlots", 2), len(cands))
+        desired = params.get("BonusRandomTalentSlots", 1)
+        extra_chance = params.get("BonusExtraSlotChance", 10)
+        if extra_chance > 0 and rng.randint(1, 100) <= extra_chance:
+            desired += 1
+        slots = min(desired, len(cands))
         two_chance = params.get("BonusTwoStarChance", 30)
         for idx in rng.sample(cands, slots):
             add = 2 if rng.randint(1, 100) <= two_chance else 1

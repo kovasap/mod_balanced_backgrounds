@@ -22,7 +22,7 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 - *(Blank — Neutral)*: Rolls standard Vanilla human variance.
 - **`X` (Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **1 negative talent star** (red `X`, `-0.5/level`).
 - **`XX` (Highly Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **2 negative talent stars** (double red `XX`, `-1.0/level`).
-- **Random Bonus Stars**: Specialized backgrounds roll 2 additional distinct non-disfavored attributes for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
+- **Random Bonus Stars**: Specialized backgrounds normally roll **1** additional non-disfavored attribute (with a rare **10%** chance for **2**) for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
 - **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla 3-stat random talents.
 - **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.
 - **Hiring Cost Scaling (by total `BrosHired` in run)**: #1: 500c, #2: 650c, #3: 850c, #4: 1,150c, #5: 1,500c, #6: 1,950c, #7: 2,550c, #8: 3,350c, #9: 4,400c, #10: 5,800c, #11: 7,600c, #12: 10,000c *(plus Highborn pending level surcharge and 20%-discounted gear)*. All brothers receive modest lowborn daily wages (`8c/day` at L1, scaling gently with level).

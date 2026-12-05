@@ -270,7 +270,8 @@
 		}
 		else
 		{
-			// Distribute remaining positive stars randomly among non-disfavored stats (< 3 stars).
+			// Distribute remaining positive stars randomly among non-disfavored stats (< 3 stars):
+			// normally `BonusRandomTalentSlots` (1), with a rare `BonusExtraSlotChance`% chance for +1 slot (2).
 			local candidates = [];
 
 			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
@@ -283,7 +284,13 @@
 				}
 			}
 
-			local slots = ::Math.min(p.BonusRandomTalentSlots, candidates.len());
+			local desiredSlots = p.BonusRandomTalentSlots;
+			if (p.BonusExtraSlotChance > 0 && ::Math.rand(1, 100) <= p.BonusExtraSlotChance)
+			{
+				desiredSlots += 1;
+			}
+
+			local slots = ::Math.min(desiredSlots, candidates.len());
 
 			for (local s = 0; s < slots; ++s)
 			{

@@ -72,13 +72,12 @@
 {
 	position: absolute;
 	top: 14.6rem;
-	left: 0.0rem;
+	left: 1.4rem;
 	width: 9.4rem;
-	padding: 0.3rem 0.35rem;
+	padding: 0.2rem 0.25rem;
 	box-sizing: border-box;
-	background: rgba(0, 0, 0, 0.28);
-	border: 1px solid rgba(110, 92, 68, 0.45);
-	border-radius: 3px;
+	background: transparent;
+	border: none;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -145,22 +144,17 @@
 	margin-top: 0.15rem;
 }
 
-/* Post-tryout Perk Groups screen: stat overview on the left, shifted & shrunk perk groups on the right */
+/* Post-tryout Perk Groups screen: stat overview on the left, perk groups shifted right horizontally only */
 .world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats
 {
 	position: relative;
-	padding-left: 10.4rem;
+	padding-left: 10.0rem;
 	box-sizing: border-box;
 }
 
 .world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats .generic-perkgroups-module
 {
 	max-width: 100%;
-}
-
-.world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container.bb-perkgroups-with-stats .generic-perkgroups-module .generic-perkgroups-content-container .perks-row .dpf-l-perk-container
-{
-	width: 3.5rem;
 }
 
 .world-town-screen > .l-hire-dialog-container .hire-screen-perkgroups-container .bb-perkgroups-affinity-summary

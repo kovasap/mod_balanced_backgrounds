@@ -24,6 +24,8 @@
 {
 	position: absolute;
 	top: 0;
+	bottom: 0;
+	margin: auto 0;
 	left: 9.4rem;
 	width: 3.3rem;
 	height: 2.2rem;

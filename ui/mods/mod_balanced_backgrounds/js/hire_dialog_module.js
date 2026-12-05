@@ -159,6 +159,33 @@ WorldTownScreenHireDialogModule.prototype.bbBuildAffinitySummaryHTML = function 
 	return html;
 };
 
+// Horizontally center the character-view stat summary box directly beneath the portrait.
+WorldTownScreenHireDialogModule.prototype.bbAlignAffinityBoxToPortrait = function ()
+{
+	if (!this.mBBDetailsAffinityBox || this.mBBDetailsAffinityBox.length === 0)
+	{
+		return;
+	}
+
+	var img = this.mDetailsPanel ? this.mDetailsPanel.CharacterImage : null;
+	var host = this.mBBDetailsAffinityBox.parent();
+	if (!img || img.length === 0 || !host || host.length === 0)
+	{
+		return;
+	}
+
+	var hostOff = host.offset();
+	var imgOff = img.offset();
+	var imgW = img.outerWidth();
+	var boxW = this.mBBDetailsAffinityBox.outerWidth();
+	if (hostOff && imgOff && imgW > 20 && boxW > 20)
+	{
+		var centerX = (imgOff.left - hostOff.left) + (imgW * 0.5);
+		var leftPx = Math.max(4, Math.round(centerX - (boxW * 0.5)));
+		this.mBBDetailsAffinityBox.css('left', leftPx + 'px');
+	}
+};
+
 // Render the Favored / Disfavored summary under the recruit portrait AND on the left of
 // Reforged's Perk Groups tryout screen.
 WorldTownScreenHireDialogModule.prototype.bbUpdateDetailsAffinitySummary = function (_entry)
@@ -182,6 +209,19 @@ WorldTownScreenHireDialogModule.prototype.bbUpdateDetailsAffinitySummary = funct
 		else
 		{
 			box.hide();
+		}
+	}
+
+	if (html.length > 0)
+	{
+		this.bbAlignAffinityBoxToPortrait();
+		var self = this;
+		if (this.mDetailsPanel && this.mDetailsPanel.CharacterImage && this.mDetailsPanel.CharacterImage.length > 0)
+		{
+			this.mDetailsPanel.CharacterImage.off('load.bbAffAlign').one('load.bbAffAlign', function ()
+			{
+				self.bbAlignAffinityBoxToPortrait();
+			});
 		}
 	}
 };

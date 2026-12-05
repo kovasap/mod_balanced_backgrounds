@@ -260,6 +260,39 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 	CharacterScreenStatsModule.prototype.mBBProjectedToggleContainer = null;
 	CharacterScreenStatsModule.prototype.mBBProjectedToggleCheckbox = null;
 	CharacterScreenStatsModule.prototype.mBBLastStatsData = null;
+	CharacterScreenStatsModule.prototype.mBBProjRefreshTimers = null;
+
+	CharacterScreenStatsModule.prototype.bbClearProjectedRefreshTimers = function ()
+	{
+		if (this.mBBProjRefreshTimers)
+		{
+			for (var i = 0; i < this.mBBProjRefreshTimers.length; ++i)
+			{
+				clearTimeout(this.mBBProjRefreshTimers[i]);
+			}
+		}
+		this.mBBProjRefreshTimers = [];
+	};
+
+	CharacterScreenStatsModule.prototype.bbScheduleProjectedStatsRefresh = function ()
+	{
+		var self = this;
+		this.bbClearProjectedRefreshTimers();
+		this.bbUpdateProjectedStatsDisplay();
+
+		// Re-align once the Character Screen finishes becoming visible / laying out.
+		var delays = [0, 50, 150];
+		for (var i = 0; i < delays.length; ++i)
+		{
+			this.mBBProjRefreshTimers.push(setTimeout(function ()
+			{
+				if (self.mBBLastStatsData !== null)
+				{
+					self.bbUpdateProjectedStatsDisplay();
+				}
+			}, delays[i]));
+		}
+	};
 
 	CharacterScreenStatsModule.prototype.bbOnEndgamePotentialToggled = function (_checked)
 	{
@@ -308,8 +341,16 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 
 			if (show && data && data[entry.projKey] !== undefined && data[entry.projKey] !== null)
 			{
-				if (!pb.data('bb-orig-width'))
+				var isVisible = pb.is(':visible') && pb.outerHeight() > 8;
+
+				if (isVisible && !pb.data('bb-orig-width'))
 				{
+					var wasShrunk = pb.hasClass('bb-proj-shrunk-bar');
+					if (wasShrunk)
+					{
+						pb.css('width', '');
+						pb.removeClass('bb-proj-shrunk-bar');
+					}
 					var measuredW = pb.width();
 					if (measuredW > 40)
 					{
@@ -325,17 +366,19 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 				pb.addClass('bb-proj-shrunk-bar');
 
 				var origW = pb.data('bb-orig-width');
-				if (origW && origW > 40)
+				if (isVisible && origW && origW > 40)
 				{
 					var reserveW = Math.max(30, Math.round(origW * 0.27));
 					var shrunkW = origW - reserveW;
 					pb.css('width', shrunkW + 'px');
 
 					var pos = pb.position();
-					var barH = pb.outerHeight() || 22;
+					var barH = pb.outerHeight();
 					labelEl.css({
-						top: (pos ? pos.top : 0) + 'px',
-						left: ((pos ? pos.left : 0) + shrunkW + 2) + 'px',
+						top: (pos ? Math.round(pos.top) : 0) + 'px',
+						bottom: 'auto',
+						margin: '0',
+						left: ((pos ? Math.round(pos.left) : 0) + shrunkW + 2) + 'px',
 						width: (reserveW - 2) + 'px',
 						height: barH + 'px',
 						'line-height': barH + 'px'
@@ -343,8 +386,9 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 				}
 				else
 				{
+					// Defer pixel positioning until visible; rely on CSS vertical centering meanwhile.
 					pb.css('width', '');
-					labelEl.css({ top: '', left: '', width: '', height: '', 'line-height': '' });
+					labelEl.css({ top: '', bottom: '', margin: '', left: '', width: '', height: '', 'line-height': '' });
 				}
 
 				labelEl.text('' + data[entry.projKey]);
@@ -364,6 +408,7 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 	CharacterScreenStatsModule.prototype.createDIV = function (_parentDiv)
 	{
 		BalancedBackgrounds.Hooks.CharacterScreenStatsModule_createDIV.call(this, _parentDiv);
+		BalancedBackgrounds.ActiveStatsModule = this;
 
 		var self = this;
 		var host = this.mContainer || _parentDiv;
@@ -435,6 +480,11 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 		BalancedBackgrounds.Hooks.CharacterScreenStatsModule_destroyDIV = CharacterScreenStatsModule.prototype.destroyDIV;
 		CharacterScreenStatsModule.prototype.destroyDIV = function ()
 		{
+			this.bbClearProjectedRefreshTimers();
+			if (BalancedBackgrounds.ActiveStatsModule === this)
+			{
+				BalancedBackgrounds.ActiveStatsModule = null;
+			}
 			if (this.mBBProjectedToggleContainer !== null)
 			{
 				if (typeof this.mBBProjectedToggleContainer.unbindTooltip === 'function')
@@ -652,7 +702,32 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 				}
 			}
 
-			this.bbUpdateProjectedStatsDisplay();
+			this.bbScheduleProjectedStatsRefresh();
 		}
 	};
+
+	// Re-sync projected stat label alignment whenever the Character Screen becomes visible
+	// (e.g. opening the roster right after hiring a brother in town while the panel was hidden).
+	if (typeof CharacterScreen !== 'undefined' && CharacterScreen.prototype && typeof CharacterScreen.prototype.show === 'function')
+	{
+		BalancedBackgrounds.Hooks.CharacterScreen_show = CharacterScreen.prototype.show;
+		CharacterScreen.prototype.show = function (_data)
+		{
+			BalancedBackgrounds.Hooks.CharacterScreen_show.call(this, _data);
+			if (BalancedBackgrounds.ActiveStatsModule)
+			{
+				BalancedBackgrounds.ActiveStatsModule.bbScheduleProjectedStatsRefresh();
+			}
+		};
+	}
+
+	if (typeof CharacterScreenStatsModule.prototype.show === 'function')
+	{
+		BalancedBackgrounds.Hooks.CharacterScreenStatsModule_show = CharacterScreenStatsModule.prototype.show;
+		CharacterScreenStatsModule.prototype.show = function ()
+		{
+			BalancedBackgrounds.Hooks.CharacterScreenStatsModule_show.call(this);
+			this.bbScheduleProjectedStatsRefresh();
+		};
+	}
 })();

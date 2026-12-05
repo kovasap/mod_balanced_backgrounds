@@ -6,7 +6,7 @@ This document summarizes the implementation layout and mechanics corresponding t
 
 - **`mod_balanced_backgrounds/config/params.nut`**:
   - Tight `3`-point (`±1`) **Favored** (`FavoredAttrRanges`) and **Disfavored** (`DisfavoredAttrRanges`) stat spreads, plus **All-Arounder** bonuses (`AllArounderBonus`).
-  - Talent star distribution constants (`BonusRandomTalentSlots`, `BonusTwoStarChance`, `AllArounderRandomTalentSlots`, `MaxNegativeTalentDepth`).
+  - Talent star distribution constants (`BonusRandomTalentSlots = 1`, `BonusExtraSlotChance = 10`, `BonusTwoStarChance = 30`, `AllArounderRandomTalentSlots = 3`, `MaxNegativeTalentDepth = 2`).
   - Highborn starting pending level-up weights (`PendingLevelWeights`).
   - Run-wide `BrosHired` hiring cost curve (`HiringCostByBrosHired`, scaling from `500c` for 1st hire to `10,000c` for 12th+ hire), per-recruit `±5%` random cost noise (`HiringCostNoisePct`), Highborn pending level surcharge (`PendingLevelCostMult`, `PendingLevelCostExp`), `0.80` equipment discount (`EquipmentHiringMult`), tryout cap (`TryoutMaxCost`), modest lowborn `BaseDailyWage` (`8c/day` at L1), and Hardened cart-slot reversion flag (`RevertHardenedCartRosterLimit`).
 - **`mod_balanced_backgrounds/config/background_stats.nut`**:
