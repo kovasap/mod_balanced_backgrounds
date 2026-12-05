@@ -56,13 +56,13 @@ and not dependent on "getting lucky" when hiring that background to get.
 Every background should have one or more favored stats that they have a high and
 tight stat spread for, giving some guarantee that they will be good at that stat
 (like poachers and ranged skill in the base game).
-The stat spread should be +/- 3 points, and the max should be 5 points less than
+The stat spread should be 3 (+/-1) points, and the max should be 5 points less than
 the vanilla max for these stats.
 
 Likewise, some backgrounds should have disfavored stats that they have a low and
 tight spread for, guaranteeing that they will be bad at that stat (like retired
 soldiers and hp in the base game).
-The stat spread should be +/- 3 points, and the max should be 5 points more than
+The stat spread should be 3 (+/-1) points, and the max should be 5 points more than
 the vanilla min for these stats.
 
 Their other stats should have vanilla variance.
@@ -156,6 +156,7 @@ This is by design.
 This should make your first bros cost 500 or so crowns, scaling to 10,000 for
 your 12th+ bro.
 I need to do some verification that these numbers are reasonable.
+5% noise is added to the cost to make it not look so uniform.
 
 This should make "rolling" for bros prohibitively expensive.
 

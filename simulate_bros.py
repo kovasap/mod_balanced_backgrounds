@@ -388,7 +388,9 @@ def simulate_recruit(bg: dict, params: dict, by_class: dict, by_id: dict, rng: r
     base_cost = hire_table[clamp_int(bros_hired, 0, len(hire_table) - 1)]
     pend_lvls = max(0, level - 1)
     pend_cost = math.floor(params["PendingLevelCostMult"] * (pend_lvls ** params["PendingLevelCostExp"])) if pend_lvls > 0 else 0
-    hire_cost = 10 * math.ceil((base_cost + pend_cost) * 0.1)
+    noise_pct = max(0, params.get("HiringCostNoisePct", 0))
+    noise_mult = rng.randint(100 - noise_pct, 100 + noise_pct) * 0.01 if noise_pct > 0 else 1.0
+    hire_cost = 10 * math.ceil((base_cost + pend_cost) * noise_mult * 0.1)
 
     wage = round_int(params["BaseDailyWage"] * (1.1 ** min(10, level - 1)))
 

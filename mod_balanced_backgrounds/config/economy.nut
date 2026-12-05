@@ -391,7 +391,7 @@
 	},
 
 	// Compute equipment-free signing cost (crowns):
-	//   `HiringCostByBrosHired[BrosHired] + floor(PendingLevelCostMult * (Level - 1)^PendingLevelCostExp)`
+	//   `(HiringCostByBrosHired[BrosHired] + floor(PendingLevelCostMult * (Level - 1)^PendingLevelCostExp)) * noiseMult`
 	// rounded up to the nearest 10 crowns. Does not depend on hidden rolled stats/stars.
 	function calcBaseHiringCost( _actor, _brosHired = null )
 	{
@@ -401,7 +401,10 @@
 		local pendingCost = pendingLevels > 0
 			? ::Math.floor(p.PendingLevelCostMult * ::Math.pow(pendingLevels, p.PendingLevelCostExp))
 			: 0.0;
-		return 10 * ::Math.ceil((baseCost + pendingCost) * 0.1).tointeger();
+		local noiseMult = (_actor != null && ("getHiringCostNoiseMult" in _actor))
+			? _actor.getHiringCostNoiseMult()
+			: 1.0;
+		return 10 * ::Math.ceil((baseCost + pendingCost) * noiseMult * 0.1).tointeger();
 	},
 
 	// Compute equipped signing cost (crowns): BaseHiringCost + 0.80 * item value (20% discount),

@@ -5,10 +5,10 @@ This document summarizes the implementation layout and mechanics corresponding t
 ## Single Sources of Truth
 
 - **`mod_balanced_backgrounds/config/params.nut`**:
-  - Tight `±3` **Favored** (`FavoredAttrRanges`) and **Disfavored** (`DisfavoredAttrRanges`) stat spreads, plus **All-Arounder** bonuses (`AllArounderBonus`).
+  - Tight `3`-point (`±1`) **Favored** (`FavoredAttrRanges`) and **Disfavored** (`DisfavoredAttrRanges`) stat spreads, plus **All-Arounder** bonuses (`AllArounderBonus`).
   - Talent star distribution constants (`BonusRandomTalentSlots`, `BonusTwoStarChance`, `AllArounderRandomTalentSlots`, `MaxNegativeTalentDepth`).
   - Highborn starting pending level-up weights (`PendingLevelWeights`).
-  - Run-wide `BrosHired` hiring cost curve (`HiringCostByBrosHired`, scaling from `500c` for 1st hire to `10,000c` for 12th+ hire), Highborn pending level surcharge (`PendingLevelCostMult`, `PendingLevelCostExp`), `0.80` equipment discount (`EquipmentHiringMult`), tryout cap (`TryoutMaxCost`), modest lowborn `BaseDailyWage` (`8c/day` at L1), and Hardened cart-slot reversion flag (`RevertHardenedCartRosterLimit`).
+  - Run-wide `BrosHired` hiring cost curve (`HiringCostByBrosHired`, scaling from `500c` for 1st hire to `10,000c` for 12th+ hire), per-recruit `±5%` random cost noise (`HiringCostNoisePct`), Highborn pending level surcharge (`PendingLevelCostMult`, `PendingLevelCostExp`), `0.80` equipment discount (`EquipmentHiringMult`), tryout cap (`TryoutMaxCost`), modest lowborn `BaseDailyWage` (`8c/day` at L1), and Hardened cart-slot reversion flag (`RevertHardenedCartRosterLimit`).
 - **`mod_balanced_backgrounds/config/background_stats.nut`**:
   - Per-background `Affinities` (`+2` Highly Favored, `+1` Favored, `0` Neutral, `-1` Disfavored, `-2` Highly Disfavored), `PendingLevels` (`[min, max]` for Highborn/veterans), and `IsAllArounder` flags across Vanilla, Reforged, and all 36 XBE backgrounds.
   - Regenerate [`BACKGROUND_STATS.md`](BACKGROUND_STATS.md) after any edit with `python3 generate_background_stats.py`.

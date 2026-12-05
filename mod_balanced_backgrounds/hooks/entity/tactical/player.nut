@@ -21,6 +21,21 @@
 {
 	q.m.BaseHiringCost <- 0;
 	q.m.BB_RolledTalents <- null;
+	q.m.BB_HiringCostNoiseMult <- null;
+
+	// Return this recruit's cached per-brother +/- random signing cost multiplier (e.g. 0.95..1.05).
+	q.getHiringCostNoiseMult <- function()
+	{
+		if (this.m.BB_HiringCostNoiseMult == null)
+		{
+			local pct = ::Math.max(0, ::BalancedBackgrounds.Params.HiringCostNoisePct);
+			this.m.BB_HiringCostNoiseMult = pct > 0
+				? (::Math.rand(100 - pct, 100 + pct) * 0.01)
+				: 1.0;
+		}
+
+		return this.m.BB_HiringCostNoiseMult;
+	};
 
 	// Dynamically compute equipment-free signing cost using current `BrosHired` + pending levels.
 	q.getBaseHiringCost <- function()

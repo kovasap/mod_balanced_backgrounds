@@ -6,22 +6,22 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 
 | Stat | Disfavored (`X` / `XX`) | Neutral (Vanilla) | All-Arounder | Favored (`★` / `★★`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Hitpoints (HP)** | `29–35` | `50–60` | `54–64` | `62–68` |
-| **Fatigue (Fat)** | `74–80` | `90–100` | `94–104` | `112–118` |
-| **Resolve (Res)** | `14–20` | `30–40` | `34–44` | `49–55` |
-| **Initiative (Ini)** | `74–80` | `100–110` | `104–114` | `114–120` |
-| **Melee Skill (MAtk)** | `36–42` | `47–57` | `51–61` | `59–65` |
-| **Ranged Skill (RAtk)** | `26–32` | `32–42` | `36–46` | `48–54` |
-| **Melee Defense (MDef)** | `-6–0` | `0–5` | `3–8` | `4–10` |
-| **Ranged Defense (RDef)** | `-11–-5` | `0–5` | `3–8` | `2–8` |
+| **Hitpoints (HP)** | `33–35` | `50–60` | `54–64` | `66–68` |
+| **Fatigue (Fat)** | `78–80` | `90–100` | `94–104` | `116–118` |
+| **Resolve (Res)** | `18–20` | `30–40` | `34–44` | `53–55` |
+| **Initiative (Ini)** | `78–80` | `100–110` | `104–114` | `118–120` |
+| **Melee Skill (MAtk)** | `40–42` | `47–57` | `51–61` | `63–65` |
+| **Ranged Skill (RAtk)** | `30–32` | `32–42` | `36–46` | `52–54` |
+| **Melee Defense (MDef)** | `-2–0` | `0–5` | `3–8` | `8–10` |
+| **Ranged Defense (RDef)** | `-7–-5` | `0–5` | `3–8` | `6–8` |
 
 ### Legend & Rules
 
-- **`★★` (Highly Favored)**: Rolls the tight **Favored** range (`±3`) and receives **2 guaranteed talent stars**.
-- **`★` (Favored)**: Rolls the tight **Favored** range (`±3`) and receives **1 guaranteed talent star**.
+- **`★★` (Highly Favored)**: Rolls the tight **Favored** range (`3` points, `±1`) and receives **2 guaranteed talent stars**.
+- **`★` (Favored)**: Rolls the tight **Favored** range (`3` points, `±1`) and receives **1 guaranteed talent star**.
 - *(Blank — Neutral)*: Rolls standard Vanilla human variance.
-- **`X` (Disfavored)**: Rolls the tight **Disfavored** range (`±3`) and receives **1 negative talent star** (red `X`, `-0.5/level`).
-- **`XX` (Highly Disfavored)**: Rolls the tight **Disfavored** range (`±3`) and receives **2 negative talent stars** (double red `XX`, `-1.0/level`).
+- **`X` (Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **1 negative talent star** (red `X`, `-0.5/level`).
+- **`XX` (Highly Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **2 negative talent stars** (double red `XX`, `-1.0/level`).
 - **Random Bonus Stars**: Specialized backgrounds roll 2 additional distinct non-disfavored attributes for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
 - **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla 3-stat random talents.
 - **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.

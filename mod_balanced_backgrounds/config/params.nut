@@ -17,33 +17,33 @@
 	// Neutral (0) stats use Vanilla base human variance:
 	//   HP 50-60 | Fat 90-100 | Res 30-40 | Ini 100-110 | MAtk 47-57 | RAtk 32-42 | MDef 0-5 | RDef 0-5
 	//
-	// Favored (+1 / +2) stats use a tight +/- 3 spread (width 6) anchored 5 points below
+	// Favored (+1 / +2) stats use a tight 3-value (+/- 1) spread anchored 5 points below
 	// Vanilla's realistic background maximums, guaranteeing endgame-viable rolls.
 	//
-	// Disfavored (-1 / -2) stats use a tight +/- 3 spread (width 6) anchored 5 points above
+	// Disfavored (-1 / -2) stats use a tight 3-value (+/- 1) spread anchored 5 points above
 	// Vanilla's background minimums, guaranteeing clear compensating weaknesses.
 	//
 	// Note: Under Hardened, Hardened's global +5 HP bonus applies on top as usual.
 	FavoredAttrRanges = {
-		Hitpoints     = [ 62, 68 ],   // Vanilla max 73 - 5 = 68  (+5 Hardened -> 67-73)
-		Stamina       = [ 112, 118 ], // Vanilla max 123 - 5 = 118
-		Bravery       = [ 49, 55 ],   // Vanilla max 60 - 5 = 55
-		Initiative    = [ 114, 120 ], // Vanilla max 125 - 5 = 120
-		MeleeSkill    = [ 59, 65 ],   // Tight endgame spread (L11 ~87 w/ 1*, ~92 w/ 2*)
-		RangedSkill   = [ 48, 54 ],   // Vanilla max 59 - 5 = 54  (L11 ~86 w/ 1*, ~91 w/ 2*)
-		MeleeDefense  = [ 4, 10 ],    // Tight endgame spread (L11 ~32 w/ 1*, ~37 w/ 2*)
-		RangedDefense = [ 2, 8 ]      // Vanilla max 13 - 5 = 8
+		Hitpoints     = [ 66, 68 ],   // Vanilla max 73 - 5 = 68  (+5 Hardened -> 71-73)
+		Stamina       = [ 116, 118 ], // Vanilla max 123 - 5 = 118
+		Bravery       = [ 53, 55 ],   // Vanilla max 60 - 5 = 55
+		Initiative    = [ 118, 120 ], // Vanilla max 125 - 5 = 120
+		MeleeSkill    = [ 63, 65 ],   // Tight endgame spread (L11 ~89 w/ 1*, ~94 w/ 2*)
+		RangedSkill   = [ 52, 54 ],   // Vanilla max 59 - 5 = 54  (L11 ~88 w/ 1*, ~93 w/ 2*)
+		MeleeDefense  = [ 8, 10 ],    // Tight endgame spread (L11 ~34 w/ 1*, ~39 w/ 2*)
+		RangedDefense = [ 6, 8 ]      // Vanilla max 13 - 5 = 8
 	},
 
 	DisfavoredAttrRanges = {
-		Hitpoints     = [ 29, 35 ],   // Vanilla min 30 + 5 = 35  (+5 Hardened -> 34-40)
-		Stamina       = [ 74, 80 ],   // Vanilla min 75 + 5 = 80
-		Bravery       = [ 14, 20 ],   // Vanilla min 15 + 5 = 20
-		Initiative    = [ 74, 80 ],   // Vanilla min 75 + 5 = 80
-		MeleeSkill    = [ 36, 42 ],   // Vanilla min 37 + 5 = 42
-		RangedSkill   = [ 26, 32 ],   // Vanilla min 27 + 5 = 32
-		MeleeDefense  = [ -6, 0 ],    // Vanilla min -5 + 5 = 0
-		RangedDefense = [ -11, -5 ]   // Vanilla min -10 + 5 = -5
+		Hitpoints     = [ 33, 35 ],   // Vanilla min 30 + 5 = 35  (+5 Hardened -> 38-40)
+		Stamina       = [ 78, 80 ],   // Vanilla min 75 + 5 = 80
+		Bravery       = [ 18, 20 ],   // Vanilla min 15 + 5 = 20
+		Initiative    = [ 78, 80 ],   // Vanilla min 75 + 5 = 80
+		MeleeSkill    = [ 40, 42 ],   // Vanilla min 37 + 5 = 42
+		RangedSkill   = [ 30, 32 ],   // Vanilla min 27 + 5 = 32
+		MeleeDefense  = [ -2, 0 ],    // Vanilla min -5 + 5 = 0
+		RangedDefense = [ -7, -5 ]    // Vanilla min -10 + 5 = -5
 	},
 
 	// All-Arounder backgrounds (e.g. Apprentice, Daytaler, Squire) have no favored/disfavored
@@ -113,6 +113,9 @@
 	//   `floor(PendingLevelCostMult * (Level - 1)^PendingLevelCostExp)`
 	PendingLevelCostMult = 500.0,
 	PendingLevelCostExp = 1.5,
+
+	// Per-recruit random +/- percentage noise applied to base signing cost (5 -> 0.95..1.05).
+	HiringCostNoisePct = 5,
 
 	// Multiplier applied to the base value (`item.getValue()`) of equipment a recruit brings.
 	// 0.80 gives a 20% discount to incentivize rolling with a recruit's starting gear.
