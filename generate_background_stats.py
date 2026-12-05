@@ -3,8 +3,8 @@
 Generate BACKGROUND_STATS.md directly from mod config files.
 
 Reads:
-  - mod_balanced_backgrounds/config/params.nut (Favored/Disfavored/All-Arounder ranges & hire scaling)
-  - mod_balanced_backgrounds/config/background_stats.nut (per-background affinities, all-arounder flag, pending levels)
+  - mod_balanced_backgrounds/config/params.nut (Favored/Disfavored/All-Arounder ranges, talent rules & hire scaling)
+  - mod_balanced_backgrounds/config/background_stats.nut (per-background affinities, all-arounder flag, pending levels, notes)
   - Battle-Brothers-Scripts/, mod-reforged/, battle-brothers-xbe/ (for Vanilla/mod non-highborn starting level ranges)
 
 Usage:
@@ -43,6 +43,18 @@ VANILLA_NEUTRAL = {
     "RangedDefense": (0, 5),
 }
 
+# Standard per-level average gain at 0 stars (each star/X adds/subtracts 0.5/level = 5.0 over 10 levels).
+LEVELUP_BASE_AVG = {
+    "Hitpoints": 3.0,
+    "Stamina": 3.0,
+    "Bravery": 3.0,
+    "Initiative": 4.0,
+    "MeleeSkill": 2.0,
+    "RangedSkill": 3.0,
+    "MeleeDefense": 2.0,
+    "RangedDefense": 3.0,
+}
+
 STAT_LABELS = {
     "Hitpoints": "Hitpoints (HP)",
     "Stamina": "Fatigue (Fat)",
@@ -69,8 +81,7 @@ DISPLAY_NAMES = {
     "background.adventurous_noble": "Adventurous Noble",
     "background.anatomist": "Anatomist",
     "background.apprentice": "Apprentice",
-    "background.assassin": "Assassin (Event)",
-    "background.assassin_southern": "Assassin (Southern)",
+    "background.assassin": "Assassin *(+ Southern)*",
     "background.barbarian": "Barbarian",
     "background.bastard": "Bastard",
     "background.beast_slayer": "Beast Slayer",
@@ -173,6 +184,7 @@ VANILLA_SPECIAL_KEYS = {
 }
 
 IGNORED_ALIAS_KEYS = {
+    "background.assassin_southern",
     "companion_1h_southern_background",
     "companion_2h_southern_background",
     "companion_ranged_southern_background",
@@ -183,8 +195,11 @@ REFORGED_KEYS = {
     "background.rf_renowned_swordmaster",
 }
 
-TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls |"
-TABLE_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls | Notes |"
+TABLE_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+
+L11_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |"
+L11_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
 
 
 def strip_comments(text: str) -> str:
@@ -202,6 +217,11 @@ def parse_range_block(txt: str, name: str) -> dict:
             if mk:
                 out[k] = (int(mk.group(1)), int(mk.group(2)))
     return out
+
+
+def parse_int_param(txt: str, name: str, default: int) -> int:
+    m = re.search(rf"\b{name}\s*=\s*(-?\d+)", txt)
+    return int(m.group(1)) if m else default
 
 
 def parse_params(path: str) -> dict:
@@ -224,6 +244,10 @@ def parse_params(path: str) -> dict:
         "disfavored": disfav,
         "all_arounder": aa,
         "hire_costs": hire_costs,
+        "bonus_slots": parse_int_param(txt, "BonusRandomTalentSlots", 1),
+        "bonus_extra_chance": parse_int_param(txt, "BonusExtraSlotChance", 10),
+        "bonus_two_star_chance": parse_int_param(txt, "BonusTwoStarChance", 30),
+        "aa_slots": parse_int_param(txt, "AllArounderRandomTalentSlots", 3),
     }
 
 
@@ -231,7 +255,7 @@ def parse_background_stats(path: str) -> dict:
     txt = strip_comments(open(path, encoding="utf-8").read())
     entries = {}
     pattern = re.compile(
-        r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(\s*\{([^}]*)\}(?:\s*,\s*(null|\[\s*\d+\s*,\s*\d+\s*\]))?(?:\s*,\s*(true|false))?\s*\)'
+        r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(\s*\{([^}]*)\}((?:[^)]*))\)'
     )
     for m in pattern.finditer(txt):
         key = m.group(1) or m.group(2)
@@ -240,13 +264,17 @@ def parse_background_stats(path: str) -> dict:
             tok, val = bm.group(1), int(bm.group(2))
             if tok in SHORT_TO_KEY:
                 aff[SHORT_TO_KEY[tok]] = val
-        pend_raw = m.group(4)
+
+        tail = m.group(4)
+        tail_no_str = re.sub(r'"(?:[^"\\]|\\.)*"', "", tail)
         pend = None
-        if pend_raw and pend_raw != "null":
-            pm = re.findall(r"\d+", pend_raw)
-            pend = (int(pm[0]), int(pm[1]))
-        all_arounder = (m.group(5) == "true")
-        entries[key] = (aff, pend, all_arounder)
+        pm = re.search(r"\[\s*(\d+)\s*,\s*(\d+)\s*\]", tail_no_str)
+        if pm:
+            pend = (int(pm.group(1)), int(pm.group(2)))
+        all_arounder = bool(re.search(r"\btrue\b", tail_no_str))
+        nm = re.search(r'"((?:[^"\\]|\\.)*)"', tail)
+        notes = nm.group(1).replace('\\"', '"') if nm else ""
+        entries[key] = (aff, pend, all_arounder, notes)
     return entries
 
 
@@ -306,15 +334,117 @@ def fmt_affinity(val: int) -> str:
     return ""
 
 
-def render_table(keys_list: list[str], entries: dict, vanilla_lvls: dict) -> str:
-    lines = [TABLE_HEADER, TABLE_SEP]
+def expected_l11_stats(aff: dict, is_aa: bool, params: dict) -> dict:
+    """Compute exact expected average Level 11 stats assuming each stat is leveled all 10 times."""
+    fav = params["favored"]
+    disfav = params["disfavored"]
+    aa_bonus = params["all_arounder"]
+    bonus_slots = params["bonus_slots"]
+    p_extra = params["bonus_extra_chance"] / 100.0
+    p_two = params["bonus_two_star_chance"] / 100.0
+    aa_slots = params["aa_slots"]
+
+    num_favored = sum(1 for k in KEYS if aff[k] > 0)
+    n_cand = sum(1 for k in KEYS if aff[k] >= 0)
+
+    out = {}
+    for k in KEYS:
+        a = aff[k]
+        if a > 0:
+            base_avg = 0.5 * (fav[k][0] + fav[k][1])
+        elif a < 0:
+            base_avg = 0.5 * (disfav[k][0] + disfav[k][1])
+        elif is_aa:
+            base_avg = 0.5 * (VANILLA_NEUTRAL[k][0] + VANILLA_NEUTRAL[k][1]) + aa_bonus[k]
+        else:
+            base_avg = 0.5 * (VANILLA_NEUTRAL[k][0] + VANILLA_NEUTRAL[k][1])
+
+        if is_aa or num_favored == 0:
+            if a >= 0 and n_cand > 0:
+                slots = min(aa_slots, n_cand)
+                # Vanilla random talent distribution: 60% 1*, 30% 2*, 10% 3* -> avg 1.5 stars
+                e_stars = (slots / n_cand) * 1.5
+            else:
+                e_stars = float(a)
+        else:
+            if a < 0 or n_cand == 0:
+                e_stars = float(a)
+            else:
+                e_slots = (1.0 - p_extra) * min(bonus_slots, n_cand) + p_extra * min(bonus_slots + 1, n_cand)
+                p_pick = e_slots / n_cand
+                e_add = 1.0 if a >= 2 else (1.0 + p_two)
+                e_stars = a + p_pick * e_add
+
+        # Over 10 level-ups (L1 -> L11), each star/X shifts expected gain by +/-5.0.
+        out[k] = base_avg + 10.0 * LEVELUP_BASE_AVG[k] + 5.0 * e_stars
+    return out
+
+
+def group_hireable_rows(keys_list: list[str], entries: dict) -> list[list[str]]:
+    """Group backgrounds sharing the exact same (affinities, all_arounder) into paired rows.
+    Lowborn entries come first, Highborn (PendingLevels != null) second."""
+    by_sig = {}
     for k in keys_list:
-        aff, pend, aa = entries[k]
-        cells = [f"**{display_name(k)}**"]
+        aff, _pend, aa, _notes = entries[k]
+        sig = (aa, tuple(aff[ak] for ak in KEYS))
+        by_sig.setdefault(sig, []).append(k)
+
+    groups = []
+    for members in by_sig.values():
+        members.sort(key=lambda k: (1 if entries[k][1] is not None else 0, display_name(k).lower()))
+        groups.append(members)
+
+    groups.sort(key=lambda grp: display_name(grp[0]).lower())
+    return groups
+
+
+def fmt_group_name(members: list[str]) -> str:
+    return " / ".join(f"**{display_name(k)}**" for k in members)
+
+
+def fmt_group_extra_lvls(members: list[str], entries: dict, vanilla_lvls: dict) -> str:
+    # Prefer Highborn PendingLevels if any member has one.
+    for k in members:
+        pend = entries[k][1]
+        if pend is not None:
+            return fmt_extra_lvls(k, pend, vanilla_lvls)
+    return fmt_extra_lvls(members[0], entries[members[0]][1], vanilla_lvls)
+
+
+def render_table(keys_list: list[str], entries: dict, vanilla_lvls: dict, merge_pairs: bool = False) -> str:
+    lines = [TABLE_HEADER, TABLE_SEP]
+    groups = group_hireable_rows(keys_list, entries) if merge_pairs else [[k] for k in keys_list]
+    for members in groups:
+        aff, _pend, aa, notes = entries[members[0]]
+        if not notes:
+            for k in members:
+                if entries[k][3]:
+                    notes = entries[k][3]
+                    break
+        cells = [fmt_group_name(members)]
         for ak in KEYS:
             cells.append(fmt_affinity(aff[ak]))
         cells.append("Yes" if aa else "")
-        cells.append(fmt_extra_lvls(k, pend, vanilla_lvls))
+        cells.append(fmt_group_extra_lvls(members, entries, vanilla_lvls))
+        cells.append(notes)
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def render_l11_table(keys_list: list[str], entries: dict, params: dict, merge_pairs: bool = False) -> str:
+    lines = [L11_HEADER, L11_SEP]
+    groups = group_hireable_rows(keys_list, entries) if merge_pairs else [[k] for k in keys_list]
+    for members in groups:
+        aff, _pend, aa, _notes = entries[members[0]]
+        proj = expected_l11_stats(aff, aa, params)
+        cells = [fmt_group_name(members)]
+        for ak in KEYS:
+            val_str = f"{proj[ak]:.1f}"
+            if aff[ak] > 0:
+                val_str = f"**{val_str}**"
+            elif aff[ak] < 0:
+                val_str = f"*{val_str}*"
+            cells.append(val_str)
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
@@ -359,6 +489,18 @@ def main() -> int:
         for k in KEYS
     )
 
+    # Deterministic per-tier Level 11 baseline (before random bonus stars).
+    l11_tier_rows = "\n".join(
+        f"| **{STAT_LABELS[k]}** "
+        f"| `{0.5 * (disfav[k][0] + disfav[k][1]) + 10 * LEVELUP_BASE_AVG[k] - 10:.1f}` "
+        f"| `{0.5 * (disfav[k][0] + disfav[k][1]) + 10 * LEVELUP_BASE_AVG[k] - 5:.1f}` "
+        f"| `{0.5 * (VANILLA_NEUTRAL[k][0] + VANILLA_NEUTRAL[k][1]) + 10 * LEVELUP_BASE_AVG[k]:.1f}` "
+        f"| `{0.5 * (VANILLA_NEUTRAL[k][0] + VANILLA_NEUTRAL[k][1]) + aa[k] + 10 * LEVELUP_BASE_AVG[k] + 5 * (params['aa_slots'] / 8.0 * 1.5):.1f}` "
+        f"| `{0.5 * (fav[k][0] + fav[k][1]) + 10 * LEVELUP_BASE_AVG[k] + 5:.1f}` "
+        f"| `{0.5 * (fav[k][0] + fav[k][1]) + 10 * LEVELUP_BASE_AVG[k] + 10:.1f}` |"
+        for k in KEYS
+    )
+
     hire_str = ", ".join(f"#{i+1}: {c:,}c" for i, c in enumerate(params["hire_costs"]))
 
     md = f"""# Background Favored & Disfavored Stat Profiles
@@ -378,9 +520,9 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 - *(Blank — Neutral)*: Rolls standard Vanilla human variance.
 - **`X` (Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **1 negative talent star** (red `X`, `-0.5/level`).
 - **`XX` (Highly Disfavored)**: Rolls the tight **Disfavored** range (`3` points, `±1`) and receives **2 negative talent stars** (double red `XX`, `-1.0/level`).
-- **Random Bonus Stars**: Specialized backgrounds normally roll **1** additional non-disfavored attribute (with a rare **10%** chance for **2**) for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
-- **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla 3-stat random talents.
-- **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.
+- **Random Bonus Stars**: Specialized backgrounds normally roll **{params['bonus_slots']}** additional non-disfavored attribute (with a rare **{params['bonus_extra_chance']}%** chance for **{params['bonus_slots'] + 1}**) for `+1` ({100 - params['bonus_two_star_chance']}%) or `+2` ({params['bonus_two_star_chance']}%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
+- **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla {params['aa_slots']}-stat random talents.
+- **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats. Every hireable Highborn shares a row and identical statline with its Lowborn twin (`Lowborn / Highborn`); `Extra Lvls` applies to the Highborn twin only (the Lowborn twin starts at Level 1).
 - **Hiring Cost Scaling (by total `BrosHired` in run)**: {hire_str} *(plus Highborn pending level surcharge and 20%-discounted gear)*. All brothers receive modest lowborn daily wages (`8c/day` at L1, scaling gently with level).
 - **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual, and Hardened's Cart Upgrade requirement for the 11th & 12th frontline slots is reverted.
 - **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's profile automatically.
@@ -389,7 +531,7 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 
 ## Vanilla Backgrounds (Hireable)
 
-{render_table(vanilla_hireable, entries, vanilla_lvls)}
+{render_table(vanilla_hireable, entries, vanilla_lvls, merge_pairs=True)}
 
 ## Vanilla Event & Origin Backgrounds
 
@@ -401,7 +543,35 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 
 ## More Backgrounds & Events (XBE) Backgrounds
 
-{render_table(xbe_keys, entries, vanilla_lvls)}
+{render_table(xbe_keys, entries, vanilla_lvls, merge_pairs=True)}
+
+---
+
+## Expected Average Level 11 Stats (Leveled Every Time)
+
+Each value below is the **expected average Level 11 stat** for a newly recruited brother assuming that attribute is leveled on all **10** level-ups (`L1 → L11`), excluding traits/gear/perks and **including** the expected contribution of random bonus talent stars across that background's eligible non-disfavored stats. **Bold** values mark Favored (`★` / `★★`) stats; *italic* values mark Disfavored (`X` / `XX`) stats. Under **Hardened**, add `+5` to HP.
+
+### Baseline Level 11 Averages by Tier *(before random bonus stars on specialized backgrounds)*
+
+| Stat | `XX` (-2) | `X` (-1) | Neutral (0) | All-Arounder *(incl. 3★ pool)* | `★` (+1) | `★★` (+2) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+{l11_tier_rows}
+
+### Vanilla Backgrounds (Hireable) — Expected Level 11
+
+{render_l11_table(vanilla_hireable, entries, params, merge_pairs=True)}
+
+### Vanilla Event & Origin Backgrounds — Expected Level 11
+
+{render_l11_table(vanilla_special, entries, params)}
+
+### Reforged Backgrounds — Expected Level 11
+
+{render_l11_table(reforged_keys, entries, params)}
+
+### More Backgrounds & Events (XBE) Backgrounds — Expected Level 11
+
+{render_l11_table(xbe_keys, entries, params, merge_pairs=True)}
 """
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
