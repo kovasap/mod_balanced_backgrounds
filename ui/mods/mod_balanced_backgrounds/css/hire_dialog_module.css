@@ -1,10 +1,46 @@
 /* =========================================================================================
- * Balanced Backgrounds - Town Hire Dialog "Include Equipment" Control Layout
+ * Balanced Backgrounds - Town Hire Dialog Footer Controls Layout
  * =========================================================================================
- * Places the "Include Equipment" checkbox cleanly on the right side of the Town Hire Dialog
- * footer bar (where Vanilla only renders the centered "Leave" button), avoiding any overlap
- * with Reforged's Perk/PerkGroup toggle or Hardened's Tryout/Dismiss button.
+ * Footer Left  : "Bros Hired: N" counter showing total campaign hires driving cost scaling.
+ * Footer Center: Vanilla "Leave" button (untouched).
+ * Footer Right : "Include Equipment" checkbox toggle.
  * ========================================================================================= */
+
+.world-town-screen > .l-hire-dialog-container .bb-bros-hired-container
+{
+	position: absolute;
+	left: 2.4rem;
+	top: 0;
+	bottom: 0;
+	height: 3.2rem;
+	margin: auto 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	z-index: 10;
+	cursor: default;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-bros-hired-icon
+{
+	width: 2.2rem;
+	height: 2.2rem;
+	margin-right: 0.5rem;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-bros-hired-label
+{
+	line-height: 2.2rem;
+	white-space: nowrap;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-bros-hired-count
+{
+	color: #e2c98d;
+	font-weight: bold;
+}
 
 .world-town-screen > .l-hire-dialog-container .bb-include-equipment-container
 {
@@ -28,4 +64,5 @@
 	white-space: nowrap;
 	cursor: pointer;
 	user-select: none;
+	-webkit-user-select: none;
 }

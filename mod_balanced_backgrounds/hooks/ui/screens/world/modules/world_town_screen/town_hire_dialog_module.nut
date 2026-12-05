@@ -1,17 +1,83 @@
 // =========================================================================================
 // Balanced Backgrounds - Town Hire Dialog Backend Handler
 // =========================================================================================
-// Adds `onHireRosterEntryWithoutEquipment(_entityID)` to `town_hire_dialog_module` (affecting
-// only town recruits, never Campfire Retinue followers).
-//
-// When the player unchecks "Include Equipment" in the Town Hire Screen, this handler verifies
-// roster space and crowns against the recruit's equipment-free `NoEquipMoneyCost`, strips all
-// equipped and bag items (refreshing sprites and skill properties), adds the recruit to the
-// player company, and deducts only the base signing cost.
+// 1. Exposes `BrosHired` and `NextBaseHiringCost` in `queryHireInformation()` so the Town
+//    Hire Screen clearly displays how many brothers have been hired so far this run and why
+//    signing costs have scaled up.
+// 2. Hooks `onHireRosterEntry()` and adds `onHireRosterEntryWithoutEquipment(_entityID)`
+//    (affecting only town recruits, never Campfire Retinue followers) so hiring a recruit
+//    immediately returns updated `BrosHired`, `NextBaseHiringCost`, and refreshed
+//    `RosterCosts` for all remaining recruits in the settlement roster.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/ui/screens/world/modules/world_town_screen/town_hire_dialog_module", function( q )
 {
+	// Build a map of `{ [entityID] = { FullMoneyCost, NoEquipMoneyCost, TryoutCost } }`
+	// for every recruit still present in this town's hire roster after a hire completes.
+	q.BB_buildUpdatedRosterCosts <- function()
+	{
+		local out = {};
+		local roster = ::World.getRoster(this.m.RosterID);
+
+		if (roster == null)
+		{
+			return out;
+		}
+
+		local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+
+		foreach (e in roster.getAll())
+		{
+			if (e == null)
+			{
+				continue;
+			}
+
+			local fullCost = ::Math.ceil(e.getHiringCost() * mult).tointeger();
+			local noEquipCost = ::Math.ceil(e.getBaseHiringCost() * mult).tointeger();
+			out[e.getID()] <- {
+				FullMoneyCost = fullCost,
+				NoEquipMoneyCost = noEquipCost,
+				TryoutCost = e.getTryoutCost()
+			};
+		}
+
+		return out;
+	};
+
+	// Attach `BrosHired` and `NextBaseHiringCost` to the initial Hire Screen payload.
+	q.queryHireInformation = @(__original) function()
+	{
+		local ret = __original();
+
+		if (ret != null)
+		{
+			local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+			ret.BrosHired <- brosHired;
+			ret.NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+		}
+
+		return ret;
+	};
+
+	// After a standard equipped hire succeeds, return updated BrosHired and remaining prices.
+	q.onHireRosterEntry = @(__original) function( _entityID )
+	{
+		local ret = __original(_entityID);
+
+		if (ret != null && ("Result" in ret) && ret.Result == 0)
+		{
+			local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+			ret.BrosHired <- brosHired;
+			ret.NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+			ret.RosterCosts <- this.BB_buildUpdatedRosterCosts();
+		}
+
+		return ret;
+	};
+
 	// Hire a settlement recruit without their starting equipment for their base signing cost.
 	q.onHireRosterEntryWithoutEquipment <- function( _entityID )
 	{
@@ -60,9 +126,15 @@
 			this.m.Parent.getMainDialogModule().reload();
 		}
 
+		local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+		local mult = ::World.Assets.m.HiringCostMult;
+
 		return {
 			Result = 0,
-			Assets = this.m.Parent.queryAssetsInformation()
+			Assets = this.m.Parent.queryAssetsInformation(),
+			BrosHired = brosHired,
+			NextBaseHiringCost = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger(),
+			RosterCosts = this.BB_buildUpdatedRosterCosts()
 		};
 	};
 });

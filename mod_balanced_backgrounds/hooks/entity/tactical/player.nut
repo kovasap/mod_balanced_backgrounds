@@ -2,19 +2,19 @@
 // Balanced Backgrounds - Player Entity Hooks
 // =========================================================================================
 // Hooks `scripts/entity/tactical/player` to:
-//   1. Store and lazily compute equipment-free `BaseHiringCost`, and scale `getTryoutCost()`
-//      from `BaseHiringCost` rather than equipped `HiringCost`.
-//   2. Keep Vanilla's standard random talent rolling for all backgrounds (preserving
-//      pre-assigned Companion stars on `isUntalented()` origins), then apply +1 paired
-//      positive/negative talent star on spawn for Asymmetrical backgrounds and refresh
-//      `BaseHiringCost`, `HiringCost`, and `DailyWage` so costs reflect rolled stars.
+//   1. Dynamically compute `getBaseHiringCost()`, `getHiringCost()`, and `getTryoutCost()`
+//      from the current run-wide `BrosHired` counter (plus Highborn pending level-ups and
+//      20%-discounted gear), so town recruits always reflect the current hire tier even
+//      after hiring another recruit in the same visit.
+//   2. Populate `m.Talents` in `fillTalentValues()` using each background's Favored (+1/+2)
+//      and Disfavored (-1/-2) stat affinities plus random positive stars on non-disfavored
+//      stats (preserving pre-assigned Companion stars on `isUntalented()` origins).
 //   3. Hook `fillAttributeLevelUpValues()` so negative talents roll `[Min, max(Min, Max + t)]`
-//      on each regular level-up (`-1` -> `-0.5/level`, `-2` -> `-1.0/level`, always `>= 1`),
-//      without interfering with Vanilla, Reforged, or Hardened positive-star logic.
+//      on each regular level-up (`-1` -> `-0.5/level`, `-2` -> `-1.0/level`, always `>= 1`).
 //   4. Safely serialize and deserialize negative talents (`-1`, `-2`) inside Vanilla's
 //      existing `U8` talent slots using `256 + t` (`255`, `254` — zero extra save bytes).
-//   5. Hook Reforged's `getProjectedAttributes()` (when Reforged is loaded) so Level-11
-//      attribute projections accurately reflect `-1` and `-2` negative talents.
+//   5. Hook Reforged's `getProjectedAttributes()` so Level-11 attribute projections
+//      accurately reflect `-1` and `-2` negative talents.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/entity/tactical/player", function( q )
@@ -22,40 +22,46 @@
 	q.m.BaseHiringCost <- 0;
 	q.m.BB_RolledTalents <- null;
 
-	// Return the recruit's equipment-free signing cost, computing it lazily if loaded from a save.
+	// Dynamically compute equipment-free signing cost using current `BrosHired` + pending levels.
 	q.getBaseHiringCost <- function()
 	{
-		if (this.m.BaseHiringCost <= 0)
-		{
-			this.m.BaseHiringCost = ::BalancedBackgrounds.Economy.calcBaseHiringCost(this);
-		}
-
-		return this.m.BaseHiringCost;
+		local cost = ::BalancedBackgrounds.Economy.calcBaseHiringCost(this);
+		this.m.BaseHiringCost = cost;
+		return cost;
 	};
 
-	// Calculate tryout cost from equipment-free `BaseHiringCost`, respecting Hardened's
-	// `TryoutCostPct` when present or Vanilla's 10% rate otherwise.
-	q.getTryoutCost = @() function()
+	// Dynamically compute equipped signing cost (`BaseHiringCost + 0.80 * gear value`).
+	q.getHiringCost = @() function()
 	{
 		local baseCost = this.getBaseHiringCost();
-		local pct = ("TryoutCostPct" in ::Const.World.Assets) ? ::Const.World.Assets.TryoutCostPct : 0.1;
-		local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.TryoutPriceMult : 1.0;
-		local tryoutCost = (25.0 + baseCost * pct) * mult;
-		return ::Math.ceil(::Math.maxf(10.0, ::Math.minf(baseCost - 25.0, tryoutCost))).tointeger();
+		local fullCost = ::BalancedBackgrounds.Economy.calcEquippedHiringCost(this, baseCost);
+		this.m.HiringCost = fullCost;
+		return fullCost;
 	};
 
-	// Keep standard random talent stars, apply +1 paired positive/negative star for
-	// Asymmetrical backgrounds, and refresh hiring costs & daily wage so rolled stars
-	// are priced in immediately.
+	// Compute tryout cost from equipment-free `BaseHiringCost` (capped at `TryoutMaxCost`).
+	q.getTryoutCost = @() function()
+	{
+		return ::BalancedBackgrounds.Economy.calcTryoutCost(this);
+	};
+
+	// Assign guaranteed Favored/Disfavored talent stars plus random positive stars on
+	// non-disfavored attributes, then refresh hiring costs & skills.
 	q.fillTalentValues = @(__original) function()
 	{
-		__original();
-
 		local bg = this.getBackground();
 
-		if (bg != null && !bg.isUntalented() && ::BalancedBackgrounds.Economy.isAsymmetricalBackground(bg))
+		if (bg != null && bg.isUntalented())
 		{
-			::BalancedBackgrounds.Economy.applyAsymmetryPairs(this, ::BalancedBackgrounds.Params.AsymmetryStartingPairs, true);
+			__original();
+		}
+		else if (bg != null)
+		{
+			::BalancedBackgrounds.Economy.rollTalentsForActor(this);
+		}
+		else
+		{
+			__original();
 		}
 
 		this.m.BB_RolledTalents = clone this.m.Talents;

@@ -2,14 +2,17 @@
 // Balanced Backgrounds - Native UI Element Tooltip Hook
 // =========================================================================================
 // Provides:
-//   1. Native Battle Brothers `ui-element` tooltip for the "Include Equipment" toggle
-//      in the Town Hire Screen (works with or without MSU).
-//   2. Overwrites any obsolete attribute-range tooltip entries injected on
-//      `character-backgrounds.generic` (e.g. by standalone "Backgrounds and Attribute
-//      Ranges") with our Favored / Disfavored Talent Affinities panel.
-//   3. Expected level-up increase line on Character Screen attribute tooltips, accounting
-//      for positive talent stars (`1..3`), neutral (`0`), and negative (`-1` / `-2`) stats
-//      across Vanilla, Reforged, and Hardened.
+//   1. Native Battle Brothers `ui-element` tooltips for:
+//        - Town Hire Screen "Include Equipment" checkbox
+//        - Town Hire Screen "Bros Hired" counter badge
+//        - Character Screen "Endgame Potential" checkbox
+//   2. Strips Hardened's Cart-for-Formation-Size tooltip lines from `stash.ActiveRoster`
+//      and `world-campfire-screen.Cart` when `RevertHardenedCartRosterLimit` is active.
+//   3. Overwrites any obsolete attribute-range entries on `character-backgrounds.generic`
+//      (e.g. from standalone "Backgrounds and Attribute Ranges") with our Favored/Disfavored
+//      attribute ranges panel (stars & red Xs).
+//   4. Uniform `Level-Up Gain: +min-max` line on Character Screen attribute tooltips for
+//      all 8 stats (including Hardened's `character-stats.MaximumFatigue`).
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/ui/screens/tooltip/tooltip_events", function( q )
@@ -17,6 +20,7 @@
 	local statElementToAttr = {
 		["character-stats.Hitpoints"] = ::Const.Attributes.Hitpoints,
 		["character-stats.Fatigue"] = ::Const.Attributes.Fatigue,
+		["character-stats.MaximumFatigue"] = ::Const.Attributes.Fatigue,
 		["character-stats.Bravery"] = ::Const.Attributes.Bravery,
 		["character-stats.Initiative"] = ::Const.Attributes.Initiative,
 		["character-stats.MeleeSkill"] = ::Const.Attributes.MeleeSkill,
@@ -24,64 +28,6 @@
 		["character-stats.MeleeDefense"] = ::Const.Attributes.MeleeDefense,
 		["character-stats.RangeDefense"] = ::Const.Attributes.RangedDefense
 	};
-
-	// Compute [minGain, maxGain, expectedAvg] per regular level-up for `_attrIdx` and `_talent`.
-	local function getLevelUpExpectation( _attrIdx, _talent )
-	{
-		local lvlCfg = ::Const.AttributesLevelUp[_attrIdx];
-		local baseMin = lvlCfg.Min;
-		local baseMax = lvlCfg.Max;
-		local minGain = baseMin;
-		local maxGain = baseMax;
-		local avgGain = 0.5 * (baseMin + baseMax);
-
-		if (_talent < 0)
-		{
-			minGain = baseMin;
-			maxGain = ::Math.max(baseMin, baseMax + _talent);
-			avgGain = 0.5 * (minGain + maxGain);
-		}
-		else if (_talent == 1)
-		{
-			minGain = baseMin + 1;
-			maxGain = baseMax;
-			avgGain = 0.5 * (minGain + maxGain);
-		}
-		else if (_talent == 2)
-		{
-			if (::BalancedBackgrounds.hasMod("mod_hardened"))
-			{
-				minGain = baseMin + 1;
-				maxGain = baseMax + 1;
-				avgGain = 0.5 * (minGain + maxGain);
-			}
-			else if (::BalancedBackgrounds.hasMod("mod_reforged"))
-			{
-				// Reforged randomizes half of 2-star level-ups by +/-1 around Max.
-				minGain = baseMax - 1;
-				maxGain = baseMax + 1;
-				avgGain = baseMax.tofloat();
-			}
-			else
-			{
-				minGain = baseMax;
-				maxGain = baseMax;
-				avgGain = baseMax.tofloat();
-			}
-		}
-		else if (_talent >= 3)
-		{
-			minGain = baseMin + 2;
-			maxGain = baseMax + 1;
-			avgGain = 0.5 * (minGain + maxGain);
-		}
-
-		return {
-			Min = minGain,
-			Max = maxGain,
-			Avg = avgGain
-		};
-	}
 
 	q.general_queryUIElementTooltipData = @(__original) function( _entityId, _elementId, _elementOwner )
 	{
@@ -101,15 +47,105 @@
 			];
 		}
 
+		if (_elementId == "world-town-screen.hire-dialog-module.BrosHiredCounter")
+		{
+			local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+			local curBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+			local nextBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired + 1) * mult).tointeger();
+			local firstCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[0];
+			local capCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[::BalancedBackgrounds.Params.HiringCostByBrosHired.len() - 1];
+
+			return [
+				{
+					id = 1,
+					type = "title",
+					text = "Brothers Hired This Run"
+				},
+				{
+					id = 2,
+					type = "description",
+					text = format("You have hired [color=#1e468f]%i[/color] brothers so far in this campaign (including fallen and dismissed brothers).\n\nBase Level-1 signing costs scale with total brothers hired — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, firstCost, capCost)
+				},
+				{
+					id = 3,
+					type = "text",
+					icon = "ui/icons/asset_money.png",
+					text = format("Current Level-1 base signing cost: [color=#1e468f]%i[/color] crowns", curBase)
+				},
+				{
+					id = 4,
+					type = "text",
+					icon = "ui/icons/asset_money.png",
+					text = format("Next hire Level-1 base signing cost: [color=#8f1e1e]%i[/color] crowns", nextBase)
+				}
+			];
+		}
+
+		if (_elementId == "character-screen.stats-module.EndgamePotentialCheckbox")
+		{
+			return [
+				{
+					id = 1,
+					type = "title",
+					text = "Endgame Potential"
+				},
+				{
+					id = 2,
+					type = "description",
+					text = "Display each attribute's expected value at Level 11 if chosen on every remaining level-up (including traits, permanent injuries, and talent stars/Xs, while ignoring armor, weapons, and temporary injuries)."
+				}
+			];
+		}
+
 		local ret = __original(_entityId, _elementId, _elementOwner);
 
-		if (ret == null || _entityId == null)
+		if (ret == null)
+		{
+			return ret;
+		}
+
+		// Clean up Hardened's Cart-for-Formation-Size tooltip hints when reverted.
+		if (::BalancedBackgrounds.hasMod("mod_hardened") && ::BalancedBackgrounds.Params.RevertHardenedCartRosterLimit)
+		{
+			if (_elementId == "stash.ActiveRoster")
+			{
+				local cartHint = "\n\nYou can increase your Formation Size by upgrading your Cart.";
+
+				foreach (entry in ret)
+				{
+					if (entry != null && ("text" in entry) && typeof entry.text == "string")
+					{
+						local idx = entry.text.find(cartHint);
+
+						if (idx != null)
+						{
+							entry.text = entry.text.slice(0, idx) + entry.text.slice(idx + cartHint.len());
+						}
+					}
+				}
+			}
+			else if (_elementId == "world-campfire-screen.Cart")
+			{
+				for (local i = ret.len() - 1; i >= 0; --i)
+				{
+					local entry = ret[i];
+
+					if (entry != null && ("text" in entry) && typeof entry.text == "string" && entry.text.find("Formation Size") != null)
+					{
+						ret.remove(i);
+					}
+				}
+			}
+		}
+
+		if (_entityId == null)
 		{
 			return ret;
 		}
 
 		// Ensure standalone "Backgrounds and Attribute Ranges" (if it hooks tooltip_events
-		// directly) cannot append obsolete uniform stat ranges on hiring background icons.
+		// directly) cannot append obsolete stat ranges on hiring background icons.
 		if (_elementId == "character-backgrounds.generic")
 		{
 			local entity = ::Tactical.getEntityByID(_entityId);
@@ -140,30 +176,27 @@
 				if (talents != null && attrIdx < talents.len())
 				{
 					local tVal = ::BalancedBackgrounds.Economy.normalizeTalentValue(talents[attrIdx]);
-					local exp = getLevelUpExpectation(attrIdx, tVal);
-					local avgStr = format("+%.1f", exp.Avg);
-					local rangeStr = exp.Min == exp.Max ? format("%i", exp.Min) : format("%i-%i", exp.Min, exp.Max);
+					local exp = ::BalancedBackgrounds.Economy.getLevelUpExpectation(attrIdx, tVal);
+					local rangeStr = exp.Min == exp.Max ? format("+%i", exp.Min) : format("+%i-%i", exp.Min, exp.Max);
 					local icon = "ui/icons/xp_received.png";
-					local valueText = avgStr + " (" + rangeStr + ")";
-					local suffix = "";
+					local valueText = rangeStr;
 
 					if (tVal > 0)
 					{
 						icon = "ui/tooltips/positive.png";
-						valueText = "[color=" + ::Const.UI.Color.PositiveValue + "]" + avgStr + "[/color] (" + rangeStr + ")";
+						valueText = "[color=" + ::Const.UI.Color.PositiveValue + "]" + rangeStr + "[/color]";
 					}
 					else if (tVal < 0)
 					{
 						icon = "ui/tooltips/negative.png";
-						valueText = "[color=" + ::Const.UI.Color.NegativeValue + "]" + avgStr + "[/color] (" + rangeStr + ")";
-						suffix = tVal <= -2 ? " (Double Negative)" : " (Negative Talent)";
+						valueText = "[color=" + ::Const.UI.Color.NegativeValue + "]" + rangeStr + "[/color]";
 					}
 
 					ret.push({
 						id = 90,
 						type = "text",
 						icon = icon,
-						text = "Expected Level-Up: " + valueText + suffix
+						text = "Level-Up Gain: " + valueText
 					});
 				}
 			}

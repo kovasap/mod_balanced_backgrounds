@@ -71,6 +71,10 @@ Favored and disfavored stats should be shown on the backgrounds tooltip like the
 mod ["Backgrounds and Attribute
 Ranges"](https://www.nexusmods.com/battlebrothers/mods/287).
 If that mod is also installed, it should be ignored / overwritten by this mod.
+To be more specific, we should re-implement that mod in this mod, with attribute
+ranges.
+Favored attributes should have stars next to them and disfavored ones should
+have Xs to denote this.
 
 Stats can be Highly Favored or just regular Favored, same with Disfavored.
 
@@ -94,6 +98,9 @@ combinations, since the highborn should have different perks and start with
 different levels.
 Also some backgrounds with unique perk groups should also feel free to have
 similar combinations as those without them.
+
+Some backgrounds (like apprentice) should be "all-arounders" that have slightly
+elevated stats across the board but no favored stats.
 
 The BACKGROUND_STATS.md file should contain all the favored/disfavored stat
 data.
@@ -170,6 +177,15 @@ you to roll with equipment bros happen to have on them.
 ### Tryouts
 
 Tryouts show available perks and traits only, not stats, just like base reforged.
+
+### Endgame Potential
+
+In the roster stat screen, there should be a checkbox to toggle "endgame
+potential" for each stat.
+If checked, the stat bars should shrink away from the right side to make room
+for a number that estimates the stat value at level 11 if chosen on every
+subsequent level up (including stars and permanent injuries, but excluding the
+effects of armor / weapons / temporary injuries).
 
 ### Perk Changes
 

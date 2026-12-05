@@ -4,25 +4,22 @@
 // Hooks both the exact `character_background` base class and all background subclasses:
 //   - Base class hooks:
 //       * `onAdded` / `onDeserialize`: roll guaranteed pending level-ups for highborn
-//         recruits (outside Day-1 Origin spawns) and remove Vanilla's hidden `DailyCost += 1`
-//         bump and random `0.90..1.10` `DailyCostMult` variance.
-//       * `onUpdate`: compute `DailyWage` purely from `BaseProperties` and talent stars
-//         (preserving Avatar 0-wage rules, Manhunters unpaid Indebted rules, and flat
-//         event wage modifiers).
-//       * `adjustHiringCostBasedOnEquipment`: set stat+star-based `BaseHiringCost` and
-//         20%-discounted equipped `HiringCost`.
+//         recruits (outside Day-1 Origin spawns) and normalize `DailyCostMult`.
+//       * `onUpdate`: pay all brothers modest lowborn daily wages (`BaseDailyWage`, growing
+//         with level via Vanilla/Hardened's standard level progression; preserving Avatar
+//         0-wage rules, Manhunters unpaid Indebted rules, and flat event wage adjustments).
+//       * `adjustHiringCostBasedOnEquipment`: refresh `BaseHiringCost` and 20%-discounted
+//         equipped `HiringCost` from the current `BrosHired` scaling table.
 //       * `BB_getBackgroundInfoTooltip` / `BB_stripObsoleteAttributeRangeEntries`:
-//         reimplements the "Base Attribute Ranges for this Background" panel natively to
-//         show each background's actual `[Min - Max]` ranges (highlighting boosted minimums
-//         in green), Asymmetrical bro status, and highborn starting extra level-ups,
-//         replacing both Reforged's built-in panel and any entries injected by the
-//         standalone "Backgrounds and Attribute Ranges" mod if also loaded.
+//         reimplements "Backgrounds and Attribute Ranges" natively to show each background's
+//         actual `[Min - Max]` ranges with golden star icons next to Favored (+1/+2) stats,
+//         red X icons next to Disfavored (-1/-2) stats, All-Arounder badge, and Highborn
+//         starting extra level-ups (replacing both Reforged's built-in panel and any entries
+//         injected by standalone "Backgrounds and Attribute Ranges" if also installed).
 //   - Subclass tree hooks:
-//       * `onChangeAttributes`: return `[BaseMin + MinBoost, UniformMax]` deltas for every
-//         background. When `AttrOverrideDepth > 0`, calls through to the original method
-//         so unlisted third-party backgrounds can derive fallback MinBoosts & Asymmetry.
+//       * `onChangeAttributes`: return Favored / Disfavored / Neutral / All-Arounder ranges.
 //       * `getGenericTooltip` / `getTooltip`: strip obsolete attribute-range entries and
-//         display our Background Ranges / Asymmetry panel across hiring and roster tooltips.
+//         ensure our panel renders cleanly across hiring and roster tooltips.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/skills/backgrounds/character_background", function( q )
@@ -64,7 +61,7 @@
 	];
 
 	// Strip BBCode `[...]` and HTML `<...>` tags so range detection works even when numbers
-	// are individually colorized (e.g. `[color=...]45[/color] - [color=...]65[/color]`).
+	// are individually colorized.
 	local function stripMarkup( _str )
 	{
 		local out = "";
@@ -106,7 +103,7 @@
 		return out;
 	}
 
-	// Return true if `_str` contains a numeric min-max range pattern such as `45-65` or `0 - 8`.
+	// Return true if `_str` contains a numeric min-max range pattern such as `50-60` or `4 - 10`.
 	local function hasNumericRange( _str )
 	{
 		local plain = stripMarkup(_str);
@@ -143,13 +140,13 @@
 	}
 
 	// Build the 2-column HTML tooltip panel showing this background's `[Min - Max]` Base
-	// Attribute Ranges (highlighting boosted minimums in green), Asymmetrical bro status,
-	// and highborn starting extra level-ups when applicable.
+	// Attribute Ranges with stars for Favored (+1/+2) stats, red Xs for Disfavored (-1/-2)
+	// stats, All-Arounder status, and Highborn starting extra level-ups.
 	q.BB_getBackgroundInfoTooltip <- function( _hideRolledValues = true )
 	{
 		local p = ::BalancedBackgrounds.Params;
-		local baseRanges = p.BaseAttrRanges;
-		local boosts = ::BalancedBackgrounds.Economy.getMinBoostsForBackground(this);
+		local econ = ::BalancedBackgrounds.Economy;
+		local profile = econ.getBackgroundProfile(this);
 		local hpOffset = ("HD_HitpointModifier" in this.m) ? this.m.HD_HitpointModifier : 0;
 		local container = this.getContainer();
 		local actor = (container != null) ? container.getActor() : null;
@@ -157,9 +154,10 @@
 
 		local function fmtCell( _img, _attrKey )
 		{
-			local boost = boosts[_attrKey];
-			local minVal = ::Math.min(baseRanges[_attrKey][1], baseRanges[_attrKey][0] + boost);
-			local maxVal = baseRanges[_attrKey][1];
+			local aff = profile.Affinities[_attrKey];
+			local rng = econ.getAttributeRangeForStat(_attrKey, aff, profile.IsAllArounder);
+			local minVal = rng[0];
+			local maxVal = rng[1];
 
 			if (_attrKey == "Hitpoints" && hpOffset != 0)
 			{
@@ -167,7 +165,26 @@
 				maxVal += hpOffset;
 			}
 
-			local rangeCls = boost > 0 ? "bb-range-boosted" : "bb-range-base";
+			local rangeCls = "bb-range-base";
+			local talentHtml = "";
+
+			if (profile.IsAllArounder)
+			{
+				rangeCls = "bb-range-allaround";
+			}
+			else if (aff > 0)
+			{
+				rangeCls = "bb-range-favored";
+				local starIdx = aff >= 2 ? 2 : 1;
+				talentHtml = format("<img class='bb-bg-talent' src='coui://gfx/ui/icons/talent_%i.png'/>", starIdx);
+			}
+			else if (aff < 0)
+			{
+				rangeCls = "bb-range-disfavored";
+				local negIdx = aff <= -2 ? -2 : -1;
+				talentHtml = format("<img class='bb-bg-talent' src='coui://gfx/ui/icons/talent_%i.png'/>", negIdx);
+			}
+
 			local rolledHtml = "";
 
 			if (baseProps != null && (_attrKey in baseProps))
@@ -175,7 +192,7 @@
 				rolledHtml = format("<span class='bb-bg-rolled'>%i</span>", baseProps[_attrKey]);
 			}
 
-			return format("<span class='bb-bg-affinities-item'><img src='coui://%s'/>%s<span class='%s'>[%i - %i]</span></span>", _img, rolledHtml, rangeCls, minVal, maxVal);
+			return format("<span class='bb-bg-affinities-item'><img class='bb-bg-attr-icon' src='coui://%s'/>%s<span class='%s'>[%i - %i]</span>%s</span>", _img, rolledHtml, rangeCls, minVal, maxVal, talentHtml);
 		}
 
 		local html = "<div class='bb-bg-affinities-header'>Base Attribute Ranges for this Background:</div>";
@@ -190,25 +207,14 @@
 		html += fmtCell("gfx/ui/icons/ranged_defense.png", "RangedDefense");
 		html += "</div>";
 
-		if (::BalancedBackgrounds.Economy.isAsymmetricalBackground(this))
+		if (profile.IsAllArounder)
 		{
-			html += "<div class='bb-bg-affinities-asym'><span class='bb-affinity-asym-tag'>Asymmetrical:</span> +1 paired talent star / red X &amp; Embrace Asymmetry perk</div>";
+			html += "<div class='bb-bg-affinities-note'><span class='bb-affinity-allaround-tag'>All-Arounder:</span> Slightly elevated stats across the board (random talents)</div>";
 		}
 
-		if (p.EnableHighbornPendingLevels && this.getID() != "background.companion")
+		if (p.EnableHighbornPendingLevels && this.getID() != "background.companion" && profile.PendingLevels != null)
 		{
-			local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(this);
-			local pendingRange = entry != null ? entry.PendingLevels : null;
-
-			if (entry == null && !this.isLowborn() && (this.isNoble() || this.m.DailyCost >= p.FallbackHighbornDailyCost || this.m.Level >= 2))
-			{
-				pendingRange = p.FallbackHighbornPendingRange;
-			}
-
-			if (pendingRange != null)
-			{
-				html += format("<div class='bb-bg-affinities-pending'>Starting Extra Level-Ups: <span class='bb-affinity-pending-val'>+%i to +%i</span></div>", pendingRange[0], pendingRange[1]);
-			}
+			html += format("<div class='bb-bg-affinities-pending'>Starting Extra Level-Ups: <span class='bb-affinity-pending-val'>+%i to +%i</span></div>", profile.PendingLevels[0], profile.PendingLevels[1]);
 		}
 
 		return [
@@ -244,8 +250,7 @@
 
 	// Strip obsolete attribute-range / excluded-talent entries added by standalone
 	// "Backgrounds and Attribute Ranges" (or similar mods), while preserving title,
-	// background flavor text, passive effects (e.g. Houndmaster/Witchhunter morale),
-	// Reforged Level-11 projections, and our own Background Info panel.
+	// background flavor text, passive effects, Reforged Level-11 projections, and our panel.
 	q.BB_stripObsoleteAttributeRangeEntries <- function( _tooltip )
 	{
 		if (_tooltip == null)
@@ -332,7 +337,7 @@
 	};
 
 	// Replace Reforged's built-in "Base Attribute Ranges for this Background:" panel with
-	// our enhanced version highlighting boosted minimums, Asymmetry, and Extra Level-Ups.
+	// our Favored/Disfavored panel (including stars, red Xs, All-Arounder, and Extra Level-Ups).
 	if (::BalancedBackgrounds.hasMod("mod_reforged"))
 	{
 		q.getBaseAttributesTooltip = @() function( _hideRolledValues )
@@ -359,7 +364,8 @@
 		this.m.DailyCostMult = 1.0;
 	};
 
-	// Replace background preset wage compounding with pure BaseProperties + talent star wages.
+	// Pay all brothers modest lowborn daily wages (growing naturally with level via
+	// Vanilla/Hardened's standard level progression).
 	q.onUpdate = @() function( _properties )
 	{
 		local isManhunterOrigin = ("State" in ::World)
@@ -376,10 +382,10 @@
 		}
 		else
 		{
-			// Use `+=` so flat wage adjustments stored on BaseProperties.DailyWage by events
-			// (such as raise demands) continue to apply on top of the stat/star-based wage.
 			local actor = this.getContainer().getActor();
-			_properties.DailyWage += ::BalancedBackgrounds.Economy.calcStatDailyWage(actor);
+			local level = actor != null ? actor.getLevel() : 1;
+			local vetMult = ("CostMultPerVeteranLevel" in this.m) ? this.m.CostMultPerVeteranLevel : 1.015;
+			_properties.DailyWage += ::BalancedBackgrounds.Economy.calcDailyWageForLevel(level, vetMult);
 		}
 
 		// Preserve Vanilla's non-Indebted XP penalty for the Manhunters origin.
@@ -389,7 +395,7 @@
 		}
 	};
 
-	// Compute both equipment-free `BaseHiringCost` and 20%-discounted equipped `HiringCost`.
+	// Refresh both equipment-free `BaseHiringCost` and 20%-discounted equipped `HiringCost`.
 	q.adjustHiringCostBasedOnEquipment = @() function()
 	{
 		local actor = this.getContainer().getActor();
@@ -408,9 +414,9 @@
 
 ::BalancedBackgrounds.hookTree("scripts/skills/backgrounds/character_background", function( q )
 {
-	// Apply uniform maximums with per-background higher minimums (`MinBoosts`).
+	// Apply Favored / Disfavored / Neutral / All-Arounder attribute ranges.
 	// When `AttrOverrideDepth > 0`, return the original unmodded modifiers so unlisted
-	// third-party backgrounds can derive fallback MinBoosts & Asymmetry status.
+	// third-party backgrounds can derive fallback affinities.
 	q.onChangeAttributes = @(__original) function()
 	{
 		if (::BalancedBackgrounds.Temp.AttrOverrideDepth > 0)
@@ -422,8 +428,7 @@
 	};
 
 	// Hiring screen background tooltip: strip any obsolete attribute-range entries from
-	// third-party mods (such as "Backgrounds and Attribute Ranges") and show our panel
-	// natively when not already inserted by Reforged.
+	// third-party mods and show our panel natively when not already inserted by Reforged.
 	q.getGenericTooltip = @(__original) function()
 	{
 		local ret = __original();

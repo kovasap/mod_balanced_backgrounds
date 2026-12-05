@@ -3,8 +3,8 @@
 Generate BACKGROUND_STATS.md directly from mod config files.
 
 Reads:
-  - mod_balanced_backgrounds/config/params.nut (base stat ranges & asymmetry pairs)
-  - mod_balanced_backgrounds/config/background_stats.nut (per-background min boosts, asymmetry flag, pending level-ups)
+  - mod_balanced_backgrounds/config/params.nut (Favored/Disfavored/All-Arounder ranges & hire scaling)
+  - mod_balanced_backgrounds/config/background_stats.nut (per-background affinities, all-arounder flag, pending levels)
   - Battle-Brothers-Scripts/, mod-reforged/, battle-brothers-xbe/ (for Vanilla/mod non-highborn starting level ranges)
 
 Usage:
@@ -31,6 +31,17 @@ KEYS = [
     "MeleeDefense",
     "RangedDefense",
 ]
+
+VANILLA_NEUTRAL = {
+    "Hitpoints": (50, 60),
+    "Stamina": (90, 100),
+    "Bravery": (30, 40),
+    "Initiative": (100, 110),
+    "MeleeSkill": (47, 57),
+    "RangedSkill": (32, 42),
+    "MeleeDefense": (0, 5),
+    "RangedDefense": (0, 5),
+}
 
 STAT_LABELS = {
     "Hitpoints": "Hitpoints (HP)",
@@ -172,7 +183,7 @@ REFORGED_KEYS = {
     "background.rf_renowned_swordmaster",
 }
 
-TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Asym | Extra Lvls |"
+TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls |"
 TABLE_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
 
 
@@ -182,16 +193,38 @@ def strip_comments(text: str) -> str:
     return text
 
 
+def parse_range_block(txt: str, name: str) -> dict:
+    out = {}
+    m = re.search(rf"{name}\s*=\s*\{{([^}}]*)\}}", txt, re.S)
+    if m:
+        for k in KEYS:
+            mk = re.search(rf"{k}\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", m.group(1))
+            if mk:
+                out[k] = (int(mk.group(1)), int(mk.group(2)))
+    return out
+
+
 def parse_params(path: str) -> dict:
     txt = strip_comments(open(path, encoding="utf-8").read())
-    base_ranges = {}
-    m_b = re.search(r"BaseAttrRanges\s*=\s*\{([^}]*)\}", txt, re.S)
-    if m_b:
+    fav = parse_range_block(txt, "FavoredAttrRanges")
+    disfav = parse_range_block(txt, "DisfavoredAttrRanges")
+    aa = {}
+    m_aa = re.search(r"AllArounderBonus\s*=\s*\{([^}]*)\}", txt, re.S)
+    if m_aa:
         for k in KEYS:
-            mk = re.search(rf"{k}\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", m_b.group(1))
+            mk = re.search(rf"{k}\s*=\s*(-?\d+)", m_aa.group(1))
             if mk:
-                base_ranges[k] = (int(mk.group(1)), int(mk.group(2)))
-    return {"base_ranges": base_ranges}
+                aa[k] = int(mk.group(1))
+    hire_costs = []
+    m_hc = re.search(r"HiringCostByBrosHired\s*=\s*\[([^\]]*)\]", txt, re.S)
+    if m_hc:
+        hire_costs = [int(x) for x in re.findall(r"\d+", m_hc.group(1))]
+    return {
+        "favored": fav,
+        "disfavored": disfav,
+        "all_arounder": aa,
+        "hire_costs": hire_costs,
+    }
 
 
 def parse_background_stats(path: str) -> dict:
@@ -202,18 +235,18 @@ def parse_background_stats(path: str) -> dict:
     )
     for m in pattern.finditer(txt):
         key = m.group(1) or m.group(2)
-        boosts = {k: 0 for k in KEYS}
+        aff = {k: 0 for k in KEYS}
         for bm in re.finditer(r"(\w+)\s*=\s*(-?\d+)", m.group(3)):
             tok, val = bm.group(1), int(bm.group(2))
             if tok in SHORT_TO_KEY:
-                boosts[SHORT_TO_KEY[tok]] = val
+                aff[SHORT_TO_KEY[tok]] = val
         pend_raw = m.group(4)
         pend = None
         if pend_raw and pend_raw != "null":
             pm = re.findall(r"\d+", pend_raw)
             pend = (int(pm[0]), int(pm[1]))
-        asym = (m.group(5) == "true")
-        entries[key] = (boosts, pend, asym)
+        all_arounder = (m.group(5) == "true")
+        entries[key] = (aff, pend, all_arounder)
     return entries
 
 
@@ -261,15 +294,26 @@ def fmt_extra_lvls(key: str, pend, vanilla_lvls: dict) -> str:
     return "0"
 
 
-def render_min_boosts_table(keys_list: list[str], entries: dict, vanilla_lvls: dict) -> str:
+def fmt_affinity(val: int) -> str:
+    if val >= 2:
+        return "★★"
+    if val == 1:
+        return "★"
+    if val == -1:
+        return "X"
+    if val <= -2:
+        return "XX"
+    return ""
+
+
+def render_table(keys_list: list[str], entries: dict, vanilla_lvls: dict) -> str:
     lines = [TABLE_HEADER, TABLE_SEP]
     for k in keys_list:
-        boosts, pend, asym = entries[k]
+        aff, pend, aa = entries[k]
         cells = [f"**{display_name(k)}**"]
         for ak in KEYS:
-            b = boosts[ak]
-            cells.append(f"+{b}" if b > 0 else "")
-        cells.append("Yes" if asym else "")
+            cells.append(fmt_affinity(aff[ak]))
+        cells.append("Yes" if aa else "")
         cells.append(fmt_extra_lvls(k, pend, vanilla_lvls))
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
@@ -279,7 +323,6 @@ def main() -> int:
     params = parse_params(PARAMS_PATH)
     entries = parse_background_stats(BG_STATS_PATH)
     vanilla_lvls = parse_vanilla_levels()
-    base = params["base_ranges"]
 
     xbe_keys = sorted(
         [k for k in entries if k.startswith("background.hackflows_")],
@@ -304,49 +347,61 @@ def main() -> int:
         key=lambda k: display_name(k).lower(),
     )
 
-    base_rows = "\n".join(
-        f"| **{STAT_LABELS[k]}** | {base[k][0]} | {base[k][1]} |"
+    fav = params["favored"]
+    disfav = params["disfavored"]
+    aa = params["all_arounder"]
+    range_rows = "\n".join(
+        f"| **{STAT_LABELS[k]}** "
+        f"| `{disfav[k][0]}–{disfav[k][1]}` "
+        f"| `{VANILLA_NEUTRAL[k][0]}–{VANILLA_NEUTRAL[k][1]}` "
+        f"| `{VANILLA_NEUTRAL[k][0] + aa[k]}–{VANILLA_NEUTRAL[k][1] + aa[k]}` "
+        f"| `{fav[k][0]}–{fav[k][1]}` |"
         for k in KEYS
     )
 
-    md = f"""# Background Higher Minimums & Asymmetrical Bros
+    hire_str = ", ".join(f"#{i+1}: {c:,}c" for i, c in enumerate(params["hire_costs"]))
+
+    md = f"""# Background Favored & Disfavored Stat Profiles
 
 <!-- Generated automatically by generate_background_stats.py from mod_balanced_backgrounds/config/background_stats.nut and params.nut. Do not edit manually. -->
 
-Every background shares the exact same **Maximum** Level-1 attributes (defined in [`mod_balanced_backgrounds/config/params.nut`](mod_balanced_backgrounds/config/params.nut)):
+Every background uses the attribute ranges defined in [`mod_balanced_backgrounds/config/params.nut`](mod_balanced_backgrounds/config/params.nut) according to its per-attribute affinity tier in [`mod_balanced_backgrounds/config/background_stats.nut`](mod_balanced_backgrounds/config/background_stats.nut):
 
-| Stat | Base Min | Uniform Max |
-| :--- | :---: | :---: |
-{base_rows}
-
-Backgrounds are differentiated by **higher minimum stat rolls** (`+N` added to Base Min while Max stays unchanged, defined in [`mod_balanced_backgrounds/config/background_stats.nut`](mod_balanced_backgrounds/config/background_stats.nut)), **Asymmetrical Bro** talent pairing (`Asym`), base Reforged/Hardened perk group weights, and highborn starting extra level-ups (`Extra Lvls`).
+| Stat | Disfavored (`X` / `XX`) | Neutral (Vanilla) | All-Arounder | Favored (`★` / `★★`) |
+| :--- | :---: | :---: | :---: | :---: |
+{range_rows}
 
 ### Legend & Rules
 
-- **`+N` cells**: Bonus added to that stat's minimum Level-1 roll (e.g. Farmhand `+15` Fat rolls `100–110` instead of `85–110`, `+10` HP rolls `55–65` instead of `45–65`). *(Blank = base minimum.)*
-- **`Asym` (`Yes`)**: Asymmetrical Bro (weakest vanilla/XBE backgrounds). Starts with `+1` additional positive talent star paired with `-1` negative talent star (red `X`), and has Tier-1 access to the **"Embrace Asymmetry"** perk (pickable only before spending any level-ups; grants `+2` more random positive stars and their `2` paired negative stars).
-- **`Extra Lvls`**: Guaranteed extra starting level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`). Day-1 Origin starting brothers keep their scenario starting levels.
-- **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual.
-- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's minimums and asymmetry automatically.
-- **Unknown third-party modded backgrounds**: Any unlisted background automatically derives higher minimums from its positive unmodded `onChangeAttributes()` modifiers (keeping the same uniform Max) and becomes Asymmetrical if its unmodded modifier total is below `-3.0`.
+- **`★★` (Highly Favored)**: Rolls the tight **Favored** range (`±3`) and receives **2 guaranteed talent stars**.
+- **`★` (Favored)**: Rolls the tight **Favored** range (`±3`) and receives **1 guaranteed talent star**.
+- *(Blank — Neutral)*: Rolls standard Vanilla human variance.
+- **`X` (Disfavored)**: Rolls the tight **Disfavored** range (`±3`) and receives **1 negative talent star** (red `X`, `-0.5/level`).
+- **`XX` (Highly Disfavored)**: Rolls the tight **Disfavored** range (`±3`) and receives **2 negative talent stars** (double red `XX`, `-1.0/level`).
+- **Random Bonus Stars**: Specialized backgrounds roll 2 additional distinct non-disfavored attributes for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
+- **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla 3-stat random talents.
+- **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.
+- **Hiring Cost Scaling (by total `BrosHired` in run)**: {hire_str} *(plus Highborn pending level surcharge and 20%-discounted gear)*. All brothers receive modest lowborn daily wages (`8c/day` at L1, scaling gently with level).
+- **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual, and Hardened's Cart Upgrade requirement for the 11th & 12th frontline slots is reverted.
+- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's profile automatically.
 
 ---
 
 ## Vanilla Backgrounds (Hireable)
 
-{render_min_boosts_table(vanilla_hireable, entries, vanilla_lvls)}
+{render_table(vanilla_hireable, entries, vanilla_lvls)}
 
 ## Vanilla Event & Origin Backgrounds
 
-{render_min_boosts_table(vanilla_special, entries, vanilla_lvls)}
+{render_table(vanilla_special, entries, vanilla_lvls)}
 
 ## Reforged Backgrounds
 
-{render_min_boosts_table(reforged_keys, entries, vanilla_lvls)}
+{render_table(reforged_keys, entries, vanilla_lvls)}
 
 ## More Backgrounds & Events (XBE) Backgrounds
 
-{render_min_boosts_table(xbe_keys, entries, vanilla_lvls)}
+{render_table(xbe_keys, entries, vanilla_lvls)}
 """
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:

@@ -1,5 +1,5 @@
 /* =========================================================================================
- * Balanced Backgrounds - Background Tooltip Ranges & Asymmetry Panel
+ * Balanced Backgrounds - Background Attribute Ranges & Favored/Disfavored Tooltip Panel
  * ========================================================================================= */
 
 .bb-bg-affinities-header
@@ -23,26 +23,51 @@
 	display: flex;
 	align-items: center;
 	margin-bottom: 0.2rem;
+	white-space: nowrap;
 }
 
-.bb-bg-affinities-item > img
+.bb-bg-affinities-item > img.bb-bg-attr-icon
 {
-	width: 20px;
-	height: 20px;
+	width: 18px;
+	height: 18px;
 	margin-right: 0.25rem;
+	flex-shrink: 0;
+}
+
+.bb-bg-affinities-item > img.bb-bg-talent
+{
+	height: 13px;
+	width: auto;
+	margin-left: 0.25rem;
+	flex-shrink: 0;
 }
 
 .bb-bg-rolled
 {
-	width: 28px;
-	font-size: 15px;
+	width: 24px;
+	font-size: 14px;
 	text-align: right;
 	margin-right: 0.25rem;
+	flex-shrink: 0;
 }
 
-.bb-range-boosted
+.bb-range-favored
 {
 	color: #1e861e;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+.bb-range-disfavored
+{
+	color: #8f1e1e;
+	font-weight: bold;
+	font-size: 12px;
+}
+
+.bb-range-allaround
+{
+	color: #2f6f2f;
 	font-weight: bold;
 	font-size: 12px;
 }
@@ -53,22 +78,22 @@
 	font-size: 12px;
 }
 
-.bb-bg-affinities-asym
+.bb-bg-affinities-note
 {
 	margin-top: 0.35rem;
-	font-size: 1.25rem;
+	font-size: 1.2rem;
 }
 
-.bb-affinity-asym-tag
+.bb-affinity-allaround-tag
 {
-	color: #8f1e1e;
+	color: #1e861e;
 	font-weight: bold;
 }
 
 .bb-bg-affinities-pending
 {
 	margin-top: 0.25rem;
-	font-size: 1.25rem;
+	font-size: 1.2rem;
 }
 
 .bb-affinity-pending-val

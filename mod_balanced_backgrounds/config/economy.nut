@@ -1,24 +1,24 @@
 // =========================================================================================
-// Balanced Backgrounds - Uniform-Max Min-Boosts, Asymmetry Pairing & Stat/Star Economy
+// Balanced Backgrounds - Favored/Disfavored Stats, Talents, Scaling Hire Costs & Projections
 // =========================================================================================
-// Core logic for Balanced Backgrounds v4:
-//   1. Uniform Maximum Level-1 attributes across EVERY background (`BaseAttrRanges`),
-//      with per-background higher minimums (`MinBoosts` in `background_stats.nut`)
-//      reflecting Vanilla/mod specializations.
-//   2. Standard random talent stars for all backgrounds, PLUS Asymmetrical Bros (the
-//      weakest backgrounds) receive +1 paired positive/negative star on spawn and Tier-1
-//      access to the reworked "Embrace Asymmetry" perk (+2 more paired stars before
-//      spending any level-ups).
-//   3. Guaranteed starting pending level-ups for highborn / veteran backgrounds.
-//   4. Pure `BaseProperties` + talent star SSP daily wages, equipment-free signing costs,
-//      and 20%-discounted equipped hiring costs.
-//
-// Note: Uses only Vanilla-native ::Math methods so MSU is optional rather than required.
+// Core logic for Balanced Backgrounds v5:
+//   1. Favored (+1/+2) stats roll a tight high spread (`FavoredAttrRanges`) and receive
+//      +1 or +2 guaranteed talent stars; Disfavored (-1/-2) stats roll a tight low spread
+//      (`DisfavoredAttrRanges`) and receive -1 (red X) or -2 (red XX) negative stars;
+//      Neutral stats keep Vanilla base human variance; All-Arounders get slightly elevated
+//      Vanilla-variance rolls across all 8 stats with full 3-stat random talents.
+//   2. Remaining positive talent stars are randomly distributed across non-disfavored stats;
+//      negative talent stars ONLY ever appear on disfavored stats.
+//   3. Highborn & veteran backgrounds start with guaranteed pending level-ups (`PendingLevels`)
+//      instead of inflated Level-1 stats, with a power-law crown surcharge.
+//   4. Hiring cost scales cleanly with total brothers hired so far in the run (`BrosHired`,
+//      including dead/dismissed brothers) from 500c (1st hire) up to 10,000c (12th+ hire),
+//      plus Highborn pending level-ups and 20%-discounted equipment.
+//   5. All brothers receive modest lowborn daily wages (`BaseDailyWage` at L1, growing with
+//      level via Vanilla/Hardened's standard progression).
 // =========================================================================================
 
 ::BalancedBackgrounds.Economy <- {
-	EulerE = 2.718281828,
-
 	AttrKeys = [
 		"Hitpoints",
 		"Bravery",
@@ -44,13 +44,13 @@
 
 	// Vanilla base human Level-1 attribute ranges before background `onChangeAttributes()`.
 	VanillaBaseHumanRanges = {
-		Hitpoints = [ 50, 60 ],
-		Bravery = [ 30, 40 ],
-		Stamina = [ 90, 100 ],
-		Initiative = [ 100, 110 ],
-		MeleeSkill = [ 47, 57 ],
-		RangedSkill = [ 32, 42 ],
-		MeleeDefense = [ 0, 5 ],
+		Hitpoints     = [ 50, 60 ],
+		Bravery       = [ 30, 40 ],
+		Stamina       = [ 90, 100 ],
+		Initiative    = [ 100, 110 ],
+		MeleeSkill    = [ 47, 57 ],
+		RangedSkill   = [ 32, 42 ],
+		MeleeDefense  = [ 0, 5 ],
 		RangedDefense = [ 0, 5 ]
 	},
 
@@ -87,186 +87,216 @@
 		return rawAttrs;
 	},
 
-	// Resolve per-attribute `MinBoosts` table for `_bg`:
-	//   - Handcrafted entry in `BackgroundStats` if present.
-	//   - Otherwise (unlisted third-party background), derive positive boosts from original
-	//     `onChangeAttributes()` midpoints, clamped to keep at least `FallbackMinRollSpan`.
-	function getMinBoostsForBackground( _bg )
+	// Resolve `{ Affinities, PendingLevels, IsAllArounder }` for `_bg`:
+	//   - Handcrafted entry in `BackgroundStats` when present.
+	//   - Fallback for unlisted third-party backgrounds: derives Favored (+1/+2) and
+	//     Disfavored (-1/-2) stats from unmodded `onChangeAttributes()` midpoints.
+	function getBackgroundProfile( _bg )
 	{
-		local p = ::BalancedBackgrounds.Params;
-		local baseRanges = p.BaseAttrRanges;
 		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
-		local boosts = {};
 
 		if (entry != null)
 		{
-			foreach (k in this.AttrKeys)
-			{
-				local maxBoost = ::Math.max(0, baseRanges[k][1] - baseRanges[k][0]);
-				boosts[k] <- this.clampInt(entry.MinBoosts[k], 0, maxBoost);
-			}
-
-			return boosts;
+			return entry;
 		}
 
 		local rawAttrs = this.getRawAttributeChanges(_bg);
+		local aff = {};
+		local anyNonZero = false;
 
 		foreach (k in this.AttrKeys)
 		{
-			local boost = 0;
+			local tier = 0;
 
 			if (rawAttrs != null && (k in rawAttrs) && rawAttrs[k] != null && rawAttrs[k].len() >= 2)
 			{
 				local mid = 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
+				local isDef = (k == "MeleeDefense" || k == "RangedDefense");
+				local highPos = isDef ? 8.0 : 14.0;
+				local medPos  = isDef ? 4.0 : 6.0;
+				local medNeg  = isDef ? -4.0 : -5.0;
+				local highNeg = isDef ? -8.0 : -12.0;
 
-				if (mid > 0.0)
+				if (mid >= highPos)
 				{
-					local span = p.FallbackMinRollSpan[k];
-					local maxBoost = ::Math.max(0, (baseRanges[k][1] - baseRanges[k][0]) - span);
-					boost = this.clampInt(this.roundInt(mid), 0, maxBoost);
+					tier = 2;
+				}
+				else if (mid >= medPos)
+				{
+					tier = 1;
+				}
+				else if (mid <= highNeg)
+				{
+					tier = -2;
+				}
+				else if (mid <= medNeg)
+				{
+					tier = -1;
 				}
 			}
 
-			boosts[k] <- boost;
+			if (tier != 0)
+			{
+				anyNonZero = true;
+			}
+
+			aff[k] <- tier;
 		}
 
-		return boosts;
+		local p = ::BalancedBackgrounds.Params;
+		local pending = null;
+
+		if (_bg != null && !_bg.isLowborn() && (_bg.isNoble() || _bg.m.DailyCost >= p.FallbackHighbornDailyCost || _bg.m.Level >= 2))
+		{
+			pending = p.FallbackHighbornPendingRange;
+		}
+
+		return {
+			Affinities = aff,
+			PendingLevels = pending,
+			IsAllArounder = !anyNonZero
+		};
+	},
+
+	// Compute the `[min, max]` Level-1 range (before Hardened's global +5 HP) for one stat.
+	function getAttributeRangeForStat( _attrKey, _affinity, _isAllArounder )
+	{
+		local p = ::BalancedBackgrounds.Params;
+		local v = this.VanillaBaseHumanRanges[_attrKey];
+
+		if (_isAllArounder)
+		{
+			local bonus = p.AllArounderBonus[_attrKey];
+			return [ v[0] + bonus, v[1] + bonus ];
+		}
+
+		if (_affinity > 0)
+		{
+			return p.FavoredAttrRanges[_attrKey];
+		}
+
+		if (_affinity < 0)
+		{
+			return p.DisfavoredAttrRanges[_attrKey];
+		}
+
+		return v;
 	},
 
 	// Return a fresh `onChangeAttributes()` delta table mapping Vanilla's human base ranges
-	// to `[BaseMin + MinBoost, UniformMax]` for `_bg`.
+	// to this background's Favored / Disfavored / Neutral / All-Arounder ranges.
 	function getAttributeChangesForBackground( _bg )
 	{
-		local baseRanges = ::BalancedBackgrounds.Params.BaseAttrRanges;
-		local boosts = this.getMinBoostsForBackground(_bg);
+		local profile = this.getBackgroundProfile(_bg);
 		local out = {};
 
 		foreach (k in this.AttrKeys)
 		{
-			local b = baseRanges[k];
 			local v = this.VanillaBaseHumanRanges[k];
-			local minVal = ::Math.min(b[1], b[0] + boosts[k]);
-			local maxVal = b[1];
-			out[k] <- [ minVal - v[0], maxVal - v[1] ];
+			local r = this.getAttributeRangeForStat(k, profile.Affinities[k], profile.IsAllArounder);
+			out[k] <- [ r[0] - v[0], r[1] - v[1] ];
 		}
 
 		return out;
 	},
 
-	// Return true if `_bg` is classified as an Asymmetrical background (weakest vanilla/mod
-	// backgrounds that receive +1 paired star/red X and "Embrace Asymmetry").
-	function isAsymmetricalBackground( _bg )
+	// Populate `_actor.m.Talents` according to Favored/Disfavored rules:
+	//   - Favored (+1) -> 1 star; Highly Favored (+2) -> 2 stars.
+	//   - Disfavored (-1) -> -1 (red X); Highly Disfavored (-2) -> -2 (red XX).
+	//   - Negative talent stars ONLY appear on disfavored stats.
+	//   - All-Arounder (0 favored stats) rolls standard Vanilla 3-stat talents (60/30/10%).
+	//   - Specialized backgrounds (>= 1 favored stat) roll `BonusRandomTalentSlots` distinct
+	//     non-disfavored stats, adding +1 or +2 stars (capped at 3).
+	function rollTalentsForActor( _actor )
 	{
-		if (_bg == null)
+		if (_actor == null)
 		{
-			return false;
+			return;
 		}
 
-		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
+		local bg = _actor.getBackground();
 
-		if (entry != null)
-		{
-			return entry.IsAsymmetrical;
-		}
-
-		// Fallback for unlisted third-party backgrounds: negative unmodded stat sum.
-		local rawAttrs = this.getRawAttributeChanges(_bg);
-
-		if (rawAttrs == null)
-		{
-			return false;
-		}
-
-		local sum = 0.0;
-
-		foreach (k in this.AttrKeys)
-		{
-			if ((k in rawAttrs) && rawAttrs[k] != null && rawAttrs[k].len() >= 2)
-			{
-				sum += 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
-			}
-		}
-
-		return sum < ::BalancedBackgrounds.Params.FallbackAsymmetryStatSumThreshold;
-	},
-
-	// Apply `_numPairs` paired (+1 positive star, -1 paired negative star) trades onto
-	// `_actor.m.Talents` using `Params.AsymmetryNegPair`.
-	//   - Positive star increments a random eligible stat (`< 3`).
-	//   - Negative star decrements its paired stat (`> -MaxNegativeTalentDepth`); if that
-	//     stat already has positive stars, a positive star is removed.
-	//   - When `_preferCleanNeg` is true (used on spawn), prefers pairs whose negative stat
-	//     currently has `<= 0` stars so asymmetrical recruits reliably spawn with a red X.
-	function applyAsymmetryPairs( _actor, _numPairs, _preferCleanNeg = false )
-	{
-		if (_actor == null || _numPairs <= 0)
+		if (bg == null)
 		{
 			return;
 		}
 
 		local p = ::BalancedBackgrounds.Params;
-		local pairMap = p.AsymmetryNegPair;
-		local maxNegDepth = ::Math.max(1, p.MaxNegativeTalentDepth);
-		local talents = _actor.getTalents();
+		local profile = this.getBackgroundProfile(bg);
+		local maxNeg = ::Math.max(1, p.MaxNegativeTalentDepth);
+		local talents = array(::Const.Attributes.COUNT, 0);
+		local numFavored = 0;
 
-		if (talents == null || talents.len() < ::Const.Attributes.COUNT)
+		for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 		{
-			return;
+			local k = this.AttrIndexToKey[i];
+			local aff = profile.Affinities[k];
+
+			if (aff > 0)
+			{
+				talents[i] = this.clampInt(aff, 1, 3);
+				numFavored++;
+			}
+			else if (aff < 0)
+			{
+				talents[i] = this.clampInt(aff, -maxNeg, -1);
+			}
 		}
 
-		for (local step = 0; step < _numPairs; ++step)
+		if (profile.IsAllArounder || numFavored == 0)
 		{
-			local nonNegCandidates = [];
-			local cleanNegCandidates = [];
-			local anyCandidates = [];
+			// Standard Vanilla 3-stat random distribution on non-disfavored attributes.
+			local candidates = [];
 
-			for (local posAttr = 0; posAttr < ::Const.Attributes.COUNT; ++posAttr)
+			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 			{
-				local negAttr = pairMap[posAttr];
-				local posVal = this.normalizeTalentValue(talents[posAttr]);
-				local negVal = this.normalizeTalentValue(talents[negAttr]);
-
-				if (posVal < 3 && negVal > -maxNegDepth)
+				if (talents[i] >= 0)
 				{
-					anyCandidates.push(posAttr);
-
-					if (posVal >= 0)
-					{
-						nonNegCandidates.push(posAttr);
-
-						if (negVal <= 0)
-						{
-							cleanNegCandidates.push(posAttr);
-						}
-					}
+					candidates.push(i);
 				}
 			}
 
-			local pool = null;
+			local slots = ::Math.min(p.AllArounderRandomTalentSlots, candidates.len());
 
-			if (_preferCleanNeg && cleanNegCandidates.len() > 0)
+			for (local s = 0; s < slots; ++s)
 			{
-				pool = cleanNegCandidates;
-			}
-			else if (nonNegCandidates.len() > 0)
-			{
-				pool = nonNegCandidates;
-			}
-			else if (anyCandidates.len() > 0)
-			{
-				pool = anyCandidates;
-			}
+				local pickIdx = ::Math.rand(0, candidates.len() - 1);
+				local attrIdx = candidates[pickIdx];
+				candidates.remove(pickIdx);
 
-			if (pool == null)
-			{
-				break;
+				local r = ::Math.rand(1, 100);
+				talents[attrIdx] = r <= 60 ? 1 : (r <= 90 ? 2 : 3);
 			}
-
-			local chosenPos = pool[::Math.rand(0, pool.len() - 1)];
-			local chosenNeg = pairMap[chosenPos];
-			talents[chosenPos] = this.normalizeTalentValue(talents[chosenPos]) + 1;
-			talents[chosenNeg] = this.normalizeTalentValue(talents[chosenNeg]) - 1;
 		}
+		else
+		{
+			// Distribute remaining positive stars randomly among non-disfavored stats (< 3 stars).
+			local candidates = [];
+
+			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
+			{
+				local k = this.AttrIndexToKey[i];
+
+				if (profile.Affinities[k] >= 0 && talents[i] < 3)
+				{
+					candidates.push(i);
+				}
+			}
+
+			local slots = ::Math.min(p.BonusRandomTalentSlots, candidates.len());
+
+			for (local s = 0; s < slots; ++s)
+			{
+				local pickIdx = ::Math.rand(0, candidates.len() - 1);
+				local attrIdx = candidates[pickIdx];
+				candidates.remove(pickIdx);
+
+				local addStars = ::Math.rand(1, 100) <= p.BonusTwoStarChance ? 2 : 1;
+				talents[attrIdx] = ::Math.min(3, talents[attrIdx] + addStars);
+			}
+		}
+
+		_actor.m.Talents = talents;
 	},
 
 	// Roll the starting character level (`1 + pendingLevelUps`) for `_bg`.
@@ -292,17 +322,8 @@
 			return _bg.m.Level;
 		}
 
-		local pendingRange = null;
-		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
-
-		if (entry != null)
-		{
-			pendingRange = entry.PendingLevels;
-		}
-		else if (!_bg.isLowborn() && (_bg.isNoble() || _bg.m.DailyCost >= p.FallbackHighbornDailyCost || _bg.m.Level >= 2))
-		{
-			pendingRange = p.FallbackHighbornPendingRange;
-		}
+		local profile = this.getBackgroundProfile(_bg);
+		local pendingRange = profile.PendingLevels;
 
 		if (pendingRange == null)
 		{
@@ -342,130 +363,45 @@
 		return 1 + maxPending;
 	},
 
-	// Compute the Standard Stat Point (SSP) value of an 8-attribute delta table relative to
-	// the base uniform midpoint.
-	function computeSSPFromDeltas( _d )
+	// Return the total number of brothers hired so far in this run (including dead/dismissed).
+	function getBrosHiredCount()
 	{
-		local p = ::BalancedBackgrounds.Params;
-		local weights = p.SSPWeights;
-		local isDedicatedRanged = _d.RangedSkill >= 10.0 && _d.MeleeSkill <= 0.0;
-		local isGlassArcher = _d.RangedSkill >= 20.0 && _d.MeleeSkill < 0.0;
-		local totalSSP = 0.0;
-
-		foreach (k in this.AttrKeys)
+		if (("State" in ::World) && ::World.State != null && ("Statistics" in ::World) && ::World.Statistics != null)
 		{
-			local val = _d[k];
-			local w = weights[k];
-
-			if (val < 0.0)
-			{
-				if (k == "Initiative" || k == "RangedDefense")
-				{
-					val *= p.SecondaryNegDiscount;
-				}
-				else if (k == "RangedSkill" && _d.MeleeSkill >= 5.0)
-				{
-					val *= p.OffRoleAttackNegDiscount;
-				}
-				else if ((k == "MeleeSkill" || k == "MeleeDefense") && isDedicatedRanged)
-				{
-					val *= p.OffRoleAttackNegDiscount;
-				}
-				else if ((k == "Hitpoints" || k == "Stamina") && isGlassArcher)
-				{
-					val *= p.GlassArcherBodyNegDiscount;
-				}
-			}
-
-			totalSSP += val * w;
+			return ::Math.max(0, ::World.Statistics.getFlags().getAsInt("BrosHired"));
 		}
 
-		local posMeleeSSP = ::Math.maxf(0.0, _d.MeleeSkill * weights.MeleeSkill);
-		local posRangedSSP = ::Math.maxf(0.0, _d.RangedSkill * weights.RangedSkill);
+		return 0;
+	},
 
-		if (posMeleeSSP > 0.0 && posRangedSSP > 0.0)
+	// Return the Level-1 base hiring cost (crowns, before Highborn pending levels & gear)
+	// for the next hire given `_brosHired` brothers hired so far.
+	function getBrosHiredBaseCost( _brosHired = null )
+	{
+		local h = (_brosHired != null) ? _brosHired : this.getBrosHiredCount();
+		local table = ::BalancedBackgrounds.Params.HiringCostByBrosHired;
+
+		if (table == null || table.len() == 0)
 		{
-			totalSSP -= p.DualOffenseDiscount * ::Math.minf(posMeleeSSP, posRangedSSP);
+			return 500;
 		}
 
-		return totalSSP;
+		local idx = this.clampInt(h, 0, table.len() - 1);
+		return table[idx];
 	},
 
-	// Compute an individual character's combined BaseProperties + talent star SSP relative
-	// to the base Level-1 midpoint. Subtracts Hardened's global +5 HP bonus when present.
-	function computeActorBaseSSP( _actor )
+	// Compute equipment-free signing cost (crowns):
+	//   `HiringCostByBrosHired[BrosHired] + floor(PendingLevelCostMult * (Level - 1)^PendingLevelCostExp)`
+	// rounded up to the nearest 10 crowns. Does not depend on hidden rolled stats/stars.
+	function calcBaseHiringCost( _actor, _brosHired = null )
 	{
 		local p = ::BalancedBackgrounds.Params;
-		local u = p.BaseAttrRanges;
-		local b = _actor.getBaseProperties();
-		local bg = _actor.getBackground();
-		local hpOffset = (bg != null && ("HD_HitpointModifier" in bg.m)) ? bg.m.HD_HitpointModifier : 0;
-
-		local deltas = {
-			Hitpoints = (b.Hitpoints - hpOffset) - 0.5 * (u.Hitpoints[0] + u.Hitpoints[1]),
-			Bravery = b.Bravery - 0.5 * (u.Bravery[0] + u.Bravery[1]),
-			Stamina = b.Stamina - 0.5 * (u.Stamina[0] + u.Stamina[1]),
-			Initiative = b.Initiative - 0.5 * (u.Initiative[0] + u.Initiative[1]),
-			MeleeSkill = b.MeleeSkill - 0.5 * (u.MeleeSkill[0] + u.MeleeSkill[1]),
-			RangedSkill = b.RangedSkill - 0.5 * (u.RangedSkill[0] + u.RangedSkill[1]),
-			MeleeDefense = b.MeleeDefense - 0.5 * (u.MeleeDefense[0] + u.MeleeDefense[1]),
-			RangedDefense = b.RangedDefense - 0.5 * (u.RangedDefense[0] + u.RangedDefense[1])
-		};
-
-		local totalSSP = this.computeSSPFromDeltas(deltas);
-
-		// Add talent star economy contribution (both positive stars and negative red X / XX).
-		local talents = _actor.getTalents();
-
-		if (talents != null && talents.len() >= ::Const.Attributes.COUNT)
-		{
-			local weights = p.SSPWeights;
-
-			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
-			{
-				local t = this.normalizeTalentValue(talents[i]);
-
-				if (t == 0)
-				{
-					continue;
-				}
-
-				local w = weights[this.AttrIndexToKey[i]];
-
-				if (t > 0)
-				{
-					totalSSP += t * p.PositiveStarEconomyMult * w;
-				}
-				else
-				{
-					totalSSP += t * p.NegativeStarEconomyMult * w;
-				}
-			}
-		}
-
-		return totalSSP;
-	},
-
-	// Compute daily wage (crowns/day) purely from current BaseProperties and talent stars.
-	function calcStatDailyWage( _actor )
-	{
-		local p = ::BalancedBackgrounds.Params;
-		local bActor = this.computeActorBaseSSP(_actor);
-		return ::Math.max(p.MinDailyWage, this.roundInt(p.DailyWageBase + p.DailyWagePerSSP * bActor));
-	},
-
-	// Compute equipment-free signing cost (crowns) from Level-1 BaseProperties + talent stars
-	// plus Vanilla's power-law pending level-up surcharge `floor(500 * (Level - 1)^1.5)`.
-	function calcBaseHiringCost( _actor )
-	{
-		local p = ::BalancedBackgrounds.Params;
-		local bActor = this.computeActorBaseSSP(_actor);
-		local pendingLevels = ::Math.max(0, _actor.getLevel() - 1);
-		local level1Cost = ::Math.maxf(20.0, p.HiringCostBaseMult * 10.0 * ::Math.pow(this.EulerE, p.HiringCostExpSlope * bActor));
+		local baseCost = this.getBrosHiredBaseCost(_brosHired).tofloat();
+		local pendingLevels = (_actor != null) ? ::Math.max(0, _actor.getLevel() - 1) : 0;
 		local pendingCost = pendingLevels > 0
 			? ::Math.floor(p.PendingLevelCostMult * ::Math.pow(pendingLevels, p.PendingLevelCostExp))
 			: 0.0;
-		return 10 * ::Math.ceil((level1Cost + pendingCost) * 0.1).tointeger();
+		return 10 * ::Math.ceil((baseCost + pendingCost) * 0.1).tointeger();
 	},
 
 	// Compute equipped signing cost (crowns): BaseHiringCost + 0.80 * item value (20% discount),
@@ -482,5 +418,161 @@
 
 		equipCost *= ::BalancedBackgrounds.Params.EquipmentHiringMult;
 		return 10 * ::Math.ceil((_baseHiringCost + equipCost) * 0.1).tointeger();
+	},
+
+	// Compute tryout cost from equipment-free base hiring cost, capped at `TryoutMaxCost`.
+	function calcTryoutCost( _actor )
+	{
+		local p = ::BalancedBackgrounds.Params;
+		local baseCost = this.calcBaseHiringCost(_actor);
+		local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.TryoutPriceMult : 1.0;
+		local raw = ::Math.minf(p.TryoutMaxCost.tofloat(), p.TryoutBaseCost + baseCost * p.TryoutCostPct) * mult;
+		return ::Math.ceil(::Math.maxf(10.0, ::Math.minf(baseCost - 25.0, raw))).tointeger();
+	},
+
+	// Compute modest lowborn daily wage for `_level`, growing naturally with character level.
+	function calcDailyWageForLevel( _level, _vetMult = 1.015 )
+	{
+		local baseWage = ::BalancedBackgrounds.Params.BaseDailyWage.tofloat();
+		local lvl = ::Math.max(1, _level);
+		local regularLevels = ::Math.min(10, lvl - 1);
+		local wage = baseWage * ::Math.pow(1.1, regularLevels);
+
+		if (lvl > 11)
+		{
+			wage *= ::Math.pow(_vetMult, lvl - 11);
+		}
+
+		return this.roundInt(wage);
+	},
+
+	// Compute per-level-up `[Min, Max, Avg]` expectation for `_attrIdx` and `_talent`.
+	function getLevelUpExpectation( _attrIdx, _talent )
+	{
+		local lvlCfg = ::Const.AttributesLevelUp[_attrIdx];
+		local baseMin = lvlCfg.Min;
+		local baseMax = lvlCfg.Max;
+		local minGain = baseMin;
+		local maxGain = baseMax;
+		local avgGain = 0.5 * (baseMin + baseMax);
+
+		if (_talent < 0)
+		{
+			minGain = baseMin;
+			maxGain = ::Math.max(baseMin, baseMax + _talent);
+			avgGain = 0.5 * (minGain + maxGain);
+		}
+		else if (_talent == 1)
+		{
+			minGain = baseMin + 1;
+			maxGain = baseMax;
+			avgGain = 0.5 * (minGain + maxGain);
+		}
+		else if (_talent == 2)
+		{
+			if (::BalancedBackgrounds.hasMod("mod_hardened"))
+			{
+				minGain = baseMin + 1;
+				maxGain = baseMax + 1;
+				avgGain = 0.5 * (minGain + maxGain);
+			}
+			else if (::BalancedBackgrounds.hasMod("mod_reforged"))
+			{
+				minGain = baseMax - 1;
+				maxGain = baseMax + 1;
+				avgGain = baseMax.tofloat();
+			}
+			else
+			{
+				minGain = baseMax;
+				maxGain = baseMax;
+				avgGain = baseMax.tofloat();
+			}
+		}
+		else if (_talent >= 3)
+		{
+			minGain = baseMin + 2;
+			maxGain = baseMax + 1;
+			avgGain = 0.5 * (minGain + maxGain);
+		}
+
+		return {
+			Min = minGain,
+			Max = maxGain,
+			Avg = avgGain
+		};
+	},
+
+	// Compute expected Level-11 Endgame Potential for all 8 attributes (including traits,
+	// permanent injuries, and talent stars/Xs, while excluding gear/weapons/temporary effects).
+	function computeExpectedProjectedStats( _actor )
+	{
+		if (_actor == null || !("getTalents" in _actor))
+		{
+			return null;
+		}
+
+		if ("getProjectedAttributes" in _actor)
+		{
+			local proj = _actor.getProjectedAttributes();
+
+			if (proj != null && proj.len() >= ::Const.Attributes.COUNT)
+			{
+				local function midAt( _idx )
+				{
+					local pair = proj[_idx];
+					return (pair != null && pair.len() >= 2) ? this.roundInt(0.5 * (pair[0] + pair[1])) : 0;
+				}
+
+				return {
+					Hitpoints    = midAt(::Const.Attributes.Hitpoints),
+					Fatigue      = midAt(::Const.Attributes.Fatigue),
+					Bravery      = midAt(::Const.Attributes.Bravery),
+					Initiative   = midAt(::Const.Attributes.Initiative),
+					MeleeSkill   = midAt(::Const.Attributes.MeleeSkill),
+					RangeSkill   = midAt(::Const.Attributes.RangedSkill),
+					MeleeDefense = midAt(::Const.Attributes.MeleeDefense),
+					RangeDefense = midAt(::Const.Attributes.RangedDefense)
+				};
+			}
+		}
+
+		// Standalone fallback without Reforged's `getProjectedAttributes()`.
+		local baseProps = _actor.getBaseProperties().getClone();
+		local skills = _actor.getSkills();
+
+		if (skills != null)
+		{
+			local wasUpdating = skills.m.IsUpdating;
+			skills.m.IsUpdating = true;
+
+			foreach (s in skills.getSkillsByFunction(@( _skill ) _skill.isType(::Const.SkillType.Trait) || _skill.isType(::Const.SkillType.PermanentInjury)))
+			{
+				s.onUpdate(baseProps);
+			}
+
+			skills.m.IsUpdating = wasUpdating;
+		}
+
+		local remaining = ::Math.max(0, ::Const.XP.MaxLevelWithPerkpoints - _actor.getLevel() + _actor.getLevelUps());
+		local talents = _actor.getTalents();
+
+		local function projVal( _attrIdx, _baseVal )
+		{
+			local t = (talents != null && _attrIdx < talents.len()) ? this.normalizeTalentValue(talents[_attrIdx]) : 0;
+			local exp = this.getLevelUpExpectation(_attrIdx, t);
+			return this.roundInt(_baseVal + remaining * exp.Avg);
+		}
+
+		return {
+			Hitpoints    = projVal(::Const.Attributes.Hitpoints, baseProps.getHitpoints()),
+			Fatigue      = projVal(::Const.Attributes.Fatigue, baseProps.getStamina()),
+			Bravery      = projVal(::Const.Attributes.Bravery, baseProps.getBravery()),
+			Initiative   = projVal(::Const.Attributes.Initiative, baseProps.getInitiative()),
+			MeleeSkill   = projVal(::Const.Attributes.MeleeSkill, baseProps.getMeleeSkill()),
+			RangeSkill   = projVal(::Const.Attributes.RangedSkill, baseProps.getRangedSkill()),
+			MeleeDefense = projVal(::Const.Attributes.MeleeDefense, baseProps.getMeleeDefense()),
+			RangeDefense = projVal(::Const.Attributes.RangedDefense, baseProps.getRangedDefense())
+		};
 	}
 };

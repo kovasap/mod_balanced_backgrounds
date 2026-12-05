@@ -1,12 +1,16 @@
 /* =========================================================================================
  * Balanced Backgrounds - Town Hire Dialog Frontend Hook (`WorldTownScreenHireDialogModule`)
  * =========================================================================================
- * Adds an "Include Equipment" checkbox (checked by default) to the Town Hire Screen:
- *   - When checked, recruits display and charge `FullMoneyCost` (base signing cost + gear).
- *   - When unchecked, recruits display and charge `NoEquipMoneyCost` (base signing cost only)
- *     across both the left-hand roster list cards and the right-hand details panel, updating
- *     affordability colors and the `HireButton` enabled state automatically.
- *   - Routes hiring calls to `onHireRosterEntryWithoutEquipment` when unchecked.
+ * 1. Adds an "Include Equipment" checkbox (checked by default) on the right side of the
+ *    Town Hire Screen footer:
+ *      - Checked   : displays and charges `FullMoneyCost` (base signing cost + 20%-off gear).
+ *      - Unchecked : displays and charges `NoEquipMoneyCost` (base signing cost only) and
+ *        routes hiring to `onHireRosterEntryWithoutEquipment`.
+ * 2. Adds a "Bros Hired: N" indicator on the left side of the Town Hire Screen footer
+ *    (with a detailed tooltip) so the player clearly sees how total run-wide hires drive
+ *    the scaling signing cost.
+ * 3. Live-refreshes every remaining recruit's `FullMoneyCost`, `NoEquipMoneyCost`, and
+ *    `TryoutCost` immediately after hiring a brother in the same town visit.
  * ========================================================================================= */
 
 var BalancedBackgrounds = window.BalancedBackgrounds || { Hooks: {} };
@@ -15,6 +19,10 @@ window.BalancedBackgrounds = BalancedBackgrounds;
 WorldTownScreenHireDialogModule.prototype.mIncludeEquipment = true;
 WorldTownScreenHireDialogModule.prototype.mIncludeEquipmentContainer = null;
 WorldTownScreenHireDialogModule.prototype.mIncludeEquipmentCheckbox = null;
+WorldTownScreenHireDialogModule.prototype.mBrosHiredContainer = null;
+WorldTownScreenHireDialogModule.prototype.mBrosHiredLabel = null;
+WorldTownScreenHireDialogModule.prototype.mBrosHiredCount = 0;
+WorldTownScreenHireDialogModule.prototype.mNextBaseHiringCost = 500;
 
 // Format crown amounts with thousands separators using Battle Brothers' Helper when present.
 WorldTownScreenHireDialogModule.prototype.bbFormatMoney = function (_value)
@@ -26,87 +34,94 @@ WorldTownScreenHireDialogModule.prototype.bbFormatMoney = function (_value)
 	return '' + _value;
 };
 
-// Attribute icons in ::Const.Attributes enum order (0..7) for Clever Recruiter integration.
-BalancedBackgrounds.AttrIconOrder = [
-	'health.png',        // 0 Hitpoints
-	'bravery.png',       // 1 Bravery
-	'fatigue.png',       // 2 Fatigue
-	'initiative.png',    // 3 Initiative
-	'melee_skill.png',   // 4 MeleeSkill
-	'ranged_skill.png',  // 5 RangedSkill
-	'melee_defense.png', // 6 MeleeDefense
-	'ranged_defense.png' // 7 RangedDefense
-];
-
-// Render red X / XX negative talent icons inside Clever Recruiter (or any hire-screen mod)
-// whenever talents are already revealed for `_entry` inside `_container`.
-WorldTownScreenHireDialogModule.prototype.bbApplyNegativeTalentsToContainer = function (_container, _entry)
+// Update the "Bros Hired: N" footer badge text.
+WorldTownScreenHireDialogModule.prototype.bbUpdateBrosHiredDisplay = function (_brosHired, _nextBaseCost)
 {
-	if (!_container || _container.length === 0 || !_entry || !_entry.BB_Talents || _entry.BB_Talents.length < 8)
+	if (typeof _brosHired === 'number')
+	{
+		this.mBrosHiredCount = _brosHired;
+	}
+	if (typeof _nextBaseCost === 'number')
+	{
+		this.mNextBaseHiringCost = _nextBaseCost;
+	}
+
+	if (this.mBrosHiredLabel !== null && this.mBrosHiredLabel.length > 0)
+	{
+		this.mBrosHiredLabel.html('Bros Hired: <span class="bb-bros-hired-count">' + this.mBrosHiredCount + '</span>');
+	}
+};
+
+// Apply refreshed per-recruit costs returned by the backend after hiring a brother.
+WorldTownScreenHireDialogModule.prototype.bbApplyUpdatedRosterCosts = function (_data)
+{
+	if (!_data)
 	{
 		return;
 	}
 
-	_container.find('.bb-cr-neg-talent').remove();
+	if (typeof _data.BrosHired === 'number' || typeof _data.NextBaseHiringCost === 'number')
+	{
+		this.bbUpdateBrosHiredDisplay(_data.BrosHired, _data.NextBaseHiringCost);
+	}
 
-	// Only inject/swap negative talent icons if talents are genuinely revealed on this view
-	// (indicated by at least one visible positive/negative talent image already rendered).
-	var revealedTalents = _container.find('img[src*="talent_1.png"], img[src*="talent_2.png"], img[src*="talent_3.png"], img[src*="talent_-1.png"], img[src*="talent_-2.png"]');
-	if (revealedTalents.length === 0)
+	var costMap = _data.RosterCosts;
+	if (!costMap)
 	{
 		return;
 	}
 
-	var attrIcons = BalancedBackgrounds.AttrIconOrder;
-	var attrSelector = 'img[src*="ui/icons/health.png"], img[src*="ui/icons/bravery.png"], img[src*="ui/icons/fatigue.png"], img[src*="ui/icons/initiative.png"], img[src*="ui/icons/melee_skill.png"], img[src*="ui/icons/ranged_skill.png"], img[src*="ui/icons/melee_defense.png"], img[src*="ui/icons/ranged_defense.png"]';
-
-	for (var idx = 0; idx < 8; ++idx)
+	if (this.mRoster && this.mRoster.length)
 	{
-		var val = _entry.BB_Talents[idx];
-		if (typeof val !== 'number' || val >= 0)
+		for (var i = 0; i < this.mRoster.length; ++i)
 		{
-			continue;
-		}
-
-		var iconIdx = val <= -2 ? -2 : -1;
-		var negSrc = Path.GFX + 'ui/icons/talent_' + iconIdx + '.png';
-		var statImgs = _container.find('img[src*="ui/icons/' + attrIcons[idx] + '"]');
-
-		statImgs.each(function ()
-		{
-			var statImg = $(this);
-			// Find the tightest ancestor representing a single stat cell (contains only 1 stat icon).
-			var cell = statImg.parent();
-			if (cell.length > 0 && cell.parent().length > 0 && cell.parent().find(attrSelector).length === 1)
+			var entry = this.mRoster[i];
+			if (!entry)
 			{
-				cell = cell.parent();
+				continue;
 			}
-			if (!cell || cell.length === 0 || cell.find(attrSelector).length > 1)
+			var updated = costMap[entry['ID']] || costMap['' + entry['ID']];
+			if (updated)
+			{
+				entry['FullMoneyCost'] = updated.FullMoneyCost;
+				entry['NoEquipMoneyCost'] = updated.NoEquipMoneyCost;
+				if (typeof updated.TryoutCost === 'number')
+				{
+					entry['TryoutCost'] = updated.TryoutCost;
+				}
+				this.bbApplyEquipmentCostModeToEntry(entry);
+			}
+		}
+	}
+
+	if (this.mListScrollContainer)
+	{
+		var self = this;
+		this.mListScrollContainer.children().each(function ()
+		{
+			var row = $(this);
+			var listEntry = row.hasClass('list-entry') ? row : row.find('.list-entry:first');
+			var entry = listEntry.length > 0 ? listEntry.data('entry') : row.data('entry');
+			if (!entry)
 			{
 				return;
 			}
-
-			var talentImg = cell.find('img[src*="talent_"]').first();
-			if (talentImg.length > 0)
+			var updated = costMap[entry['ID']] || costMap['' + entry['ID']];
+			if (updated)
 			{
-				talentImg.attr('src', negSrc);
-				talentImg.addClass('bb-negative-talent-img');
-				talentImg.show();
-			}
-			else
-			{
-				var injected = $('<img class="bb-cr-neg-talent bb-negative-talent-img"/>');
-				injected.attr('src', negSrc);
-				cell.append(injected);
+				entry['FullMoneyCost'] = updated.FullMoneyCost;
+				entry['NoEquipMoneyCost'] = updated.NoEquipMoneyCost;
+				if (typeof updated.TryoutCost === 'number')
+				{
+					entry['TryoutCost'] = updated.TryoutCost;
+				}
+				self.bbApplyEquipmentCostModeToEntry(entry);
 			}
 		});
 	}
 };
 
 // Synchronize `_entry.InitialMoneyCost` with the active "Include Equipment" toggle state.
-// Because Vanilla's own `updateListEntryValues` and `updateDetailsPanel` read `InitialMoneyCost`,
-// updating this field lets Vanilla (plus Reforged/Hardened hooks) handle red/white affordability
-// text styling and `HireButton` enablement automatically.
 WorldTownScreenHireDialogModule.prototype.bbApplyEquipmentCostModeToEntry = function (_entry)
 {
 	if (_entry === null || _entry === undefined)
@@ -135,7 +150,7 @@ WorldTownScreenHireDialogModule.prototype.onIncludeEquipmentToggled = function (
 	this.updateDetailsPanel(this.mSelectedEntry);
 };
 
-// Inject the "Include Equipment" checkbox and native tooltip when creating the Hire Dialog DOM.
+// Inject the "Bros Hired: N" indicator and "Include Equipment" checkbox when creating the Hire Dialog DOM.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_createDIV = WorldTownScreenHireDialogModule.prototype.createDIV;
 WorldTownScreenHireDialogModule.prototype.createDIV = function (_parentDiv)
 {
@@ -156,6 +171,23 @@ WorldTownScreenHireDialogModule.prototype.createDIV = function (_parentDiv)
 
 	if (footerContainer !== null && footerContainer.length > 0)
 	{
+		// Footer Left: "Bros Hired: N" counter explaining scaling signing costs.
+		this.mBrosHiredContainer = $('<div class="bb-bros-hired-container"/>');
+		var brosIcon = $('<img class="bb-bros-hired-icon"/>').attr('src', Path.GFX + 'ui/icons/asset_brothers.png');
+		this.mBrosHiredLabel = $('<div class="text-font-normal font-color-subtitle bb-bros-hired-label">Bros Hired: <span class="bb-bros-hired-count">0</span></div>');
+		this.mBrosHiredContainer.append(brosIcon);
+		this.mBrosHiredContainer.append(this.mBrosHiredLabel);
+		footerContainer.append(this.mBrosHiredContainer);
+
+		if (typeof this.mBrosHiredContainer.bindTooltip === 'function')
+		{
+			this.mBrosHiredContainer.bindTooltip({
+				contentType: 'ui-element',
+				elementId: 'world-town-screen.hire-dialog-module.BrosHiredCounter'
+			});
+		}
+
+		// Footer Right: "Include Equipment" checkbox.
 		this.mIncludeEquipmentContainer = $('<div class="bb-include-equipment-container"/>');
 		this.mIncludeEquipmentCheckbox = $('<input type="checkbox" class="bb-include-equipment-checkbox" id="cb-bb-include-equipment" checked="checked"/>');
 		var label = $('<label class="text-font-normal font-color-subtitle bb-include-equipment-label" for="cb-bb-include-equipment">Include Equipment</label>');
@@ -195,10 +227,21 @@ WorldTownScreenHireDialogModule.prototype.createDIV = function (_parentDiv)
 	}
 };
 
-// Clean up checkbox DOM elements and tooltips when destroying the Hire Dialog.
+// Clean up footer controls and tooltips when destroying the Hire Dialog.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_destroyDIV = WorldTownScreenHireDialogModule.prototype.destroyDIV;
 WorldTownScreenHireDialogModule.prototype.destroyDIV = function ()
 {
+	if (this.mBrosHiredContainer !== null)
+	{
+		if (typeof this.mBrosHiredContainer.unbindTooltip === 'function')
+		{
+			this.mBrosHiredContainer.unbindTooltip();
+		}
+		this.mBrosHiredContainer.remove();
+		this.mBrosHiredContainer = null;
+	}
+	this.mBrosHiredLabel = null;
+
 	if (this.mIncludeEquipmentContainer !== null)
 	{
 		if (typeof this.mIncludeEquipmentContainer.unbindTooltip === 'function')
@@ -212,6 +255,20 @@ WorldTownScreenHireDialogModule.prototype.destroyDIV = function ()
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_destroyDIV.call(this);
 };
+
+// Capture `BrosHired` and `NextBaseHiringCost` whenever the Hire Dialog loads roster data.
+if (typeof WorldTownScreenHireDialogModule.prototype.loadFromData === 'function')
+{
+	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_loadFromData = WorldTownScreenHireDialogModule.prototype.loadFromData;
+	WorldTownScreenHireDialogModule.prototype.loadFromData = function (_data)
+	{
+		if (_data)
+		{
+			this.bbUpdateBrosHiredDisplay(_data.BrosHired, _data.NextBaseHiringCost);
+		}
+		BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_loadFromData.call(this, _data);
+	};
+}
 
 // Apply the active price mode before rendering a recruit card and cache its upfront price element.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_addListEntry = WorldTownScreenHireDialogModule.prototype.addListEntry;
@@ -255,11 +312,9 @@ WorldTownScreenHireDialogModule.prototype.addListEntry = function (_data)
 	{
 		lastRow.data('bb-price-label', priceLabel);
 	}
-
-	this.bbApplyNegativeTalentsToContainer(lastRow, _data);
 };
 
-// Refresh upfront crown labels on every roster card whenever money or the gear toggle changes.
+// Refresh upfront crown labels on every roster card whenever money, BrosHired, or the gear toggle changes.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateListEntryValues = WorldTownScreenHireDialogModule.prototype.updateListEntryValues;
 WorldTownScreenHireDialogModule.prototype.updateListEntryValues = function ()
 {
@@ -293,54 +348,51 @@ WorldTownScreenHireDialogModule.prototype.updateListEntryValues = function ()
 	}
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateListEntryValues.call(this);
-
-	if (this.mListScrollContainer)
-	{
-		this.mListScrollContainer.children().each(function ()
-		{
-			var row = $(this);
-			var listEntry = row.hasClass('list-entry') ? row : row.find('.list-entry:first');
-			var entry = listEntry.length > 0 ? listEntry.data('entry') : row.data('entry');
-			if (entry)
-			{
-				self.bbApplyNegativeTalentsToContainer(row, entry);
-			}
-		});
-	}
 };
 
 // Ensure the selected recruit's entry reflects the active price mode before updating details.
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel = WorldTownScreenHireDialogModule.prototype.updateDetailsPanel;
 WorldTownScreenHireDialogModule.prototype.updateDetailsPanel = function (_element)
 {
-	var entryData = null;
 	if (_element !== null && _element !== undefined && _element.length > 0)
 	{
-		entryData = _element.data('entry');
-		this.bbApplyEquipmentCostModeToEntry(entryData);
+		this.bbApplyEquipmentCostModeToEntry(_element.data('entry'));
 	}
 
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_updateDetailsPanel.call(this, _element);
-
-	if (entryData && this.mDetailsPanel && this.mDetailsPanel.Container)
-	{
-		this.bbApplyNegativeTalentsToContainer(this.mDetailsPanel.Container, entryData);
-	}
 };
 
-// Route backend hire calls to `onHireRosterEntryWithoutEquipment` when "Include Equipment" is off.
+// Route backend hire calls and refresh BrosHired + remaining recruit prices live after each hire.
 if (typeof WorldTownScreenHireDialogModule.prototype.notifyBackendHireRosterEntry === 'function')
 {
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_notifyBackendHireRosterEntry = WorldTownScreenHireDialogModule.prototype.notifyBackendHireRosterEntry;
 	WorldTownScreenHireDialogModule.prototype.notifyBackendHireRosterEntry = function (_entryID, _callback)
 	{
+		var self = this;
+		var wrappedCallback = function (_data)
+		{
+			if (_data !== null && _data !== undefined && _data.Result === 0)
+			{
+				self.bbApplyUpdatedRosterCosts(_data);
+			}
+			if (typeof _callback === 'function')
+			{
+				_callback(_data);
+			}
+			if (_data !== null && _data !== undefined && _data.Result === 0)
+			{
+				self.updateListEntryValues();
+				self.updateDetailsPanel(self.mSelectedEntry);
+			}
+		};
+
 		if (!this.mIncludeEquipment)
 		{
-			SQ.call(this.mSQHandle, 'onHireRosterEntryWithoutEquipment', _entryID, _callback);
+			SQ.call(this.mSQHandle, 'onHireRosterEntryWithoutEquipment', _entryID, wrappedCallback);
 			return;
 		}
 
-		BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_notifyBackendHireRosterEntry.call(this, _entryID, _callback);
+		BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_notifyBackendHireRosterEntry.call(this, _entryID, wrappedCallback);
 	};
 }
 else
@@ -348,14 +400,10 @@ else
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_hireRosterEntry = WorldTownScreenHireDialogModule.prototype.hireRosterEntry;
 	WorldTownScreenHireDialogModule.prototype.hireRosterEntry = function (_entryID)
 	{
-		if (this.mIncludeEquipment)
-		{
-			BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_hireRosterEntry.call(this, _entryID);
-			return;
-		}
-
 		var self = this;
-		SQ.call(this.mSQHandle, 'onHireRosterEntryWithoutEquipment', _entryID, function (_data)
+		var method = this.mIncludeEquipment ? 'onHireRosterEntry' : 'onHireRosterEntryWithoutEquipment';
+
+		SQ.call(this.mSQHandle, method, _entryID, function (_data)
 		{
 			if (_data === null || _data.Result !== 0)
 			{
@@ -371,6 +419,7 @@ else
 				}
 			}
 
+			self.bbApplyUpdatedRosterCosts(_data);
 			self.mParent.loadAssetData(_data.Assets);
 			self.updateListEntryValues();
 			self.updateDetailsPanel(self.mSelectedEntry);

@@ -2,18 +2,18 @@
 // Balanced Backgrounds - Mod Preload & Hook Loader
 // =========================================================================================
 // Registers the mod, integrates with MSU when available, and provides a unified hooking API
-// that supports both Modern Hooks (::Hooks, used by Reforged and Hardened) and legacy
-// mod_hooks (::mods_registerMod, used in standalone Vanilla / XBE setups).
+// supporting Modern Hooks (::Hooks, used by Reforged and Hardened) as well as legacy
+// mod_hooks.
 //
-// All hooks are queued in a late load-order bucket after MSU, Modular Vanilla, Dynamic Perks,
-// Reforged, Hardened, and More Backgrounds & Events (XBE) so our uniform base ranges,
-// background-weighted positive/negative talent star rolling, Keep it Simple perk rework,
-// highborn pending level-ups, and stat/star-based economy apply cleanly on top.
+// Queues late after MSU, Modular Vanilla, Dynamic Perks, Reforged, Hardened, and More
+// Backgrounds & Events (XBE) so our Favored/Disfavored stat spreads, guaranteed+random
+// talent stars, Highborn pending level-ups, BrosHired-scaled signing costs, lowborn daily
+// wages, Hardened cart-slot reversion, and Keep it Simple perk rework apply cleanly on top.
 // =========================================================================================
 
 ::BalancedBackgrounds <- {
 	ID = "mod_balanced_backgrounds",
-	Version = "4.0.0",
+	Version = "5.0.0",
 	Name = "Balanced Backgrounds",
 	GitHubURL = "https://github.com/kovasap/mod_balanced_backgrounds",
 
@@ -31,16 +31,12 @@ local loadOrder = [
 	">mod_dynamic_perks",
 	">mod_reforged",
 	">mod_hardened",
-	">mod_backgrounds_and_events",
-	">mod_clever_recruiter",
-	">mod_backgrounds_attribute_ranges",
-	">mod_BAR",
-	">mod_background_attribute_ranges",
-	">mod_backgrounds_and_attribute_ranges"
+	">mod_backgrounds_and_events"
 ];
 
-// Register frontend CSS and JS hooks for the Town Hire Screen "Include Equipment" toggle,
-// Character Screen negative talent (red minus sign) renderer, and Background Tooltip panel.
+// Register frontend CSS and JS hooks for the Town Hire Screen ("Include Equipment" &
+// "Bros Hired" counter), Background Attribute Ranges tooltip, and Character Screen
+// (red X/XX negative talent icons & "Endgame Potential" toggle).
 local function registerUI()
 {
 	local cssFiles = [
@@ -98,8 +94,8 @@ local function loadModFiles()
 	::include("mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/tooltip/tooltip_events");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_groups");
-	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_embrace_asymmetry");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios");
+	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/asset_manager");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/perk_hd_keep_it_simple");
 
 	registerUI();
@@ -125,26 +121,16 @@ if ("Hooks" in ::getroottable())
 	};
 
 	::BalancedBackgrounds.HooksMod.queue(loadOrder, loadModFiles, ::Hooks.QueueBucket.Late);
-	::BalancedBackgrounds.HooksMod.queue([">mod_reforged", ">mod_hardened"], function()
-	{
-		if ("applyEmbraceAsymmetryPerkDef" in ::BalancedBackgrounds)
-		{
-			::BalancedBackgrounds.applyEmbraceAsymmetryPerkDef(true);
-		}
-	}, ::Hooks.QueueBucket.FirstWorldInit);
 }
 else
 {
 	::mods_registerMod(::BalancedBackgrounds.ID, ::BalancedBackgrounds.Version, ::BalancedBackgrounds.Name);
 
-	// Legacy mod_hooks expects paths without the leading "scripts/" prefix.
 	local function stripScriptsPrefix( _script )
 	{
 		return _script.find("scripts/") == 0 ? _script.slice(8) : _script;
 	}
 
-	// Lightweight adapter allowing Modern Hooks style `q.method = @(__original) ...` definitions
-	// to run seamlessly on legacy mod_hooks environments without duplicating hook files.
 	local function applyLegacyHook( _target, _fn )
 	{
 		local proxy = {}.setdelegate({
@@ -198,5 +184,5 @@ else
 		});
 	};
 
-	::mods_queue(::BalancedBackgrounds.ID, ">msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events, >mod_clever_recruiter, >mod_backgrounds_attribute_ranges, >mod_BAR, >mod_background_attribute_ranges, >mod_backgrounds_and_attribute_ranges", loadModFiles);
+	::mods_queue(::BalancedBackgrounds.ID, ">msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events", loadModFiles);
 }
