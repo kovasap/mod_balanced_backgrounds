@@ -25,7 +25,7 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 - **Random Bonus Stars**: Specialized backgrounds normally roll **1** additional non-disfavored attribute (with a rare **10%** chance for **2**) for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`). Negative stars **only** appear on disfavored stats.
 - **`All-Around` (`Yes`)**: Slightly elevated Vanilla-variance rolls across all 8 stats, no favored/disfavored stats, and standard Vanilla 3-stat random talents.
 - **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats. Every hireable Highborn shares a row and identical statline with its Lowborn twin (`Lowborn / Highborn`); `Extra Lvls` applies to the Highborn twin only (the Lowborn twin starts at Level 1).
-- **Hiring Cost Scaling (by total `BrosHired` in run)**: #1: 500c, #2: 650c, #3: 850c, #4: 1,150c, #5: 1,500c, #6: 1,950c, #7: 2,550c, #8: 3,350c, #9: 4,400c, #10: 5,800c, #11: 7,600c, #12: 10,000c *(plus Highborn pending level surcharge and 20%-discounted gear)*. All brothers receive modest lowborn daily wages (`8c/day` at L1, scaling gently with level).
+- **Hiring Cost Scaling (by total `BrosHired` in run)**: #1: 400c, #2: 550c, #3: 750c, #4: 1,000c, #5: 1,300c, #6: 1,700c, #7: 2,200c, #8: 2,850c, #9: 3,700c, #10: 4,800c, #11: 6,200c, #12: 8,000c *(plus Highborn pending level surcharge and 20%-discounted gear)*. All brothers receive modest lowborn daily wages (`8c/day` at L1, scaling gently with level).
 - **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual, and Hardened's Cart Upgrade requirement for the 11th & 12th frontline slots is reverted.
 - **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's profile automatically.
 
@@ -35,49 +35,49 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls | Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Anatomist** / **Witchhunter** | X |  | ★★ |  |  | ★ | X |  |  | +1-+3 | Fearless, clinical hunter of horrors with steady ranged precision |
-| **Apprentice** / **Daytaler *(+ Southern)*** / **Squire** |  |  |  |  |  |  |  |  | Yes | +1-+3 | Adaptable recruit with balanced potential across all attributes |
+| **Anatomist** / **Witchhunter** | X |  | ★★ |  |  | ★ | X |  |  | +3-+4 | Fearless, clinical hunter of horrors with steady ranged precision |
+| **Apprentice** / **Daytaler *(+ Southern)*** / **Squire** |  |  |  |  |  |  |  |  | Yes | +3-+4 | Adaptable recruit with balanced potential across all attributes |
 | **Beggar *(+ Southern)*** |  |  |  | ★ |  |  | ★ | ★ |  | 0 | Dodgy street survivor used to ducking blows and stones |
 | **Bowyer** |  |  | X |  |  | ★★ |  |  |  | 0 | Master bow-maker with a sharp eye but timid nerves |
-| **Brawler** / **Barbarian** | ★★ |  | X |  | ★ |  |  |  |  | +1-+3 | Tough-as-nails melee scrapper trading blows through sheer grit |
-| **Butcher *(+ Southern)*** / **Executioner *(+ Southern)*** |  |  | ★ |  | ★★ |  | XX |  |  | +1-+3 | Cold-blooded heavy chopper delivering lethal strikes with zero guard |
+| **Brawler** / **Barbarian** | ★★ |  | X |  | ★ |  |  |  |  | +3-+4 | Tough-as-nails melee scrapper trading blows through sheer grit |
+| **Butcher *(+ Southern)*** / **Executioner *(+ Southern)*** |  |  | ★ |  | ★★ |  | XX |  |  | +3-+4 | Cold-blooded heavy chopper delivering lethal strikes with zero guard |
 | **Caravan Hand *(+ Southern)*** | ★ | ★ | ★ |  |  |  |  |  |  | 0 | Sturdy road escort used to long marches and ambushes |
-| **Cripple *(+ Southern)*** / **Swordmaster** | XX | X |  | X | ★★ |  | ★ |  |  | +2-+5 | Peerless blade mastery trapped in an aging or broken body |
+| **Cripple *(+ Southern)*** / **Swordmaster** | XX | X |  | X | ★★ |  | ★ |  |  | +4-+5 | Peerless blade mastery trapped in an aging or broken body |
 | **Cultist** | ★ |  | ★★ | X |  |  |  |  |  | 0 | Fanatical, pain-hardened Davkul devotee |
 | **Deserter** |  |  | XX |  | ★ |  | ★ |  |  | +0-+1 | Drilled soldier who breaks easily under pressure |
 | **Eunuch *(+ Southern)*** |  | ★ |  |  |  |  | ★ | ★ |  | 0 | Composed palace guard skilled at defense and endurance |
 | **Farmhand** | ★ | ★★ |  | X |  |  |  |  |  | 0 | Tireless, sturdy field laborer built for heavy gear |
-| **Fisherman *(+ Southern)*** / **Raider** |  | ★ |  |  | ★ |  |  |  |  | +1-+3 | Hard-working coastal fighter swinging heavy tools and weapons all day |
-| **Flagellant** / **Oathtaker** | X | X | ★★ |  | ★ |  |  |  |  | +2-+5 | Fanatical zealot driven by iron faith and relentless melee conviction |
+| **Fisherman *(+ Southern)*** / **Raider** |  | ★ |  |  | ★ |  |  |  |  | +3-+4 | Hard-working coastal fighter swinging heavy tools and weapons all day |
+| **Flagellant** / **Oathtaker** | X | X | ★★ |  | ★ |  |  |  |  | +4-+5 | Fanatical zealot driven by iron faith and relentless melee conviction |
 | **Gambler *(+ Southern)*** |  |  | ★ | ★★ |  |  |  |  |  | 0 | Quick-witted risk-taker with cool nerves |
 | **Gravedigger** |  | ★★ | ★ | X |  |  |  |  |  | 0 | Plodding, tireless laborer unfazed by the dead |
 | **Graverobber** |  |  |  |  | ★ |  |  | ★ |  | 0 | Wiry tomb raider fighting dirty while keeping low under fire |
 | **Historian *(+ Southern)*** | X | X | ★ |  |  |  | ★ |  |  | 0 | Cautious, composed scholar unsuited to physical strain |
-| **Houndmaster** / **Beast Slayer** |  | ★ | ★ |  |  | ★ | X |  |  | +1-+3 | Fearless beast tracker built for long hunts and steady ranged fire |
+| **Houndmaster** / **Beast Slayer** |  | ★ | ★ |  |  | ★ | X |  |  | +3-+4 | Fearless beast tracker built for long hunts and steady ranged fire |
 | **Indebted (Northern)** | ★ |  | ★ | ★ |  |  |  |  |  | 0 | Hardy, fierce northern captive |
 | **Indebted (Southern)** |  | ★ |  | ★★ |  |  |  |  |  | 0 | Nimble, tireless southern laborer |
-| **Indebted (Standard)** / **Gladiator** | X | X | X | ★ | ★ |  | ★ |  |  | +2-+5 | Arena-hardened duelist relying on lethal speed and footwork |
-| **Juggler *(+ Southern)*** / **Nomad (Ranged)** | X | X |  |  |  | ★ | ★ |  |  | +1-+3 | Agile skirmisher weaving past blows while loosing accurate throws and arrows |
-| **Killer on the Run** / **Assassin *(+ Southern)*** | XX | X |  | ★★ | ★ |  | ★ |  |  | +2-+5 | Lightning-fast, fragile shadow killer striking before foes react |
-| **Lumberjack** / **Hedge Knight** | ★ | ★★ | X | XX | ★ |  |  |  |  | +2-+5 | Heavy-handed powerhouse of immense stamina, slow and unruly |
-| **Manhunter** / **Retired Soldier** | X | X |  | X | ★ |  | ★ |  |  | +1-+3 | Hardened veteran fighter with disciplined technique over raw vigor |
+| **Indebted (Standard)** / **Gladiator** | X | X | X | ★ | ★ |  | ★ |  |  | +4-+5 | Arena-hardened duelist relying on lethal speed and footwork |
+| **Juggler *(+ Southern)*** / **Nomad (Ranged)** | X | X |  |  |  | ★ | ★ |  |  | +3-+4 | Agile skirmisher weaving past blows while loosing accurate throws and arrows |
+| **Killer on the Run** / **Assassin *(+ Southern)*** | XX | X |  | ★★ | ★ |  | ★ |  |  | +4-+5 | Lightning-fast, fragile shadow killer striking before foes react |
+| **Lumberjack** / **Hedge Knight** | ★ | ★★ | X | XX | ★ |  |  |  |  | +4-+5 | Heavy-handed powerhouse of immense stamina, slow and unruly |
+| **Manhunter** / **Retired Soldier** | X | X |  | X | ★ |  | ★ |  |  | +3-+4 | Hardened veteran fighter with disciplined technique over raw vigor |
 | **Mason** | ★ | ★ |  |  |  |  | ★ |  |  | 0 | Rock-solid stoneworker built like a fortress wall |
 | **Messenger** |  | ★★ |  |  | X |  |  | ★ |  | 0 | Long-distance runner dodging arrows on the road |
-| **Militia** / **Sellsword** | X | X | X |  | ★ | ★ | ★ |  |  | +2-+5 | Versatile fighter trained in blade, shield, and bow |
+| **Militia** / **Sellsword** | X | X | X |  | ★ | ★ | ★ |  |  | +4-+5 | Versatile fighter trained in blade, shield, and bow |
 | **Miller** | ★★ | ★ |  | X |  |  |  |  |  | 0 | Broad-shouldered flour-hauler with lumbering strength |
 | **Miner** | ★★ | X | ★ |  |  |  |  |  |  | 0 | Iron-nerved tunnel delver with soot-shortened breath |
-| **Minstrel** / **Adventurous Noble** | X | X | ★ |  | ★ |  | ★ | XX |  | +2-+5 | Dashing, poised duelist unused to harsh toil or arrow fire |
+| **Minstrel** / **Adventurous Noble** | X | X | ★ |  | ★ |  | ★ | XX |  | +4-+5 | Dashing, poised duelist unused to harsh toil or arrow fire |
 | **Monk** |  |  | ★★ |  |  |  |  |  |  | 0 | Serene, steadfast ascetic of unwavering resolve |
 | **Peddler *(+ Southern)*** |  |  |  |  | XX |  | ★★ | ★ |  | 0 | Slippery merchant adept at staying alive, awful in a fight |
-| **Pimp** / **Disowned Noble** |  | X | X |  | ★★ |  |  |  |  | +1-+3 | Pampered, slick bladesman relying on sharp strikes over endurance |
-| **Poacher** / **Hunter** | X |  |  | ★ |  | ★★ | X |  |  | +1-+3 | Dead-eye woodsman with swift draw and light frame |
+| **Pimp** / **Disowned Noble** |  | X | X |  | ★★ |  |  |  |  | +3-+4 | Pampered, slick bladesman relying on sharp strikes over endurance |
+| **Poacher** / **Hunter** | X |  |  | ★ |  | ★★ | X |  |  | +3-+4 | Dead-eye woodsman with swift draw and light frame |
 | **Ratcatcher** |  |  |  | ★★ |  |  |  | ★ |  | 0 | Twitchy, evasive sewer hunter with lightning reflexes |
 | **Refugee** |  | ★★ | X | ★ |  |  |  |  |  | 0 | Hardened runaway with strong legs and frayed nerves |
-| **Servant *(+ Southern)*** / **Bastard** |  |  | X |  | ★★ |  | X |  |  | +1-+3 | Fiercely aggressive household fighter with rough discipline and guard |
+| **Servant *(+ Southern)*** / **Bastard** |  |  | X |  | ★★ |  | X |  |  | +3-+4 | Fiercely aggressive household fighter with rough discipline and guard |
 | **Shepherd *(+ Southern)*** | ★ |  |  |  |  | ★ |  |  |  | 0 | Hardy hill-walking herder handy with a sling |
 | **Tailor *(+ Southern)*** |  | ★ |  |  |  | ★ |  |  |  | 0 | Patient, steady-handed craftsperson with enduring precision |
 | **Thief *(+ Southern)*** | X | X |  | ★ | X |  | ★★ |  |  | 0 | Slippery cutpurse nearly untouchable in melee |
-| **Vagabond** / **Nomad (Melee)** | X |  | X |  | ★ |  | ★ | ★ |  | +1-+3 | Wiry wanderer adept at dodging blade and arrow |
+| **Vagabond** / **Nomad (Melee)** | X |  | X |  | ★ |  | ★ | ★ |  | +3-+4 | Wiry wanderer adept at dodging blade and arrow |
 | **Wildman** | ★★ | ★★ | ★ |  |  |  | X | XX |  | +0-+1 | Untamed powerhouse of monstrous vitality and zero guard |
 
 ## Vanilla Event & Origin Backgrounds
@@ -88,13 +88,13 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Companion (1H / Southern)** |  |  |  |  |  |  |  |  | Yes | 0 | Dependable veteran companion with balanced stats |
 | **Companion (2H / Southern)** | ★ |  |  |  | ★ |  |  |  |  | 0 | Stout frontline companion swinging heavy weapons |
 | **Companion (Ranged / Southern)** |  |  |  | ★ |  | ★ |  |  |  | 0 | Quick-eyed ranged companion |
-| **Converted Crusader** | XX | X | ★★ |  | ★ |  | ★ |  |  | +2-+5 | Shattered, fanatical crusader with unyielding skill |
+| **Converted Crusader** | XX | X | ★★ |  | ★ |  | ★ |  |  | +4-+5 | Shattered, fanatical crusader with unyielding skill |
 | **Converted Cultist** | ★ |  | ★★ | X |  |  |  |  |  | 0 | Newly indoctrinated zealot hardened in body and faith |
 | **Crusader** | ★ | X | ★★ | XX | ★ |  |  | X |  | +8 | Holy knight of towering faith and relentless strikes |
 | **Gladiator (Old)** | X | X | X | ★ | ★ |  | ★ |  |  | +2 | Aging pit fighter relying on technique and speed |
 | **Gladiator (Origin)** | X | X | X | ★ | ★ |  | ★ |  |  | 0 | Flashy arena fighter built for swift melee duels |
 | **King's Guard** | ★ | ★ | X | XX | ★ |  | ★ | XX |  | 0 | Elite royal bodyguard forged for heavy melee combat |
-| **Lindwurm Slayer** | X | X | ★ | ★ | ★ | ★ |  | X |  | +1-+3 | Daring dragon-hunter versatile in every weapon |
+| **Lindwurm Slayer** | X | X | ★ | ★ | ★ | ★ |  | X |  | +3-+4 | Daring dragon-hunter versatile in every weapon |
 | **Monk Turned Flagellant** | X | ★ | ★★ |  |  |  |  |  |  | 0 | Broken ascetic channeling faith into raw endurance |
 | **Oathtaker (Old / Origin)** | X | X | ★★ |  | ★ |  |  |  |  | 0 | Aging oathbound zealot driven by iron faith and martial conviction |
 | **Orc Slayer** | ★ | ★ | ★ | XX | ★ |  | X | X |  | +8 | Grim greenskin-hunter built for brutal slugfests |
@@ -106,35 +106,35 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls | Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Old Swordmaster** | XX | X |  | X | ★★ |  | ★ |  |  | +2 | Aging master duelist with supreme technique |
-| **Renowned Swordmaster** | XX | XX |  | ★ | ★★ |  | ★ | X |  | +2-+5 | Legendary swift duelist of unmatched blade artistry |
+| **Renowned Swordmaster** | XX | XX |  | ★ | ★★ |  | ★ | X |  | +4-+5 | Legendary swift duelist of unmatched blade artistry |
 
 ## More Backgrounds & Events (XBE) Backgrounds
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-Around | Extra Lvls | Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Atilliator** / **Arbalester** | X |  |  | X |  | ★★ |  | ★ |  | +1-+3 | Disciplined crossbow specialist trading shots from cover |
-| **Barkeep** / **Bodyguard** | ★★ |  |  | X |  |  | ★ |  |  | +1-+3 | Stout protector built to weather brawls and hold the door |
-| **Blacksmith** / **Berserker** | ★★ | ★ |  |  | ★ |  | X |  |  | +1-+3 | Raw-strength powerhouse shrugging off wounds in heavy melee |
-| **Carpenter** / **Folk Hero** | ★★ |  | ★ | X | ★ |  | XX | X |  | +3-+6 | Stout-hearted commoner giant charging headlong without a guard |
+| **Atilliator** / **Arbalester** | X |  |  | X |  | ★★ |  | ★ |  | +3-+4 | Disciplined crossbow specialist trading shots from cover |
+| **Barkeep** / **Bodyguard** | ★★ |  |  | X |  |  | ★ |  |  | +3-+4 | Stout protector built to weather brawls and hold the door |
+| **Blacksmith** / **Berserker** | ★★ | ★ |  |  | ★ |  | X |  |  | +3-+4 | Raw-strength powerhouse shrugging off wounds in heavy melee |
+| **Carpenter** / **Folk Hero** | ★★ |  | ★ | X | ★ |  | XX | X |  | +5-+6 | Stout-hearted commoner giant charging headlong without a guard |
 | **Cartographer** | X |  | ★ | ★ |  |  |  | ★★ |  | 0 | Keen-eyed scout reading terrain to avoid enemy fire |
 | **Cobbler** |  | ★★ | X |  |  |  | ★ |  |  | 0 | Tireless tradesman light on their feet but wary of battle |
-| **Con Artist** / **Lancer** | X |  |  | ★ | ★★ |  | X |  |  | +1-+3 | Aggressive quick-striker lunging first with ruthless accuracy |
+| **Con Artist** / **Lancer** | X |  |  | ★ | ★★ |  | X |  |  | +3-+4 | Aggressive quick-striker lunging first with ruthless accuracy |
 | **Cook** | ★★ |  | X | ★ |  |  |  |  |  | 0 | Hearty, quick-handed camp cook who dislikes real danger |
-| **Dissenter** / **Outlander** | X | X | ★ | ★ | ★ |  |  |  |  | +1-+3 | Bold, defiant fighter relying on speed and nerve |
-| **Drifter** / **Pirate** |  |  |  | ★ | ★ |  |  |  |  | +1-+3 | Agile, opportunistic fighter darting in for fast strikes |
+| **Dissenter** / **Outlander** | X | X | ★ | ★ | ★ |  |  |  |  | +3-+4 | Bold, defiant fighter relying on speed and nerve |
+| **Drifter** / **Pirate** |  |  |  | ★ | ★ |  |  |  |  | +3-+4 | Agile, opportunistic fighter darting in for fast strikes |
 | **Druid** | ★ |  | ★★ |  | X |  |  |  |  | +0-+1 | Wilderness mystic of deep vitality and unshakable spirit |
-| **Falconer** / **Bounty Hunter** | X | X |  | ★ | ★ | ★ |  |  |  | +1-+3 | Quick-draw hunter-tracker lethal up close or at range |
-| **Fletcher** / **Master Archer** | XX |  |  | ★ |  | ★★ | X | ★ |  | +2-+5 | Peerless longbow specialist dueling archers at range |
+| **Falconer** / **Bounty Hunter** | X | X |  | ★ | ★ | ★ |  |  |  | +3-+4 | Quick-draw hunter-tracker lethal up close or at range |
+| **Fletcher** / **Master Archer** | XX |  |  | ★ |  | ★★ | X | ★ |  | +4-+5 | Peerless longbow specialist dueling archers at range |
 | **Gardener** | ★ |  |  |  |  |  |  | ★ |  | 0 | Hardy outdoor tender used to rough weather and taking cover |
-| **Hangman** / **Paladin Commander** |  | XX | ★★ | XX | ★ |  | ★ |  |  | +3-+6 | Grim, iron-willed authority anchoring the line through sheer nerve |
+| **Hangman** / **Paladin Commander** |  | XX | ★★ | XX | ★ |  | ★ |  |  | +5-+6 | Grim, iron-willed authority anchoring the line through sheer nerve |
 | **Herbalist** |  |  | ★ |  |  |  |  | ★ |  | 0 | Composed wilderness gatherer calm under ambush |
 | **Leper** | ★★ | XX | ★★ |  |  |  |  |  |  | 0 | Numb, fearless outcast impervious to pain and panic |
 | **Locksmith** |  |  |  | ★★ |  |  | ★ |  |  | 0 | Deft, quick-fingered craftsman slipping past grabs |
 | **Painter** |  |  |  | ★★ |  | ★ |  |  |  | 0 | Keen-eyed, nimble artist with swift precision |
 | **Roofer** | X | ★ |  | X | X |  | ★★ |  |  | 0 | Sure-footed acrobat with uncanny balance and dodge |
-| **Skirmisher** / **Myrmidon** | ★ |  | XX |  | ★ | ★ | X |  |  | +1-+3 | Hardy spear-and-javelin skirmisher with volatile morale |
+| **Skirmisher** / **Myrmidon** | ★ |  | XX |  | ★ | ★ | X |  |  | +3-+4 | Hardy spear-and-javelin skirmisher with volatile morale |
 | **Surgeon** |  | X | ★ |  | ★ |  |  |  |  | 0 | Cool-headed battlefield sawbones with precise bladework |
-| **Torturer** / **Champion** | ★★ | X | X | XX | ★ |  | ★ |  |  | +3-+6 | Towering melee brute dominating close-quarters exchanges |
+| **Torturer** / **Champion** | ★★ | X | X | XX | ★ |  | ★ |  |  | +5-+6 | Towering melee brute dominating close-quarters exchanges |
 | **Town Watchman** |  |  | X |  | ★ | ★ |  |  |  | 0 | City levy trained in halberd and crossbow, timid in real war |
 
 ---

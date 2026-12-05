@@ -217,6 +217,20 @@
 			html += format("<div class='bb-bg-affinities-pending'>Starting Extra Level-Ups: <span class='bb-affinity-pending-val'>+%i to +%i</span></div>", profile.PendingLevels[0], profile.PendingLevels[1]);
 		}
 
+		if (p.EnableOriginRebalance)
+		{
+			local originID = econ.getActiveOriginID();
+
+			if (originID == "scenario.militia")
+			{
+				html += "<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Peasant Militia:</span> Favored talents capped at 1 star (no random bonus star)</div>";
+			}
+			else if (originID == "scenario.manhunters" && this.getID() == "background.slave")
+			{
+				html += format("<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Captive (Manhunters):</span> %i MAtk, %i MDef; favored talents capped at 1 star</div>", p.ManhuntersSlaveMeleeSkillPenalty, p.ManhuntersSlaveMeleeDefensePenalty);
+			}
+		}
+
 		return [
 			{
 				id = 4,
@@ -365,13 +379,15 @@
 	};
 
 	// Pay all brothers modest lowborn daily wages (growing naturally with level via
-	// Vanilla/Hardened's standard level progression).
+	// Vanilla/Hardened's standard level progression), plus origin-specific adjustments
+	// (Gladiators high upkeep; Manhunters unpaid Indebted + Captive combat debuff).
 	q.onUpdate = @() function( _properties )
 	{
-		local isManhunterOrigin = ("State" in ::World)
-			&& ::World.State != null
-			&& ::World.Assets.getOrigin() != null
-			&& ::World.Assets.getOrigin().getID() == "scenario.manhunters";
+		local p = ::BalancedBackgrounds.Params;
+		local originID = ::BalancedBackgrounds.Economy.getActiveOriginID();
+		local isManhunterOrigin = (originID == "scenario.manhunters");
+		local isGladiatorOrigin = (originID == "scenario.gladiators");
+		local actor = this.getContainer().getActor();
 
 		local isUnpaidAvatarOrManhunterSlave = this.getContainer().hasSkill("trait.player")
 			|| (isManhunterOrigin && this.getID() == "background.slave");
@@ -382,16 +398,33 @@
 		}
 		else
 		{
-			local actor = this.getContainer().getActor();
 			local level = actor != null ? actor.getLevel() : 1;
 			local vetMult = ("CostMultPerVeteranLevel" in this.m) ? this.m.CostMultPerVeteranLevel : 1.015;
-			_properties.DailyWage += ::BalancedBackgrounds.Economy.calcDailyWageForLevel(level, vetMult);
+			local wage = ::BalancedBackgrounds.Economy.calcDailyWageForLevel(level, vetMult);
+
+			if (p.EnableOriginRebalance && isGladiatorOrigin)
+			{
+				local isStartingGlad = actor != null && actor.getFlags().get("IsPlayerCharacter");
+				local mult = isStartingGlad ? p.GladiatorsStarterWageMult : p.GladiatorsCompanyWageMult;
+				wage = ::BalancedBackgrounds.Economy.roundInt(wage * mult);
+			}
+
+			_properties.DailyWage += wage;
 		}
 
-		// Preserve Vanilla's non-Indebted XP penalty for the Manhunters origin.
-		if (isManhunterOrigin && this.getID() != "background.slave")
+		// Preserve Vanilla's non-Indebted XP penalty for the Manhunters origin, and apply
+		// the Manhunters-only Captive debuff to Indebted so Whip remains essential.
+		if (isManhunterOrigin)
 		{
-			_properties.XPGainMult *= 0.9;
+			if (this.getID() != "background.slave")
+			{
+				_properties.XPGainMult *= 0.9;
+			}
+			else if (p.EnableOriginRebalance)
+			{
+				_properties.MeleeSkill += p.ManhuntersSlaveMeleeSkillPenalty;
+				_properties.MeleeDefense += p.ManhuntersSlaveMeleeDefensePenalty;
+			}
 		}
 	};
 

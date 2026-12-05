@@ -12,7 +12,7 @@
 //   3. Highborn & veteran backgrounds start with guaranteed pending level-ups (`PendingLevels`)
 //      instead of inflated Level-1 stats, with a power-law crown surcharge.
 //   4. Hiring cost scales cleanly with total brothers hired so far in the run (`BrosHired`,
-//      including dead/dismissed brothers) from 500c (1st hire) up to 10,000c (12th+ hire),
+//      including dead/dismissed brothers) from 400c (1st hire) up to 8,000c (12th+ hire),
 //      plus Highborn pending level-ups and 20%-discounted equipment.
 //   5. All brothers receive modest lowborn daily wages (`BaseDailyWage` at L1, growing with
 //      level via Vanilla/Hardened's standard progression).
@@ -200,6 +200,17 @@
 		return out;
 	},
 
+	// Safely return the active campaign origin ID (or "" outside a campaign).
+	function getActiveOriginID()
+	{
+		if (("State" in ::World) && ::World.State != null && ::World.Assets != null && ::World.Assets.getOrigin() != null)
+		{
+			return ::World.Assets.getOrigin().getID();
+		}
+
+		return "";
+	},
+
 	// Populate `_actor.m.Talents` according to Favored/Disfavored rules:
 	//   - Favored (+1) -> 1 star; Highly Favored (+2) -> 2 stars.
 	//   - Disfavored (-1) -> -1 (red X); Highly Disfavored (-2) -> -2 (red XX).
@@ -207,7 +218,9 @@
 	//   - All-Arounder (0 favored stats) rolls standard Vanilla 3-stat talents (60/30/10%).
 	//   - Specialized backgrounds (>= 1 favored stat) roll `BonusRandomTalentSlots` distinct
 	//     non-disfavored stats, adding +1 or +2 stars (capped at 3).
-	function rollTalentsForActor( _actor )
+	//   - Origin rebalancing: Peasant Militia and Manhunters Indebted cap favored stars at
+	//     1* and omit the specialized bonus star slot (Militia All-Arounders roll 2 slots).
+	function rollTalentsForActor( _actor, _overrideProfile = null )
 	{
 		if (_actor == null)
 		{
@@ -216,13 +229,17 @@
 
 		local bg = _actor.getBackground();
 
-		if (bg == null)
+		if (bg == null && _overrideProfile == null)
 		{
 			return;
 		}
 
 		local p = ::BalancedBackgrounds.Params;
-		local profile = this.getBackgroundProfile(bg);
+		local profile = _overrideProfile != null ? _overrideProfile : this.getBackgroundProfile(bg);
+		local originID = p.EnableOriginRebalance ? this.getActiveOriginID() : "";
+		local isMilitia = (originID == "scenario.militia") && (_overrideProfile == null);
+		local isManhunterSlave = (originID == "scenario.manhunters") && (bg != null && bg.getID() == "background.slave") && (_overrideProfile == null);
+		local capFavoredAtOne = isMilitia || isManhunterSlave;
 		local maxNeg = ::Math.max(1, p.MaxNegativeTalentDepth);
 		local talents = array(::Const.Attributes.COUNT, 0);
 		local numFavored = 0;
@@ -230,11 +247,11 @@
 		for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 		{
 			local k = this.AttrIndexToKey[i];
-			local aff = profile.Affinities[k];
+			local aff = (k in profile.Affinities) ? profile.Affinities[k] : 0;
 
 			if (aff > 0)
 			{
-				talents[i] = this.clampInt(aff, 1, 3);
+				talents[i] = capFavoredAtOne ? 1 : this.clampInt(aff, 1, 3);
 				numFavored++;
 			}
 			else if (aff < 0)
@@ -245,7 +262,8 @@
 
 		if (profile.IsAllArounder || numFavored == 0)
 		{
-			// Standard Vanilla 3-stat random distribution on non-disfavored attributes.
+			// Standard Vanilla 3-stat random distribution on non-disfavored attributes
+			// (reduced to 2 slots in Peasant Militia).
 			local candidates = [];
 
 			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
@@ -256,7 +274,8 @@
 				}
 			}
 
-			local slots = ::Math.min(p.AllArounderRandomTalentSlots, candidates.len());
+			local aaSlotLimit = isMilitia ? p.MilitiaAllArounderTalentSlots : p.AllArounderRandomTalentSlots;
+			local slots = ::Math.min(aaSlotLimit, candidates.len());
 
 			for (local s = 0; s < slots; ++s)
 			{
@@ -268,7 +287,7 @@
 				talents[attrIdx] = r <= 60 ? 1 : (r <= 90 ? 2 : 3);
 			}
 		}
-		else
+		else if (!capFavoredAtOne)
 		{
 			// Distribute remaining positive stars randomly among non-disfavored stats (< 3 stars):
 			// normally `BonusRandomTalentSlots` (1), with a rare `BonusExtraSlotChance`% chance for +1 slot (2).
@@ -277,8 +296,9 @@
 			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 			{
 				local k = this.AttrIndexToKey[i];
+				local aff = (k in profile.Affinities) ? profile.Affinities[k] : 0;
 
-				if (profile.Affinities[k] >= 0 && talents[i] < 3)
+				if (aff >= 0 && talents[i] < 3)
 				{
 					candidates.push(i);
 				}
@@ -329,6 +349,56 @@
 		}
 	},
 
+	// Apply a bespoke Favored/Disfavored profile (attributes + talents + level-up rolls) to
+	// an origin starting character (Lone Wolf avatar, Gladiator Lion/Bear/Viper, Anatomists).
+	function applyBespokeProfileToActor( _actor, _affinities, _isAllArounder = false )
+	{
+		if (_actor == null || _actor.getBackground() == null)
+		{
+			return;
+		}
+
+		local fullAff = {};
+		foreach (k in this.AttrKeys)
+		{
+			fullAff[k] <- (k in _affinities) ? _affinities[k] : 0;
+		}
+
+		local profile = {
+			Affinities = fullAff,
+			PendingLevels = null,
+			IsAllArounder = _isAllArounder
+		};
+
+		local bg = _actor.getBackground();
+		local hpOffset = ("HD_HitpointModifier" in bg.m) ? bg.m.HD_HitpointModifier : 0;
+		local props = _actor.getBaseProperties();
+
+		foreach (k in this.AttrKeys)
+		{
+			local rng = this.getAttributeRangeForStat(k, fullAff[k], _isAllArounder);
+			local rolled = ::Math.rand(rng[0], rng[1]);
+			if (k == "Hitpoints" && hpOffset != 0)
+			{
+				rolled += hpOffset;
+			}
+			props[k] = rolled;
+		}
+
+		this.rollTalentsForActor(_actor, profile);
+		_actor.m.BB_RolledTalents = clone _actor.m.Talents;
+		_actor.m.Attributes = [];
+		_actor.fillAttributeLevelUpValues(::Const.XP.MaxLevelWithPerkpoints - 1);
+		bg.adjustHiringCostBasedOnEquipment();
+
+		if (_actor.getSkills() != null)
+		{
+			_actor.getSkills().update();
+		}
+
+		_actor.setHitpoints(_actor.getHitpointsMax());
+	},
+
 	// Roll the starting character level (`1 + pendingLevelUps`) for `_bg`.
 	// Highborn & veteran backgrounds with `PendingLevels = [min, max]` always start with
 	// pending level-ups to spend; Origin Companions and Crisis Level-8+ recruits keep theirs.
@@ -360,8 +430,10 @@
 			return _bg.m.Level;
 		}
 
-		local minPending = this.clampInt(pendingRange[0], 1, 6);
-		local maxPending = this.clampInt(pendingRange[1], minPending, 6);
+		// Clamp hired pending level-ups to +3..+6 (starting Level 4..7).
+		local maxPendingCap = ::Math.min(6, ::Const.XP.MaxLevelWithPerkpoints - 1);
+		local minPending = this.clampInt(pendingRange[0], 3, maxPendingCap);
+		local maxPending = this.clampInt(pendingRange[1], minPending, maxPendingCap);
 		local weights = p.PendingLevelWeights;
 		local totalWeight = 0;
 
@@ -413,7 +485,7 @@
 
 		if (table == null || table.len() == 0)
 		{
-			return 500;
+			return 400;
 		}
 
 		local idx = this.clampInt(h, 0, table.len() - 1);
@@ -431,6 +503,11 @@
 		local pendingCost = pendingLevels > 0
 			? ::Math.floor(p.PendingLevelCostMult * ::Math.pow(pendingLevels, p.PendingLevelCostExp))
 			: 0.0;
+
+		if (p.EnableOriginRebalance && pendingCost > 0 && this.getActiveOriginID() == "scenario.lone_wolf")
+		{
+			pendingCost = ::Math.floor(pendingCost * p.LoneWolfPendingLevelCostMult);
+		}
 		local noiseMult = (_actor != null && ("getHiringCostNoiseMult" in _actor))
 			? _actor.getHiringCostNoiseMult()
 			: 1.0;

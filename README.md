@@ -1,17 +1,67 @@
 # Balanced Backgrounds
 
-All the bros you hire are humans - what they did in the past shouldn't give them
-a permanent ceiling for their power level as they gain experience with your
-company!
+## Motivation
 
-This mod tries to make all backgrounds similarly viable to use, just with
-different strengths and weaknesses.
-See GOALS.md for details.
+I have some persistent annoyances with how recruiting brothers works in Battle
+Brothers (+ the Reforged mod).
+In short, these are:
+
+1. The process of hiring and firing many bros to find the one that I want is too
+   grindy for me, especially when looking for a specific role I want to fill in
+   my company.
+2. Lowborn backgrounds are "obseleted" by highborn because their max power level
+   is strictly worse.
+   This is annoying because it encourages abandoning/replacing bros that you
+   have spent a lot of time training up and fitting into your company strategy.
+3. Many backgrounds have no redeeming qualities compared to others.
+   Since I almost never hire these bros, I don't get to see their unique events
+   or build stories around them.
+4. In reforged specifically you will often get "dud" bros where perk groups
+   don't complement bro stats or vice versa.
+   Sometimes it is fun to work around this, but why do that when you can just
+   hire a non-dud?
+5. I don't like the presence of "god bros" or "trash bros" that have either no
+   weaknesses or no strengths.
+   I would rather have the challenge of building around a bro's weaknesses to
+   have the reward of a competitive final build regardless of what I'm starting
+   with.
+6. "Tempo bros" and "meat bros" rub me the wrong way.
+   It takes so long to level up bros in this game that I don't like hiring
+   brothers that I know I will throw away eventually because their long term
+   stats are not competitive.
+7. Thematically (and maybe philosophically) I don't like how some bros have a
+   better level 11 potential than others determined by how they rolled when
+   being generated.
+   When all bros in my company are veterans of 100s of battles against magical
+   forces, I don't like how the "nature" of a bro still has such a huge
+   influence over all that "nurture".
+
+I realize some of these points may be controversial.
+That's ok - this mod is not necessarily for everyone!
+
+This mod aims to solve these problems by overhauling background stats.
+The biggest changes are:
+
+1. The cost to hire bros is much higher, and scales based on the number of bros
+   you have hired so far.
+   This means the total number of bros you can hire in a specific campaign is
+   effectively capped because they get so expensive.
+2. All backgrounds have specific "favored" or "disfavored" stats that they will
+   excel at.
+   Similar to how hunters and poachers have reliably good ranged skill in
+   vanilla.
+3. All bros have the same baseline stats, modified only by
+   favoring/disfavoring.
+   Highborn are now distinguished by started with extra level ups (and the
+   equipment they often start with).
+
+See GOALS.md for much more detail.
 
 ## Notes
 
 This mod should work with other mods that add more backgrounds, specifically
-https://github.com/Suor/battle-brothers-xbe.
+https://github.com/Suor/battle-brothers-xbe, which it is designed to be used
+with.
 
 See [TECHNICALS.md](TECHNICALS.md) for implementation details and the recruit
 simulator CLI.

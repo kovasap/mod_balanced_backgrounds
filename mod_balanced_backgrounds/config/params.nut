@@ -84,37 +84,40 @@
 	// -------------------------------------------------------------------------------------
 	EnableHighbornPendingLevels = true,
 	FallbackHighbornDailyCost = 15,
-	FallbackHighbornPendingRange = [ 1, 3 ],
+	FallbackHighbornPendingRange = [ 3, 4 ],
 
-	// Relative probability weights for rolling 1, 2, 3, 4, 5, or 6 pending level-ups
+	// Relative probability weights for rolling 1..6 pending level-ups (capped at Level 7)
 	// (sliced and normalized over each background's [min, max] pending level range).
-	PendingLevelWeights = [ 28, 26, 20, 13, 8, 5 ],
+	PendingLevelWeights = [ 28, 26, 22, 18, 14, 10 ],
 
 	// -------------------------------------------------------------------------------------
 	// 4. Scaling Hiring Costs, Lowborn Daily Wages & Equipment Discount
 	// -------------------------------------------------------------------------------------
 	// Base Level-1 equipment-free signing cost indexed by total bros hired so far in the
 	// run (`::World.Statistics.getFlags().getAsInt("BrosHired")`, including dead/dismissed
-	// bros). Index 0 = 1st bro hired (500c), scaling smoothly to index 11+ = 12th+ bro (10,000c).
+	// bros). Calibrated to Hardened's economy (0.8x Expert pay/sell, linear Renown scaling,
+	// 2x Medicine upkeep, and no Recruiter hiring discount): 400c (1st) -> 8,000c (12th+).
 	HiringCostByBrosHired = [
-		500,   //  1st bro hired (BrosHired == 0)
-		650,   //  2nd bro hired (BrosHired == 1)
-		850,   //  3rd bro hired (BrosHired == 2)
-		1150,  //  4th bro hired (BrosHired == 3)
-		1500,  //  5th bro hired (BrosHired == 4)
-		1950,  //  6th bro hired (BrosHired == 5)
-		2550,  //  7th bro hired (BrosHired == 6)
-		3350,  //  8th bro hired (BrosHired == 7)
-		4400,  //  9th bro hired (BrosHired == 8)
-		5800,  // 10th bro hired (BrosHired == 9)
-		7600,  // 11th bro hired (BrosHired == 10)
-		10000  // 12th+ bro hired (BrosHired >= 11)
+		400,   //  1st bro hired (BrosHired == 0)
+		550,   //  2nd bro hired (BrosHired == 1)
+		750,   //  3rd bro hired (BrosHired == 2)
+		1000,  //  4th bro hired (BrosHired == 3)
+		1300,  //  5th bro hired (BrosHired == 4)
+		1700,  //  6th bro hired (BrosHired == 5)
+		2200,  //  7th bro hired (BrosHired == 6)
+		2850,  //  8th bro hired (BrosHired == 7)
+		3700,  //  9th bro hired (BrosHired == 8)
+		4800,  // 10th bro hired (BrosHired == 9)
+		6200,  // 11th bro hired (BrosHired == 10)
+		8000   // 12th+ bro hired (BrosHired >= 11)
 	],
 
 	// Additional surcharge for Highborn starting pending level-ups:
 	//   `floor(PendingLevelCostMult * (Level - 1)^PendingLevelCostExp)`
-	PendingLevelCostMult = 500.0,
-	PendingLevelCostExp = 1.5,
+	// Tracks Hardened's steeper XP curve while preventing early-game cheese (+3..+6 -> L4..L7):
+	//   +3: 2,029c | +4: 3,216c | +5: 4,596c | +6: 6,153c
+	PendingLevelCostMult = 350.0,
+	PendingLevelCostExp = 1.6,
 
 	// Per-recruit random +/- percentage noise applied to base signing cost (5 -> 0.95..1.05).
 	HiringCostNoisePct = 5,
@@ -135,5 +138,39 @@
 
 	// Revert Hardened's Cart Upgrade requirement for the 11th and 12th frontline slots
 	// since scaling hiring costs now prevent rushing 12 brothers early.
-	RevertHardenedCartRosterLimit = true
+	RevertHardenedCartRosterLimit = true,
+
+	// -------------------------------------------------------------------------------------
+	// 5. Origin Rebalancing (Peasant Militia, Lone Wolf, Gladiators, Manhunters, Cultists)
+	// -------------------------------------------------------------------------------------
+	EnableOriginRebalance = true,
+
+	// Peasant Militia: starts at BrosHired = 6 (12 starters), caps favored stars at 1*,
+	// disables bonus random star on specialized recruits, and caps All-Arounders at 2 slots.
+	MilitiaStartingBrosHired = 6,
+	MilitiaAllArounderTalentSlots = 2,
+
+	// Lone Wolf: Level 5 Heroic Avatar + 20% discount on Highborn pending-level surcharges.
+	LoneWolfStartingLevel = 5,
+	LoneWolfPendingLevelCostMult = 0.80,
+
+	// Gladiators: Level 4 bespoke Lion/Bear/Viper starters, 2.0x wages on starting trio,
+	// and 1.25x company-wide wages to restore their iconic high-upkeep economy.
+	GladiatorsStartingLevel = 4,
+	GladiatorsStarterWageMult = 2.0,
+	GladiatorsCompanyWageMult = 1.25,
+
+	// Manhunters: starts at BrosHired = 3 (6 starters); Indebted suffer a Captive debuff
+	// (-4 MAtk, -2 MDef, favored stars capped at 1*, no random bonus star) so Whip matters.
+	ManhuntersStartingBrosHired = 3,
+	ManhuntersSlaveMeleeSkillPenalty = -4,
+	ManhuntersSlaveMeleeDefensePenalty = -2,
+
+	// Davkul Cultists: starts at BrosHired = 1 (4 starters), +15% hiring cost, and toned-down
+	// Chosen/Prophet raw stat bonuses (+10 HP, +3 MDef, +3 RDef) while keeping all immunities.
+	CultistsStartingBrosHired = 1,
+	CultistsHiringCostMult = 1.15,
+	CultistBlessingHitpoints = 10,
+	CultistBlessingMeleeDefense = 3,
+	CultistBlessingRangedDefense = 3
 };
