@@ -156,6 +156,21 @@ Each value below is the **expected average Level 11 stat** for a newly recruited
 | **Melee Defense (MDef)** | `9.0` | `14.0` | `22.5` | `28.3` | `34.0` | `39.0` |
 | **Ranged Defense (RDef)** | `14.0` | `19.0` | `32.5` | `38.3` | `42.0` | `47.0` |
 
+### Vanilla Specialized Level 11 Comparison *(Best Stat-Max Background per Class)*
+
+For comparison, each row below picks the Vanilla hireable Lowborn and Highborn background with the highest Vanilla maximum roll in that stat (tie-breaking on highest minimum and talent eligibility) and computes its exact Vanilla Level 11 **Average** and **Top 10%** (90th percentile) assuming that stat is leveled all 10 times under Vanilla's 3-random-star talent distribution (including each background's Vanilla `ExcludedTalents`).
+
+| Stat | Specialized Lowborn | Avg Lowborn (Vanilla) | Top 10% Lowborn (Vanilla) | Specialized Highborn | Avg Highborn (Vanilla) | Top 10% Highborn (Vanilla) |
+| :--- | :--- | :---: | :---: | :--- | :---: | :---: |
+| **Hitpoints (HP)** | Farmhand / Wildman | `98.8` | `106` | Hedge Knight | `101.2` | `109` |
+| **Fatigue (Fat)** | Wildman | `148.3` | `157` | Hedge Knight | `141.2` | `148` |
+| **Resolve (Res)** | Flagellant / Gambler | `79.8` | `87` | Adventurous Noble | `85.3` | `94` |
+| **Initiative (Ini)** | Ratcatcher | `164.3` | `171` | Assassin | `166.2` | `173` |
+| **Melee Skill (MAtk)** | Anatomist | `81.8` | `89` | Swordmaster | `97.7` | `105` |
+| **Ranged Skill (RAtk)** | Bowyer | `80.2` | `88` | Hunter | `88.3` | `95` |
+| **Melee Defense (MDef)** | Thief | `31.8` | `39` | Swordmaster | `38.2` | `46` |
+| **Ranged Defense (RDef)** | Thief | `41.8` | `49` | Gladiator / Retired Soldier / Sellsword | `41.8` | `49` |
+
 ### Vanilla Backgrounds (Hireable) — Expected Level 11
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |

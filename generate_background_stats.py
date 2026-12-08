@@ -55,6 +55,29 @@ LEVELUP_BASE_AVG = {
     "RangedDefense": 3.0,
 }
 
+# Standard Vanilla 0-star per-level roll range [min, max].
+LEVELUP_BASE_RANGE = {
+    "Hitpoints": (2, 4),
+    "Stamina": (2, 4),
+    "Bravery": (2, 4),
+    "Initiative": (3, 5),
+    "MeleeSkill": (1, 3),
+    "RangedSkill": (2, 4),
+    "MeleeDefense": (1, 3),
+    "RangedDefense": (2, 4),
+}
+
+EXCLUDED_TALENT_MAP = {
+    "Hitpoints": "Hitpoints",
+    "Fatigue": "Stamina",
+    "Bravery": "Bravery",
+    "Initiative": "Initiative",
+    "MeleeSkill": "MeleeSkill",
+    "RangedSkill": "RangedSkill",
+    "MeleeDefense": "MeleeDefense",
+    "RangedDefense": "RangedDefense",
+}
+
 STAT_LABELS = {
     "Hitpoints": "Hitpoints (HP)",
     "Stamina": "Fatigue (Fat)",
@@ -301,6 +324,156 @@ def parse_vanilla_levels() -> dict:
     return vanilla_lvls
 
 
+def parse_vanilla_backgrounds(entries: dict) -> dict:
+    """Parse Vanilla hireable background attribute ranges and ExcludedTalents from Battle-Brothers-Scripts."""
+    bg_dir = os.path.join(REPO_ROOT, "Battle-Brothers-Scripts", "scripts", "skills", "backgrounds")
+    out = {}
+    hireable_keys = {
+        k for k in entries
+        if k not in IGNORED_ALIAS_KEYS
+        and k not in VANILLA_SPECIAL_KEYS
+        and k not in REFORGED_KEYS
+        and not k.startswith("background.hackflows_")
+    }
+    for path in sorted(glob.glob(os.path.join(bg_dir, "*_background.nut"))):
+        cls = os.path.basename(path)[:-4]
+        if cls == "character_background":
+            continue
+        # Skip event-only northern assassin in favor of hireable assassin_southern_background.
+        if cls == "assassin_background":
+            continue
+        if cls.endswith("_southern_background") and cls not in ("assassin_southern_background", "slave_southern_background"):
+            continue
+        txt = open(path, encoding="utf-8", errors="replace").read()
+        m_id = re.search(r'this\.m\.ID\s*=\s*"([^"]+)"', txt)
+        bg_id = m_id.group(1) if m_id else None
+        if cls == "assassin_southern_background":
+            key = "background.assassin"
+        else:
+            key = cls if cls in hireable_keys else bg_id
+        if key not in hireable_keys:
+            continue
+
+        mods = {k: (0, 0) for k in KEYS}
+        m_attr = re.search(r"function onChangeAttributes\(\)(.*?)^\t\}", txt, re.S | re.M)
+        if m_attr:
+            block = m_attr.group(1)
+            for k in KEYS:
+                mk = re.search(rf"{k}\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]", block)
+                if mk:
+                    mods[k] = (int(mk.group(1)), int(mk.group(2)))
+
+        excl = set()
+        m_ex = re.search(r"this\.m\.ExcludedTalents\s*=\s*\[([^\]]*)\]", txt, re.S)
+        if m_ex:
+            for tk in re.findall(r"Attributes\.(\w+)", m_ex.group(1)):
+                if tk in EXCLUDED_TALENT_MAP:
+                    excl.add(EXCLUDED_TALENT_MAP[tk])
+
+        ranges = {
+            k: (VANILLA_NEUTRAL[k][0] + mods[k][0], VANILLA_NEUTRAL[k][1] + mods[k][1])
+            for k in KEYS
+        }
+        is_highborn = entries[key][1] is not None
+        clean_name = re.sub(r"\s*\*\(\+ Southern\)\*", "", display_name(key))
+        out[key] = {
+            "name": clean_name,
+            "is_highborn": is_highborn,
+            "ranges": ranges,
+            "excl": excl,
+        }
+    return out
+
+
+def _convolve_pmf(a: dict, b: dict) -> dict:
+    res = {}
+    for va, pa in a.items():
+        for vb, pb in b.items():
+            res[va + vb] = res.get(va + vb, 0.0) + pa * pb
+    return res
+
+
+def _uniform_pmf(lo: int, hi: int) -> dict:
+    n = hi - lo + 1
+    return {v: 1.0 / n for v in range(lo, hi + 1)}
+
+
+def vanilla_l11_avg_and_top10(stat_key: str, lo: int, hi: int, excl: set) -> tuple[float, int]:
+    """Compute exact Vanilla L11 average and 90th-percentile (top 10%) threshold via PMF convolution."""
+    start_pmf = _uniform_pmf(lo, hi)
+    if stat_key in excl:
+        t_probs = {0: 1.0}
+    else:
+        n_elig = 8 - len(excl)
+        p_pick = min(3.0 / n_elig, 1.0)
+        t_probs = {
+            0: 1.0 - p_pick,
+            1: p_pick * 0.60,
+            2: p_pick * 0.30,
+            3: p_pick * 0.10,
+        }
+
+    bmin, bmax = LEVELUP_BASE_RANGE[stat_key]
+    total_pmf = {}
+    for t, pt in t_probs.items():
+        if pt <= 0.0:
+            continue
+        if t == 0:
+            step = _uniform_pmf(bmin, bmax)
+        elif t == 1:
+            step = _uniform_pmf(bmin + 1, bmax)
+        elif t == 2:
+            step = {bmax: 1.0}
+        else:
+            step = _uniform_pmf(bmin + 2, bmax + 1)
+        acc = start_pmf
+        for _ in range(10):
+            acc = _convolve_pmf(acc, step)
+        for v, pv in acc.items():
+            total_pmf[v] = total_pmf.get(v, 0.0) + pt * pv
+
+    avg = sum(v * p for v, p in total_pmf.items())
+    cdf = 0.0
+    p90 = 0
+    for v in sorted(total_pmf):
+        cdf += total_pmf[v]
+        if cdf >= 0.90:
+            p90 = v
+            break
+    return avg, p90
+
+
+def render_vanilla_specialized_l11_table(vanilla_bgs: dict) -> str:
+    """Build the Vanilla specialized Lowborn vs Highborn L11 comparison table."""
+    lines = [
+        "| Stat | Specialized Lowborn | Avg Lowborn (Vanilla) | Top 10% Lowborn (Vanilla) | Specialized Highborn | Avg Highborn (Vanilla) | Top 10% Highborn (Vanilla) |",
+        "| :--- | :--- | :---: | :---: | :--- | :---: | :---: |",
+    ]
+    for k in KEYS:
+        def pick_best(want_hb: bool):
+            scored = []
+            for bg in vanilla_bgs.values():
+                if bg["is_highborn"] != want_hb:
+                    continue
+                lo, hi = bg["ranges"][k]
+                score = (hi, lo, k not in bg["excl"], len(bg["excl"]))
+                scored.append((score, bg))
+            scored.sort(key=lambda x: (x[0], x[1]["name"]), reverse=True)
+            best_score = scored[0][0]
+            tied = sorted([bg["name"] for sc, bg in scored if sc == best_score])
+            rep = scored[0][1]
+            avg, p90 = vanilla_l11_avg_and_top10(k, rep["ranges"][k][0], rep["ranges"][k][1], rep["excl"])
+            return " / ".join(tied), avg, p90
+
+        lb_name, lb_avg, lb_p90 = pick_best(False)
+        hb_name, hb_avg, hb_p90 = pick_best(True)
+        lines.append(
+            f"| **{STAT_LABELS[k]}** | {lb_name} | `{lb_avg:.1f}` | `{lb_p90}` "
+            f"| {hb_name} | `{hb_avg:.1f}` | `{hb_p90}` |"
+        )
+    return "\n".join(lines)
+
+
 def display_name(key: str) -> str:
     if key in DISPLAY_NAMES:
         return DISPLAY_NAMES[key]
@@ -453,6 +626,8 @@ def main() -> int:
     params = parse_params(PARAMS_PATH)
     entries = parse_background_stats(BG_STATS_PATH)
     vanilla_lvls = parse_vanilla_levels()
+    vanilla_bgs = parse_vanilla_backgrounds(entries)
+    vanilla_l11_table = render_vanilla_specialized_l11_table(vanilla_bgs)
 
     xbe_keys = sorted(
         [k for k in entries if k.startswith("background.hackflows_")],
@@ -556,6 +731,12 @@ Each value below is the **expected average Level 11 stat** for a newly recruited
 | Stat | `XX` (-2) | `X` (-1) | Neutral (0) | All-Arounder *(incl. 3★ pool)* | `★` (+1) | `★★` (+2) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 {l11_tier_rows}
+
+### Vanilla Specialized Level 11 Comparison *(Best Stat-Max Background per Class)*
+
+For comparison, each row below picks the Vanilla hireable Lowborn and Highborn background with the highest Vanilla maximum roll in that stat (tie-breaking on highest minimum and talent eligibility) and computes its exact Vanilla Level 11 **Average** and **Top 10%** (90th percentile) assuming that stat is leveled all 10 times under Vanilla's 3-random-star talent distribution (including each background's Vanilla `ExcludedTalents`).
+
+{vanilla_l11_table}
 
 ### Vanilla Backgrounds (Hireable) — Expected Level 11
 
