@@ -376,7 +376,7 @@ WorldTownScreenHireDialogModule.prototype.createDIV = function (_parentDiv)
 		// Footer Left: "Bros Hired: N" counter explaining scaling signing costs.
 		this.mBrosHiredContainer = $('<div class="bb-bros-hired-container"/>');
 		var brosIcon = $('<img class="bb-bros-hired-icon"/>').attr('src', Path.GFX + 'ui/icons/asset_brothers.png');
-		this.mBrosHiredLabel = $('<div class="text-font-normal font-color-subtitle bb-bros-hired-label">Bros Hired: <span class="bb-bros-hired-count">0</span></div>');
+		this.mBrosHiredLabel = $('<div class="text-font-normal font-color-subtitle bb-bros-hired-label">Bros Hired: <span class="bb-bros-hired-count">' + this.mBrosHiredCount + '</span></div>');
 		this.mBrosHiredContainer.append(brosIcon);
 		this.mBrosHiredContainer.append(this.mBrosHiredLabel);
 		footerContainer.append(this.mBrosHiredContainer);
@@ -508,17 +508,81 @@ WorldTownScreenHireDialogModule.prototype.destroyDIV = function ()
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_destroyDIV.call(this);
 };
 
+// Extract live `BrosHired`, `NextBaseHiringCost`, and `HasCleverRecruiter` from either
+// the full `queryHireInformation()` payload, a `Roster` array, or an individual recruit entry.
+WorldTownScreenHireDialogModule.prototype.bbSyncMetaFromPayload = function (_data)
+{
+	if (!_data)
+	{
+		return;
+	}
+
+	var brosHired = undefined;
+	var nextBaseCost = undefined;
+	var hasCR = undefined;
+
+	if (typeof _data.BrosHired === 'number')
+	{
+		brosHired = _data.BrosHired;
+		nextBaseCost = _data.NextBaseHiringCost;
+		hasCR = _data.HasCleverRecruiter;
+	}
+	else if (typeof _data.BB_BrosHired === 'number')
+	{
+		brosHired = _data.BB_BrosHired;
+		nextBaseCost = _data.BB_NextBaseHiringCost;
+		hasCR = _data.BB_HasCleverRecruiter;
+	}
+	else
+	{
+		var arr = $.isArray(_data) ? _data : (_data.Roster && $.isArray(_data.Roster) ? _data.Roster : null);
+		if (arr && arr.length > 0 && arr[0])
+		{
+			if (typeof arr[0].BB_BrosHired === 'number')
+			{
+				brosHired = arr[0].BB_BrosHired;
+				nextBaseCost = arr[0].BB_NextBaseHiringCost;
+				hasCR = arr[0].BB_HasCleverRecruiter;
+			}
+		}
+	}
+
+	if (typeof brosHired === 'number' || typeof nextBaseCost === 'number')
+	{
+		this.bbUpdateBrosHiredDisplay(brosHired, nextBaseCost);
+	}
+
+	if (hasCR === true)
+	{
+		this.bbMaybeShowCleverRecruiterWarning({ HasCleverRecruiter: true });
+	}
+};
+
+// Capture `BrosHired` and `NextBaseHiringCost` at the WorldTownScreen `showHireDialog` boundary
+// (Vanilla passes `_data.Roster` rather than `_data` into `mHireDialogModule.loadFromData`).
+if (typeof WorldTownScreen !== 'undefined' && WorldTownScreen.prototype && typeof WorldTownScreen.prototype.showHireDialog === 'function')
+{
+	BalancedBackgrounds.Hooks.WorldTownScreen_showHireDialog = WorldTownScreen.prototype.showHireDialog;
+	WorldTownScreen.prototype.showHireDialog = function (_data)
+	{
+		BalancedBackgrounds.Hooks.WorldTownScreen_showHireDialog.call(this, _data);
+		if (this.mHireDialogModule && typeof this.mHireDialogModule.bbSyncMetaFromPayload === 'function')
+		{
+			this.mHireDialogModule.bbSyncMetaFromPayload(_data);
+			this.mHireDialogModule.bbMaybeShowCleverRecruiterWarning(_data);
+		}
+	};
+}
+
 // Capture `BrosHired` and `NextBaseHiringCost` whenever the Hire Dialog loads roster data.
 if (typeof WorldTownScreenHireDialogModule.prototype.loadFromData === 'function')
 {
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_loadFromData = WorldTownScreenHireDialogModule.prototype.loadFromData;
 	WorldTownScreenHireDialogModule.prototype.loadFromData = function (_data)
 	{
-		if (_data)
-		{
-			this.bbUpdateBrosHiredDisplay(_data.BrosHired, _data.NextBaseHiringCost);
-		}
+		this.bbSyncMetaFromPayload(_data);
 		BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_loadFromData.call(this, _data);
+		this.bbSyncMetaFromPayload(_data);
 		this.bbMaybeShowCleverRecruiterWarning(_data);
 	};
 }
@@ -527,6 +591,7 @@ if (typeof WorldTownScreenHireDialogModule.prototype.loadFromData === 'function'
 BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_addListEntry = WorldTownScreenHireDialogModule.prototype.addListEntry;
 WorldTownScreenHireDialogModule.prototype.addListEntry = function (_data)
 {
+	this.bbSyncMetaFromPayload(_data);
 	this.bbApplyEquipmentCostModeToEntry(_data);
 	BalancedBackgrounds.Hooks.WorldTownScreenHireDialogModule_addListEntry.call(this, _data);
 

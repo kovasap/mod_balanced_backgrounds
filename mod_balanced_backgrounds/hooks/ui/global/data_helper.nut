@@ -22,6 +22,7 @@
 		}
 
 		local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+		local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
 		local fullCost = ::Math.ceil(_entity.getHiringCost() * mult).tointeger();
 		local noEquipCost = ::Math.ceil(_entity.getBaseHiringCost() * mult).tointeger();
 
@@ -30,6 +31,9 @@
 		ret.NoEquipMoneyCost <- noEquipCost;
 		ret.TryoutCost = _entity.getTryoutCost();
 		ret.HasEquipment <- _entity.getItems().getAllItems().len() > 0;
+		ret.BB_BrosHired <- brosHired;
+		ret.BB_NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+		ret.BB_HasCleverRecruiter <- ::BalancedBackgrounds.hasMod("mod_clever_recruiter") || ::BalancedBackgrounds.hasMod("clever_recruiter");
 
 		local profile = ::BalancedBackgrounds.Economy.getBackgroundProfile(_entity.getBackground());
 		ret.BB_BackgroundAffinities <- {
