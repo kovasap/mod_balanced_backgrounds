@@ -26,7 +26,7 @@
 };
 
 local loadOrder = [
-	">msu",
+	">mod_msu",
 	">mod_modular_vanilla",
 	">mod_dynamic_perks",
 	">mod_reforged",
@@ -186,5 +186,5 @@ else
 		});
 	};
 
-	::mods_queue(::BalancedBackgrounds.ID, ">msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events", loadModFiles);
+	::mods_queue(::BalancedBackgrounds.ID, ">mod_msu, >mod_modular_vanilla, >mod_dynamic_perks, >mod_reforged, >mod_hardened, >mod_backgrounds_and_events", loadModFiles);
 }

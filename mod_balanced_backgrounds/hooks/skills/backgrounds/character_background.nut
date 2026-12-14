@@ -350,6 +350,80 @@
 		}
 	};
 
+	// Deduplicate singleton tooltip panels/lines when a subclass `getTooltip()` (such as
+	// XBE 1.0's Lancer, Folk Hero, Falconer, Herbalist, Master Archer, and Paladin Commander)
+	// delegates to `this.character_background.getTooltip()`, causing Modern Hooks `hookTree`
+	// wrappers (Reforged, Hardened, and Balanced Backgrounds) to append their entries twice.
+	// Keeping the last occurrence places the background's own passive/perk lines before the
+	// stat-range and projection panels, matching native tooltip layout.
+	q.BB_deduplicateTooltipEntries <- function( _tooltip )
+	{
+		if (_tooltip == null || _tooltip.len() <= 1)
+		{
+			return;
+		}
+
+		local seenBBInfo = false;
+		local seenProjection = false;
+		local seenPerkGroups = false;
+		local seenPotions = false;
+
+		for (local i = _tooltip.len() - 1; i >= 0; --i)
+		{
+			local entry = _tooltip[i];
+
+			if (entry == null)
+			{
+				continue;
+			}
+
+			if (("bbBackgroundInfo" in entry) && entry.bbBackgroundInfo)
+			{
+				if (seenBBInfo)
+				{
+					_tooltip.remove(i);
+					continue;
+				}
+
+				seenBBInfo = true;
+				continue;
+			}
+
+			local text = ("text" in entry && typeof entry.text == "string") ? entry.text : "";
+
+			if (text.find("Projection of this character") != null)
+			{
+				if (seenProjection)
+				{
+					_tooltip.remove(i);
+					continue;
+				}
+
+				seenProjection = true;
+			}
+			else if (text.find("Perk Groups bought:") != null)
+			{
+				if (seenPerkGroups)
+				{
+					_tooltip.remove(i);
+					continue;
+				}
+
+				seenPerkGroups = true;
+			}
+			else if (text.find("Overdosed on Drugs:") != null)
+			{
+				if (seenPotions)
+				{
+					_tooltip.remove(i);
+					continue;
+				}
+
+				seenPotions = true;
+			}
+		}
+	};
+
 	// Replace Reforged's built-in "Base Attribute Ranges for this Background:" panel with
 	// our Favored/Disfavored panel (including stars, red Xs, All-Arounder, and Extra Level-Ups).
 	if (::BalancedBackgrounds.hasMod("mod_reforged"))
@@ -472,6 +546,7 @@
 		}
 
 		this.BB_stripObsoleteAttributeRangeEntries(ret);
+		this.BB_deduplicateTooltipEntries(ret);
 
 		if (!this.BB_hasBackgroundInfoEntry(ret) && !::BalancedBackgrounds.hasMod("mod_reforged"))
 		{
@@ -482,7 +557,8 @@
 	};
 
 	// Character screen background tooltip: strip any obsolete attribute-range entries from
-	// third-party mods and show our panel natively when Reforged is absent.
+	// third-party mods, deduplicate entries when subclasses call `character_background.getTooltip()`,
+	// and show our panel natively when Reforged is absent.
 	q.getTooltip = @(__original) function()
 	{
 		local ret = __original();
@@ -493,6 +569,7 @@
 		}
 
 		this.BB_stripObsoleteAttributeRangeEntries(ret);
+		this.BB_deduplicateTooltipEntries(ret);
 
 		if (!this.BB_hasBackgroundInfoEntry(ret) && !::BalancedBackgrounds.hasMod("mod_reforged"))
 		{
