@@ -127,7 +127,7 @@ local function bg( _aff, _pending = null, _allArounder = false, _notes = "" )
 		["background.messenger"]          = bg({ FAT = 2, RDEF = 1, MATK = -1 }, "Long-distance runner dodging arrows on the road"),
 		["background.militia"]            = bg({ MATK = 1, RATK = 1, MDEF = 1, HP = -1, FAT = -1, RES = -1 }, "Versatile fighter trained in blade, shield, and bow"),
 		["background.miller"]             = bg({ HP = 2, FAT = 1, INI = -1 }, "Broad-shouldered flour-hauler with lumbering strength"),
-		["background.miner"]              = bg({ HP = 2, RES = 1, FAT = -1 }, "Iron-nerved tunnel delver with soot-shortened breath"),
+		["background.miner"]              = bg({ HP = 1, MATK = 1 }, "Hard-muscled pickaxe digger tough enough to trade heavy blows"),
 		["background.minstrel"]           = bg({ RES = 1, MATK = 1, MDEF = 1, HP = -1, FAT = -1, RDEF = -2 }, "Dashing, poised duelist unused to harsh toil or arrow fire"),
 		["background.monk"]               = bg({ RES = 2 }, "Serene, steadfast ascetic of unwavering resolve"),
 		["background.nomad"]              = bg({ MATK = 1, MDEF = 1, RDEF = 1, HP = -1, RES = -1 }, [3, 4], "Wiry wanderer adept at dodging blade and arrow"),
@@ -163,7 +163,7 @@ local function bg( _aff, _pending = null, _allArounder = false, _notes = "" )
 		["background.monk_turned_flagellant"]  = bg({ RES = 2, FAT = 1, HP = -1 }, "Broken ascetic channeling faith into raw endurance"),
 		["background.orc_slayer"]              = bg({ HP = 1, FAT = 1, RES = 1, MATK = 1, INI = -2, MDEF = -1, RDEF = -1 }, "Grim greenskin-hunter built for brutal slugfests"),
 		["background.pacified_flagellant"]     = bg({ RES = 2, FAT = 1, MATK = -1 }, "Calmed penitent retaining iron willpower and stamina"),
-		["background.regent_in_absentia"]      = bg({ RES = 1, MATK = 1, FAT = -1 }, "Commanding noble officer with crisp martial training"),
+		["background.regent_in_absentia"]      = bg({ RES = 1, MATK = 1 }, "Commanding noble officer with crisp martial training"),
 
 		// =================================================================================
 		// REFORGED BACKGROUNDS
@@ -207,9 +207,9 @@ local function bg( _aff, _pending = null, _allArounder = false, _notes = "" )
 		["background.hackflows_pirate"]            = bg({ INI = 1, MATK = 1 }, [3, 4], "Agile, opportunistic fighter darting in for fast strikes"),
 		["background.hackflows_roofer"]            = bg({ FAT = 1, MDEF = 2, HP = -1, INI = -1, MATK = -1 }, "Sure-footed acrobat with uncanny balance and dodge"),
 		["background.hackflows_skirmisher"]        = bg({ HP = 1, MATK = 1, RATK = 1, RES = -2, MDEF = -1 }, "Hardy spear-and-javelin skirmisher with volatile morale"),
-		["background.hackflows_surgeon"]           = bg({ MATK = 1, RES = 1, FAT = -1 }, "Cool-headed battlefield sawbones with precise bladework"),
+		["background.hackflows_surgeon"]           = bg({ MATK = 1, RES = 1 }, "Cool-headed battlefield sawbones with precise bladework"),
 		["background.hackflows_torturer"]          = bg({ HP = 2, MATK = 1, MDEF = 1, INI = -2, FAT = -1, RES = -1 }, "Towering melee brute dominating close-quarters exchanges"),
-		["background.hackflows_town_watchman"]     = bg({ MATK = 1, RATK = 1, RES = -1 }, "City levy trained in halberd and crossbow, timid in real war")
+		["background.hackflows_town_watchman"]     = bg({ MATK = 1, RATK = 1 }, "City levy drilled in both halberd and crossbow")
 	},
 
 	// Look up the handcrafted config entry for a background instance (ClassName first, then m.ID).

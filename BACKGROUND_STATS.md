@@ -65,7 +65,7 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Messenger** |  | ★★ |  |  | X |  |  | ★ |  | 0 | Long-distance runner dodging arrows on the road |
 | **Militia** / **Sellsword** | X | X | X |  | ★ | ★ | ★ |  |  | +4-+5 | Versatile fighter trained in blade, shield, and bow |
 | **Miller** | ★★ | ★ |  | X |  |  |  |  |  | 0 | Broad-shouldered flour-hauler with lumbering strength |
-| **Miner** | ★★ | X | ★ |  |  |  |  |  |  | 0 | Iron-nerved tunnel delver with soot-shortened breath |
+| **Miner** | ★ |  |  |  | ★ |  |  |  |  | 0 | Hard-muscled pickaxe digger tough enough to trade heavy blows |
 | **Minstrel** / **Adventurous Noble** | X | X | ★ |  | ★ |  | ★ | XX |  | +4-+5 | Dashing, poised duelist unused to harsh toil or arrow fire |
 | **Monk** |  |  | ★★ |  |  |  |  |  |  | 0 | Serene, steadfast ascetic of unwavering resolve |
 | **Peddler *(+ Southern)*** |  |  |  |  | XX |  | ★★ | ★ |  | 0 | Slippery merchant adept at staying alive, awful in a fight |
@@ -99,7 +99,7 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Oathtaker (Old / Origin)** | X | X | ★★ |  | ★ |  |  |  |  | 0 | Aging oathbound zealot driven by iron faith and martial conviction |
 | **Orc Slayer** | ★ | ★ | ★ | XX | ★ |  | X | X |  | +8 | Grim greenskin-hunter built for brutal slugfests |
 | **Pacified Flagellant** |  | ★ | ★★ |  | X |  |  |  |  | 0 | Calmed penitent retaining iron willpower and stamina |
-| **Regent in Absentia** |  | X | ★ |  | ★ |  |  |  |  | 0 | Commanding noble officer with crisp martial training |
+| **Regent in Absentia** |  |  | ★ |  | ★ |  |  |  |  | 0 | Commanding noble officer with crisp martial training |
 
 ## Reforged Backgrounds
 
@@ -133,9 +133,9 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Painter** |  |  |  | ★★ |  | ★ |  |  |  | 0 | Keen-eyed, nimble artist with swift precision |
 | **Roofer** | X | ★ |  | X | X |  | ★★ |  |  | 0 | Sure-footed acrobat with uncanny balance and dodge |
 | **Skirmisher** / **Myrmidon** | ★ |  | XX |  | ★ | ★ | X |  |  | +3-+4 | Hardy spear-and-javelin skirmisher with volatile morale |
-| **Surgeon** |  | X | ★ |  | ★ |  |  |  |  | 0 | Cool-headed battlefield sawbones with precise bladework |
+| **Surgeon** |  |  | ★ |  | ★ |  |  |  |  | 0 | Cool-headed battlefield sawbones with precise bladework |
 | **Torturer** / **Champion** | ★★ | X | X | XX | ★ |  | ★ |  |  | +5-+6 | Towering melee brute dominating close-quarters exchanges |
-| **Town Watchman** |  |  | X |  | ★ | ★ |  |  |  | 0 | City levy trained in halberd and crossbow, timid in real war |
+| **Town Watchman** |  |  |  |  | ★ | ★ |  |  |  | 0 | City levy drilled in both halberd and crossbow |
 
 ---
 
@@ -205,7 +205,7 @@ For comparison, each row below picks the Vanilla hireable Lowborn and Highborn b
 | **Messenger** | 86.0 | **157.8** | 66.0 | 146.0 | *56.0* | 68.0 | 23.5 | **43.0** |
 | **Militia** / **Sellsword** | *59.0* | *104.0* | *44.0* | 146.4 | **90.4** | **89.4** | **35.4** | 33.9 |
 | **Miller** | **107.8** | **153.0** | 66.0 | *114.0* | 73.0 | 68.0 | 23.5 | 33.5 |
-| **Miner** | **107.8** | *104.0* | **90.0** | 146.0 | 73.0 | 68.0 | 23.5 | 33.5 |
+| **Miner** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
 | **Minstrel** / **Adventurous Noble** | *59.0* | *104.0* | **90.4** | 146.4 | **90.4** | 68.4 | **35.4** | *14.0* |
 | **Monk** | 85.9 | 125.9 | **94.7** | 145.9 | 72.9 | 67.9 | 23.4 | 33.4 |
 | **Peddler *(+ Southern)*** | 86.0 | 126.0 | 66.0 | 146.0 | *51.0* | 68.0 | **39.8** | **43.0** |
@@ -239,7 +239,7 @@ For comparison, each row below picks the Vanilla hireable Lowborn and Highborn b
 | **Oathtaker (Old / Origin)** | *59.0* | *104.0* | **94.9** | 146.2 | **90.2** | 68.2 | 23.7 | 33.7 |
 | **Orc Slayer** | **103.4** | **153.4** | **90.4** | *109.0* | **90.4** | 68.4 | *14.0* | *19.0* |
 | **Pacified Flagellant** | 86.0 | **153.0** | **94.8** | 146.0 | *56.0* | 68.0 | 23.5 | 33.5 |
-| **Regent in Absentia** | 86.0 | *104.0* | **90.0** | 146.0 | **90.0** | 68.0 | 23.5 | 33.5 |
+| **Regent in Absentia** | 85.9 | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
 
 ### Reforged Backgrounds — Expected Level 11
 
@@ -273,6 +273,6 @@ For comparison, each row below picks the Vanilla hireable Lowborn and Highborn b
 | **Painter** | 85.9 | 125.9 | 65.9 | **169.7** | 72.9 | **88.9** | 23.4 | 33.4 |
 | **Roofer** | *59.0* | **153.4** | 66.4 | *114.0* | *56.0* | 68.4 | **40.1** | 33.9 |
 | **Skirmisher** / **Myrmidon** | **103.2** | 126.2 | *39.0* | 146.2 | **90.2** | **89.2** | *14.0* | 33.7 |
-| **Surgeon** | 86.0 | *104.0* | **90.0** | 146.0 | **90.0** | 68.0 | 23.5 | 33.5 |
+| **Surgeon** | 85.9 | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
 | **Torturer** / **Champion** | **108.1** | *104.0* | *44.0* | *109.0* | **90.4** | 68.4 | **35.4** | 33.9 |
-| **Town Watchman** | 86.0 | 126.0 | *44.0* | 146.0 | **90.0** | **89.0** | 23.5 | 33.5 |
+| **Town Watchman** | 85.9 | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | 33.4 |
