@@ -36,7 +36,7 @@
 	},
 
 	DisfavoredAttrRanges = {
-		Hitpoints     = [ 33, 35 ],   // Vanilla min 30 + 5 = 35  (+5 Hardened -> 38-40)
+		Hitpoints     = [ 40, 42 ],   // Raised from 33-35 so HP-disfavored melee/Nimble bros remain viable (+5 Hardened -> 45-47)
 		Stamina       = [ 78, 80 ],   // Vanilla min 75 + 5 = 80
 		Bravery       = [ 18, 20 ],   // Vanilla min 15 + 5 = 20
 		Initiative    = [ 78, 80 ],   // Vanilla min 75 + 5 = 80

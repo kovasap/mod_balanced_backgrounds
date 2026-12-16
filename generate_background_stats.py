@@ -13,6 +13,7 @@ Usage:
 
 import glob
 import os
+import random
 import re
 import sys
 
@@ -622,12 +623,382 @@ def render_l11_table(keys_list: list[str], entries: dict, params: dict, merge_pa
     return "\n".join(lines)
 
 
+def _roll_levelup_gain(rng: random.Random, stat_key: str, talent: int) -> int:
+    lo, hi = LEVELUP_BASE_RANGE[stat_key]
+    if talent < 0:
+        return rng.randint(lo, max(lo, hi + talent))
+    if talent == 0:
+        return rng.randint(lo, hi)
+    if talent == 1:
+        return rng.randint(lo + 1, hi)
+    if talent == 2:
+        return hi
+    return rng.randint(lo + 2, hi + 1)
+
+
+def _sim_gen_vanilla_bro(rng: random.Random, vbg: dict) -> tuple[dict, dict]:
+    base = {k: rng.randint(vbg["ranges"][k][0], vbg["ranges"][k][1]) for k in KEYS}
+    talents = {k: 0 for k in KEYS}
+    pool = [k for k in KEYS if k not in vbg["excl"]]
+    for k in rng.sample(pool, min(3, len(pool))):
+        r = rng.randint(1, 100)
+        talents[k] = 1 if r <= 60 else (2 if r <= 90 else 3)
+    return base, talents
+
+
+def _sim_gen_bb_bro(rng: random.Random, entry: tuple, params: dict) -> tuple[dict, dict]:
+    aff, _pend, is_aa, _notes = entry
+    fav = params["favored"]
+    disfav = params["disfavored"]
+    aa = params["all_arounder"]
+    base = {}
+    talents = {k: 0 for k in KEYS}
+    if is_aa:
+        for k in KEYS:
+            lo, hi = VANILLA_NEUTRAL[k]
+            base[k] = rng.randint(lo + aa[k], hi + aa[k])
+        for k in rng.sample(KEYS, min(params["aa_slots"], len(KEYS))):
+            r = rng.randint(1, 100)
+            talents[k] = 1 if r <= 60 else (2 if r <= 90 else 3)
+    else:
+        non_dis = []
+        for k in KEYS:
+            a = aff[k]
+            if a > 0:
+                lo, hi = fav[k]
+                talents[k] = a
+                non_dis.append(k)
+            elif a < 0:
+                lo, hi = disfav[k]
+                talents[k] = a
+            else:
+                lo, hi = VANILLA_NEUTRAL[k]
+                non_dis.append(k)
+            base[k] = rng.randint(lo, hi)
+        slots = params["bonus_slots"] + (
+            1 if params["bonus_extra_chance"] > 0 and rng.randint(1, 100) <= params["bonus_extra_chance"] else 0
+        )
+        avail = [k for k in non_dis if talents[k] < 3]
+        for k in rng.sample(avail, min(slots, len(avail))):
+            add = 2 if rng.randint(1, 100) <= params["bonus_two_star_chance"] else 1
+            talents[k] = min(3, talents[k] + add)
+    return base, talents
+
+
+def _sim_level_up(rng: random.Random, base: dict, talents: dict, policy) -> dict:
+    cur = dict(base)
+    for _ in range(10):
+        rolls = {k: _roll_levelup_gain(rng, k, talents[k]) for k in KEYS}
+        for k in policy(cur, rolls):
+            cur[k] += rolls[k]
+    return cur
+
+
+def _pol_fat_neut(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Bravery":
+            return r * (2.2 if cur[k] < 45 else (1.4 if cur[k] < 55 else 0.4))
+        if k == "Stamina":
+            return r * (1.3 if cur[k] < 95 else (0.9 if cur[k] < 105 else 0.2))
+        return r * (1.6 if cur[k] < 85 else 1.2)
+    return ["MeleeSkill", "MeleeDefense", max(("Hitpoints", "Bravery", "Stamina"), key=score)]
+
+
+def _pol_bf_zerker(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Bravery":
+            return r * (1.8 if cur[k] < 45 else (1.1 if cur[k] < 52 else 0.2))
+        if k == "Hitpoints":
+            return r * (1.7 if cur[k] < 72 else (1.15 if cur[k] < 85 else 0.5))
+        return r * 1.35
+    return ["MeleeSkill", "MeleeDefense", max(("Stamina", "Hitpoints", "Bravery"), key=score)]
+
+
+def _pol_nimble_dodge(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Bravery":
+            return r * (1.9 if cur[k] < 42 else (1.0 if cur[k] < 48 else 0.1))
+        if k == "Hitpoints":
+            return r * (1.5 if cur[k] < 85 else (1.15 if cur[k] < 100 else 0.7))
+        return r * 0.85
+    return ["MeleeSkill", "MeleeDefense", max(("Hitpoints", "Initiative", "Bravery"), key=score)]
+
+
+def _pol_archer(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Hitpoints":
+            return r * (1.6 if cur[k] < 70 else (1.0 if cur[k] < 85 else 0.4))
+        if k == "Stamina":
+            return r * (1.4 if cur[k] < 115 else (1.05 if cur[k] < 128 else 0.5))
+        if k == "Bravery":
+            return r * (1.3 if cur[k] < 45 else 0.2)
+        if k == "RangedDefense":
+            return r * 0.95
+        return r * 0.7
+    cands = sorted(("Stamina", "Hitpoints", "Bravery", "RangedDefense", "Initiative"), key=score, reverse=True)
+    return ["RangedSkill", cands[0], cands[1]]
+
+
+def _pol_hybrid(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "MeleeDefense":
+            return r * 1.5
+        if k == "Hitpoints":
+            return r * (1.35 if cur[k] < 75 else 0.9)
+        if k == "Stamina":
+            return r * (1.2 if cur[k] < 110 else 0.7)
+        return r * (1.3 if cur[k] < 45 else 0.3)
+    return ["MeleeSkill", "RangedSkill", max(("MeleeDefense", "Hitpoints", "Stamina", "Bravery"), key=score)]
+
+
+def _pol_banner(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Stamina":
+            return r * (1.35 if cur[k] < 120 else 0.9)
+        if k == "Hitpoints":
+            return r * (1.35 if cur[k] < 80 else 0.9)
+        return r * 1.25
+    return ["Bravery", "MeleeSkill", max(("Stamina", "Hitpoints", "MeleeDefense"), key=score)]
+
+
+def _pol_tank(cur: dict, rolls: dict) -> list[str]:
+    def score(k: str) -> float:
+        r = rolls[k]
+        if k == "Bravery":
+            return r * (1.35 if cur[k] < 60 else (1.0 if cur[k] < 75 else 0.5))
+        if k == "Hitpoints":
+            return r * (1.35 if cur[k] < 95 else 1.05)
+        return r * (1.35 if cur[k] < 125 else 1.0)
+    cands = sorted(("Hitpoints", "Stamina", "Bravery"), key=score, reverse=True)
+    return ["MeleeDefense", cands[0], cands[1]]
+
+
+def _core6_sum(d: dict) -> float:
+    return d["Hitpoints"] + d["Stamina"] + d["Bravery"] + d["Initiative"] + d["MeleeSkill"] + d["MeleeDefense"]
+
+
+def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs: dict, n_trials: int = 2000) -> str:
+    """Render deterministic-seeded holistic L1 stat budget & L11 30-pick archetype comparison tables."""
+    if not vanilla_bgs:
+        return "_(Holistic Vanilla comparison skipped: `Battle-Brothers-Scripts/` not found.)_"
+
+    rng = random.Random(20261215)
+
+    # --- 1. Holistic Level-1 Stat Budget ---
+    v_low = [k for k, v in vanilla_bgs.items() if not v["is_highborn"]]
+    v_hi = [k for k, v in vanilla_bgs.items() if v["is_highborn"]]
+    bb_hire = [
+        k for k in entries
+        if k not in IGNORED_ALIAS_KEYS
+        and k not in VANILLA_SPECIAL_KEYS
+        and k not in REFORGED_KEYS
+    ]
+    bb_aa = [k for k in bb_hire if entries[k][2]]
+    bb_clean2 = [
+        k for k in bb_hire
+        if not entries[k][2]
+        and sum(1 for v in entries[k][0].values() if v > 0) == 2
+        and all(v >= 0 for v in entries[k][0].values())
+    ]
+    bb_dis2 = [
+        k for k in bb_hire
+        if not entries[k][2]
+        and sum(1 for v in entries[k][0].values() if v > 0) == 2
+        and any(v < 0 for v in entries[k][0].values())
+    ]
+    bb_3stat = [
+        k for k in bb_hire
+        if not entries[k][2] and sum(1 for v in entries[k][0].values() if v > 0) >= 3
+    ]
+
+    def avg_l1_group(mode: str, ids: list[str], samples_per_bg: int = 400) -> tuple[dict, float]:
+        totals = {k: 0.0 for k in KEYS}
+        stars_tot = 0.0
+        for bg_id in ids:
+            for _ in range(samples_per_bg):
+                b, t = (
+                    _sim_gen_vanilla_bro(rng, vanilla_bgs[bg_id])
+                    if mode == "vanilla"
+                    else _sim_gen_bb_bro(rng, entries[bg_id], params)
+                )
+                for k in KEYS:
+                    totals[k] += b[k]
+                stars_tot += sum(t.values())
+        denom = max(1, len(ids) * samples_per_bg)
+        return {k: totals[k] / denom for k in KEYS}, stars_tot / denom
+
+    l1_lines = [
+        "| Group | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-8 Sum | Core-6 Melee | Avg Net ★ |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for label, mode, ids in [
+        (f"**Vanilla Lowborn** *({len(v_low)} bgs)*", "vanilla", v_low),
+        (f"**Vanilla Highborn** *({len(v_hi)} bgs)*", "vanilla", v_hi),
+        (f"**BB All Hireables** *({len(bb_hire)} bgs)*", "bb", bb_hire),
+        (f"├─ **BB All-Arounders** *({len(bb_aa)})*", "bb", bb_aa),
+        (f"├─ **BB Clean 2-Stat** *(no X, {len(bb_clean2)})*", "bb", bb_clean2),
+        (f"├─ **BB Disfavored 2-Stat** *({len(bb_dis2)})*", "bb", bb_dis2),
+        (f"└─ **BB 3-Stat** *({len(bb_3stat)})*", "bb", bb_3stat),
+    ]:
+        d, st = avg_l1_group(mode, ids)
+        sum8 = sum(d.values())
+        core6 = _core6_sum(d)
+        l1_lines.append(
+            f"| {label} | {d['Hitpoints']:.1f} | {d['Stamina']:.1f} | {d['Bravery']:.1f} | {d['Initiative']:.1f} "
+            f"| {d['MeleeSkill']:.1f} | {d['RangedSkill']:.1f} | {d['MeleeDefense']:.1f} | {d['RangedDefense']:.1f} "
+            f"| **{sum8:.1f}** | {core6:.1f} | {st:+.2f} |"
+        )
+
+    # --- 2. Realistic Level-11 Archetype Comparisons ---
+    def run_archetype(mode: str, bg_id: str, pol, scorer) -> tuple[dict, dict]:
+        finals = []
+        for _ in range(n_trials):
+            b, t = (
+                _sim_gen_vanilla_bro(rng, vanilla_bgs[bg_id])
+                if mode == "vanilla"
+                else _sim_gen_bb_bro(rng, entries[bg_id], params)
+            )
+            finals.append(_sim_level_up(rng, b, t, pol))
+        mean_d = {k: sum(x[k] for x in finals) / n_trials for k in KEYS}
+        top_n = max(1, n_trials // 10)
+        top10 = sorted(finals, key=scorer, reverse=True)[:top_n]
+        top_d = {k: sum(x[k] for x in top10) / top_n for k in KEYS}
+        return mean_d, top_d
+
+    def fmt_melee_table(rows_spec, pol, scorer, top_cols, top_hdr) -> str:
+        lines = [
+            f"| Background | HP | Fat | Res | Ini | MAtk | MDef | Core-6 | {top_hdr} |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+        for label, mode, bg_id in rows_spec:
+            if (mode == "vanilla" and bg_id not in vanilla_bgs) or (mode == "bb" and bg_id not in entries):
+                continue
+            md, td = run_archetype(mode, bg_id, pol, scorer)
+            top_str = " / ".join(f"{td[c]:.1f}" for c in top_cols)
+            lines.append(
+                f"| {label} | {md['Hitpoints']:.1f} | {md['Stamina']:.1f} | {md['Bravery']:.1f} | {md['Initiative']:.1f} "
+                f"| {md['MeleeSkill']:.1f} | {md['MeleeDefense']:.1f} | **{_core6_sum(md):.1f}** | {top_str} |"
+            )
+        return "\n".join(lines)
+
+    fat_neut_tbl = fmt_melee_table(
+        [
+            ("**V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight"),
+            ("**V: Oathtaker** *(Highborn)*", "vanilla", "background.paladin"),
+            ("**V: Farmhand** *(Best Lowborn)*", "vanilla", "background.farmhand"),
+            ("**BB: Deserter** *(MAtk★, MDef★, Res XX)*", "bb", "background.deserter"),
+            ("**BB: Manhunter / Ret. Soldier**", "bb", "background.manhunter"),
+            ("**BB: Cripple / Swordmaster**", "bb", "background.swordmaster"),
+            ("**BB: Miner** *(Clean HP★, MAtk★)*", "bb", "background.miner"),
+            ("**BB: Mason** *(Clean HP★, Fat★, MDef★)*", "bb", "background.mason"),
+            ("**BB: Apprentice / Squire** *(All-Arounder)*", "bb", "background.apprentice"),
+        ],
+        _pol_fat_neut,
+        lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.6 + x["Hitpoints"] * 0.7 + x["Bravery"] * 0.6 + min(x["Stamina"], 105) * 0.4,
+        ("MeleeSkill", "MeleeDefense", "Hitpoints"),
+        "Top-10% MAtk / MDef / HP",
+    )
+
+    bf_zerker_tbl = fmt_melee_table(
+        [
+            ("**V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight"),
+            ("**V: Wildman** *(Lowborn)*", "vanilla", "background.wildman"),
+            ("**BB: Lumberjack / Hedge Knight**", "bb", "background.hedge_knight"),
+            ("**BB: Fisherman / Raider** *(Clean)*", "bb", "background.fisherman"),
+            ("**BB: Torturer / Champion**", "bb", "background.hackflows_champion"),
+        ],
+        _pol_bf_zerker,
+        lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.5 + x["Stamina"] * 0.9 + x["Hitpoints"] * 0.65 + x["Bravery"] * 0.4,
+        ("MeleeSkill", "MeleeDefense", "Stamina"),
+        "Top-10% MAtk / MDef / Fat",
+    )
+
+    nimble_tbl = fmt_melee_table(
+        [
+            ("**V: Assassin** *(Highborn)*", "vanilla", "background.assassin"),
+            ("**V: Gladiator** *(Highborn)*", "vanilla", "background.gladiator"),
+            ("**V: Thief** *(Lowborn)*", "vanilla", "background.thief"),
+            ("**BB: Killer / Assassin**", "bb", "background.assassin"),
+            ("**BB: Slave / Gladiator**", "bb", "background.gladiator"),
+            ("**BB: Drifter / Pirate** *(Clean)*", "bb", "background.hackflows_drifter"),
+            ("**BB: Miner** *(Clean)*", "bb", "background.miner"),
+        ],
+        _pol_nimble_dodge,
+        lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.5 + x["Hitpoints"] * 0.75 + x["Initiative"] * 0.65 + x["Bravery"] * 0.35,
+        ("MeleeSkill", "MeleeDefense", "Hitpoints", "Initiative"),
+        "Top-10% MAtk / MDef / HP / Ini",
+    )
+
+    spec_lines = [
+        "| Archetype & Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-8 Sum |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    spec_specs = [
+        ("**Archer — V: Hunter** *(Highborn)*", "vanilla", "background.hunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — V: Poacher** *(Lowborn)*", "vanilla", "background.poacher", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Tailor** *(Clean Fat★/RAtk★)*", "bb", "background.tailor", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Shepherd** *(Clean HP★/RAtk★)*", "bb", "background.shepherd", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Poacher / Hunter** *(RAtk★★, Ini★, HP/MDef X)*", "bb", "background.hunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Hybrid — V: Sellsword** *(Highborn)*", "vanilla", "background.sellsword", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
+        ("**Hybrid — BB: Town Watchman** *(Clean MAtk★/RAtk★)*", "bb", "background.hackflows_town_watchman", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
+        ("**Hybrid — BB: Militia / Sellsword** *(MAtk/RAtk/MDef, HP/Fat/Res X)*", "bb", "background.sellsword", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
+        ("**Banner — V: Adv. Noble** *(Highborn)*", "vanilla", "background.adventurous_noble", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — V: Cultist** *(Lowborn)*", "vanilla", "background.cultist", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — BB: Surgeon** *(Clean MAtk★/Res★)*", "bb", "background.hackflows_surgeon", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — BB: Flagellant / Oathtaker** *(Res★★, MAtk★, HP/Fat X)*", "bb", "background.paladin", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Tank — V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — V: Thief** *(Lowborn)*", "vanilla", "background.thief", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Mason** *(Clean HP★/Fat★/MDef★)*", "bb", "background.mason", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Barkeep / Bodyguard** *(HP★★, MDef★, Ini X)*", "bb", "background.hackflows_bodyguard", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+    ]
+    for label, mode, bg_id, pol, scorer in spec_specs:
+        if (mode == "vanilla" and bg_id not in vanilla_bgs) or (mode == "bb" and bg_id not in entries):
+            continue
+        md, _ = run_archetype(mode, bg_id, pol, scorer)
+        spec_lines.append(
+            f"| {label} | {md['Hitpoints']:.1f} | {md['Stamina']:.1f} | {md['Bravery']:.1f} | {md['Initiative']:.1f} "
+            f"| {md['MeleeSkill']:.1f} | {md['RangedSkill']:.1f} | {md['MeleeDefense']:.1f} | {md['RangedDefense']:.1f} "
+            f"| **{sum(md.values()):.1f}** |"
+        )
+
+    return f"""## Holistic Endgame Bro Comparison (Vanilla vs Balanced Backgrounds)
+
+Unlike the per-stat ceilings above (which assume one stat is leveled all 10 times), the tables below simulate full **30-pick Level 11 builds** (3 attribute picks per level-up across 10 levels, deterministic Monte Carlo with `{n_trials:,}` recruits per background) comparing **Vanilla** (`V:`) against **Balanced Backgrounds** (`BB:`). Under **Hardened**, add `+5` HP to every HP figure below.
+
+### Holistic Level-1 Stat Budget (All 8 Stats & Net Talent Stars)
+
+{chr(10).join(l1_lines)}
+
+### Battleforged Fat-Neutral 2H *(MAtk×10, MDef×10, remaining 10 picks → Res/HP/Fat)*
+
+{fat_neut_tbl}
+
+### Battleforged Berserker 2H *(MAtk×10, MDef×10, remaining 10 picks → Fat/HP/Res)*
+
+{bf_zerker_tbl}
+
+### Nimble Dodge Duelist *(MAtk×10, MDef×10, remaining 10 picks → HP/Ini/Res)*
+
+{nimble_tbl}
+
+### Non-`MAtk+MDef` Specialists *(Archers, Hybrids, Bannermen, Megatanks)*
+
+{chr(10).join(spec_lines)}"""
+
+
 def main() -> int:
     params = parse_params(PARAMS_PATH)
     entries = parse_background_stats(BG_STATS_PATH)
     vanilla_lvls = parse_vanilla_levels()
     vanilla_bgs = parse_vanilla_backgrounds(entries)
     vanilla_l11_table = render_vanilla_specialized_l11_table(vanilla_bgs)
+    holistic_section = render_holistic_comparison_section(entries, params, vanilla_bgs)
 
     xbe_keys = sorted(
         [k for k in entries if k.startswith("background.hackflows_")],
@@ -753,6 +1124,10 @@ For comparison, each row below picks the Vanilla hireable Lowborn and Highborn b
 ### More Backgrounds & Events (XBE) Backgrounds — Expected Level 11
 
 {render_l11_table(xbe_keys, entries, params, merge_pairs=True)}
+
+---
+
+{holistic_section}
 """
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
