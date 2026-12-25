@@ -187,13 +187,3 @@ If checked, the stat bars should shrink away from the right side to make room
 for a number that estimates the stat value at level 11 if chosen on every
 subsequent level up (including stars and permanent injuries, but excluding the
 effects of armor / weapons / temporary injuries).
-
-### Perk Changes
-
-Since bros now have similar statlines, some perks exclusive to lowborn
-backgrounds are somewhat obselete.
-
-#### Keep it Simple
-
-This perk now grants +10% damage to all basic attacks and -10% accuracy and -20%
-damage to all non basic attacks.

@@ -8,7 +8,7 @@
 // Queues late after MSU, Modular Vanilla, Dynamic Perks, Reforged, Hardened, and More
 // Backgrounds & Events (XBE) so our Favored/Disfavored stat spreads, guaranteed+random
 // talent stars, Highborn pending level-ups, BrosHired-scaled signing costs, lowborn daily
-// wages, Hardened cart-slot reversion, and Keep it Simple perk rework apply cleanly on top.
+// wages, and Hardened cart-slot reversion apply cleanly on top.
 // =========================================================================================
 
 ::BalancedBackgrounds <- {
@@ -98,7 +98,6 @@ local function loadModFiles()
 	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/perk_groups");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios");
 	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/asset_manager");
-	::include("mod_balanced_backgrounds/hooks/mods/mod_hardened/perk_hd_keep_it_simple");
 
 	registerUI();
 }

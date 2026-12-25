@@ -20,7 +20,6 @@ This document summarizes the implementation layout and mechanics corresponding t
 - **`mod_balanced_backgrounds/hooks/entity/tactical/player.nut`**: Live `BrosHired`-scaled `getBaseHiringCost()`, `getHiringCost()`, and `getTryoutCost()`; Favored/Disfavored + random `fillTalentValues()`; negative talent level-up rolls; zero-extra-byte `U8` save serialization (`255`/`254` for `-1`/`-2`); and Reforged `getProjectedAttributes()` negative-talent hook.
 - **`mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module.nut`** & **`ui/mods/mod_balanced_backgrounds/js/hire_dialog_module.js`**: Town Hire Screen "Bros Hired: N" footer badge + tooltip, "Include Equipment" toggle + `onHireRosterEntryWithoutEquipment`, and live price refreshes for remaining recruits after each hire.
 - **`mod_balanced_backgrounds/hooks/mods/mod_hardened/asset_manager.nut`**: Reverts Hardened's Cart Upgrade requirement for the 11th & 12th frontline combat slots (with matching tooltip cleanup in `tooltip_events.nut`).
-- **`mod_balanced_backgrounds/hooks/mods/mod_hardened/perk_hd_keep_it_simple.nut`**: Reworks Keep it Simple to `+10%` basic attack damage and `-10%` accuracy / `-20%` damage on non-basic attacks.
 - **`ui/mods/mod_balanced_backgrounds/js/negative_talent.js`** & **`mod_balanced_backgrounds/hooks/ui/global/data_helper.nut`**: Character Screen red `X`/`XX` icon rendering and the "Endgame Potential" checkbox toggle (shrinking stat bars to show expected Level-11 values to the right).
 
 ## CLI Tools
