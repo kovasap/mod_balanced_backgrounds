@@ -87,10 +87,26 @@
 		return rawAttrs;
 	},
 
+	// Point costs for the 7-point favored-stat budget:
+	//   Primary (4): MeleeSkill, MeleeDefense
+	//   Secondary (2): Stamina, Bravery, RangedSkill
+	//   Tertiary (1): Hitpoints, Initiative, RangedDefense
+	StatPointCosts = {
+		Hitpoints     = 1,
+		Stamina       = 2,
+		Bravery       = 2,
+		Initiative    = 1,
+		MeleeSkill    = 4,
+		RangedSkill   = 2,
+		MeleeDefense  = 4,
+		RangedDefense = 1
+	},
+
 	// Resolve `{ Affinities, PendingLevels, IsAllArounder }` for `_bg`:
 	//   - Handcrafted entry in `BackgroundStats` when present.
-	//   - Fallback for unlisted third-party backgrounds: derives Favored (+1/+2) and
-	//     Disfavored (-1/-2) stats from unmodded `onChangeAttributes()` midpoints.
+	//   - Fallback for unlisted third-party backgrounds: greedily spends up to 7 points
+	//     (Primary=4, Secondary=2, Tertiary=1; no disfavors, no highly favored, no All-Arounders)
+	//     ranked by unmodded `onChangeAttributes()` normalized strength.
 	function getBackgroundProfile( _bg )
 	{
 		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
@@ -102,45 +118,41 @@
 
 		local rawAttrs = this.getRawAttributeChanges(_bg);
 		local aff = {};
-		local anyNonZero = false;
+		local scored = [];
 
 		foreach (k in this.AttrKeys)
 		{
-			local tier = 0;
+			aff[k] <- 0;
+			local mid = 0.0;
 
 			if (rawAttrs != null && (k in rawAttrs) && rawAttrs[k] != null && rawAttrs[k].len() >= 2)
 			{
-				local mid = 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
-				local isDef = (k == "MeleeDefense" || k == "RangedDefense");
-				local highPos = isDef ? 8.0 : 14.0;
-				local medPos  = isDef ? 4.0 : 6.0;
-				local medNeg  = isDef ? -4.0 : -5.0;
-				local highNeg = isDef ? -8.0 : -12.0;
-
-				if (mid >= highPos)
-				{
-					tier = 2;
-				}
-				else if (mid >= medPos)
-				{
-					tier = 1;
-				}
-				else if (mid <= highNeg)
-				{
-					tier = -2;
-				}
-				else if (mid <= medNeg)
-				{
-					tier = -1;
-				}
+				mid = 0.5 * (rawAttrs[k][0] + rawAttrs[k][1]);
 			}
 
-			if (tier != 0)
+			local scale = (k == "MeleeDefense" || k == "RangedDefense") ? 2.5 : 1.0;
+			scored.push({ Key = k, Score = mid * scale, Cost = this.StatPointCosts[k] });
+		}
+
+		scored.sort(function( _a, _b )
+		{
+			if (_a.Score > _b.Score) return -1;
+			if (_a.Score < _b.Score) return 1;
+			return 0;
+		});
+
+		local remaining = 7;
+		local tierCounts = { [4] = 0, [2] = 0, [1] = 0 };
+		local tierCaps   = { [4] = 1, [2] = 2, [1] = 2 };
+
+		foreach (item in scored)
+		{
+			if (item.Cost <= remaining && tierCounts[item.Cost] < tierCaps[item.Cost])
 			{
-				anyNonZero = true;
+				aff[item.Key] = 1;
+				remaining -= item.Cost;
+				tierCounts[item.Cost]++;
 			}
-
-			aff[k] <- tier;
 		}
 
 		local p = ::BalancedBackgrounds.Params;
@@ -154,7 +166,7 @@
 		return {
 			Affinities = aff,
 			PendingLevels = pending,
-			IsAllArounder = !anyNonZero
+			IsAllArounder = false
 		};
 	},
 

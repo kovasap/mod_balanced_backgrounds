@@ -46,13 +46,13 @@ The biggest changes are:
    you have hired so far.
    This means the total number of bros you can hire in a specific campaign is
    effectively capped because they get so expensive.
-2. All backgrounds have specific "favored" or "disfavored" stats that they will
-   excel at.
-   Similar to how hunters and poachers have reliably good ranged skill in
-   vanilla.
-3. All bros have the same baseline stats, modified only by
-   favoring/disfavoring.
-   Highborn are now distinguished by started with extra level ups (and the
+2. All backgrounds have specific "favored" stats assigned under a strict 7-point
+   tier budget (Primary: `MAtk`/`MDef` = 4 pts, Secondary: `Fat`/`Res`/`RAtk` =
+   2 pts, Tertiary: `HP`/`Ini`/`RDef` = 1 pt; no full stat tier, no disfavors,
+   no highly favored `★★`, and no All-Arounders), with random bonus talent stars
+   rolled on top so every recruit still has room for surprise.
+3. All bros share the same baseline stats, modified only by their favored stats.
+   Highborn are distinguished by starting with extra level-ups (and the
    equipment they often start with).
 
 See [GOALS.md](GOALS.md) for much more detail.

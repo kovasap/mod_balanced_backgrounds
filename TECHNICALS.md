@@ -5,13 +5,13 @@ This document summarizes the implementation layout and mechanics corresponding t
 ## Single Sources of Truth
 
 - **`mod_balanced_backgrounds/config/params.nut`**:
-  - Tight `3`-point (`±1`) **Favored** (`FavoredAttrRanges`) and **Disfavored** (`DisfavoredAttrRanges`) stat spreads, plus **All-Arounder** bonuses (`AllArounderBonus`).
-  - Talent star distribution constants (`BonusRandomTalentSlots = 1`, `BonusExtraSlotChance = 10`, `BonusTwoStarChance = 30`, `AllArounderRandomTalentSlots = 3`, `MaxNegativeTalentDepth = 2`).
+  - Tight `3`-point (`±1`) **Favored** (`FavoredAttrRanges`) stat spreads.
+  - Talent star distribution constants (`BonusRandomTalentSlots = 1`, `BonusExtraSlotChance = 10`, `BonusTwoStarChance = 30`).
   - Highborn starting pending level-up weights (`PendingLevelWeights`).
-  - Run-wide `BrosHired` hiring cost curve (`HiringCostByBrosHired`, scaling from `500c` for 1st hire to `10,000c` for 12th+ hire), per-recruit `±5%` random cost noise (`HiringCostNoisePct`), Highborn pending level surcharge (`PendingLevelCostMult`, `PendingLevelCostExp`), `0.80` equipment discount (`EquipmentHiringMult`), tryout cap (`TryoutMaxCost`), modest lowborn `BaseDailyWage` (`8c/day` at L1), and Hardened cart-slot reversion flag (`RevertHardenedCartRosterLimit`).
+  - Run-wide `BrosHired` hiring cost curve (`HiringCostByBrosHired`, scaling from `400c` for 1st hire to `8,000c` for 12th+ hire), per-recruit `±5%` random cost noise (`HiringCostNoisePct`), Highborn pending level surcharge (`PendingLevelCostMult`, `PendingLevelCostExp`), `0.80` equipment discount (`EquipmentHiringMult`), tryout cap (`TryoutMaxCost`), modest lowborn `BaseDailyWage` (`8c/day` at L1), and Hardened cart-slot reversion flag (`RevertHardenedCartRosterLimit`).
 - **`mod_balanced_backgrounds/config/background_stats.nut`**:
-  - Per-background `Affinities` (`+2` Highly Favored, `+1` Favored, `0` Neutral, `-1` Disfavored, `-2` Highly Disfavored), `PendingLevels` (`[min, max]` for Highborn/veterans), and `IsAllArounder` flags across Vanilla, Reforged, and all 36 XBE backgrounds.
-  - Regenerate [`BACKGROUND_STATS.md`](BACKGROUND_STATS.md) after any edit with `python3 generate_background_stats.py`.
+  - Per-background favored stats (`+1` = `★`) assigned across all 33 non-dominated 7-point profiles (`Primary` `MAtk`/`MDef` = 4 pts, `Secondary` `Fat`/`Res`/`RAtk` = 2 pts, `Tertiary` `HP`/`Ini`/`RDef` = 1 pt; max 7 pts, no full tier, no disfavors, no `★★`, no All-Arounders), plus `PendingLevels` (`[min, max]` for Highborn/veterans) across Vanilla, Reforged, and all 36 XBE backgrounds.
+  - Regenerate [`BACKGROUND_STATS.md`](BACKGROUND_STATS.md) after any edit with `python3 generate_background_stats.py` (which also enforces all budget/non-dominance rules).
 
 ## Core Hooks
 

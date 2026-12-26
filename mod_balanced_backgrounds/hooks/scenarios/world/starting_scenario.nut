@@ -42,11 +42,11 @@
 
 		if (id == "scenario.militia")
 		{
-			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at 6 Bros Hired. Militia recruits cap favored talents at 1 star with no bonus random star (All-Arounders roll 2).";
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at 6 Bros Hired. Militia recruits do not roll random bonus stars beyond their background's favored stats.";
 		}
 		else if (id == "scenario.lone_wolf")
 		{
-			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at Level 5 as a Heroic Champion (Favored HP/Fat/MAtk/MDef). 20% discount on pre-leveled Highborn surcharges.";
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at Level 5 as a Heroic Champion (Favored MAtk/MDef/Fat/HP). 20% discount on pre-leveled Highborn surcharges.";
 		}
 		else if (id == "scenario.gladiators")
 		{
@@ -54,7 +54,7 @@
 		}
 		else if (id == "scenario.manhunters")
 		{
-			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at 3 Bros Hired. Indebted suffer -4 MAtk, -2 MDef, and 1-star favored cap until whipped.";
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at 3 Bros Hired. Indebted suffer -4 MAtk, -2 MDef, and no random bonus stars until whipped.";
 		}
 		else if (id == "scenario.cultists")
 		{
@@ -159,7 +159,7 @@
 				continue;
 			}
 
-			// 1. Lone Wolf: Heroic Level-5 Champion Avatar
+			// 1. Lone Wolf: Heroic Level-5 Champion Avatar (exempt from single-Primary limit)
 			if (p.EnableOriginRebalance && id == "scenario.lone_wolf" && bro.getFlags().get("IsPlayerCharacter"))
 			{
 				local targetLvl = ::Math.max(bro.getLevel(), p.LoneWolfStartingLevel);
@@ -169,10 +169,9 @@
 
 				econ.applyBespokeProfileToActor(bro, {
 					Hitpoints    = 1,
-					Stamina      = 2,
-					MeleeSkill   = 2,
-					MeleeDefense = 2,
-					Initiative   = -2
+					Stamina      = 1,
+					MeleeSkill   = 1,
+					MeleeDefense = 1
 				});
 				continue;
 			}
@@ -188,36 +187,29 @@
 				local skills = bro.getSkills();
 				if (skills.hasSkill("trait.glorious_resolve"))
 				{
-					// The Lion: commanding, steadfast duelist
+					// The Lion: commanding, poised arena leader (4+2+1 = 7 pts)
 					econ.applyBespokeProfileToActor(bro, {
-						Bravery      = 2,
-						MeleeSkill   = 1,
-						MeleeDefense = 1,
-						Stamina      = -2,
-						Initiative   = -2
+						Bravery    = 1,
+						Initiative = 1,
+						MeleeSkill = 1
 					});
 				}
 				else if (skills.hasSkill("trait.glorious_endurance"))
 				{
-					// The Bear: towering heavy brawler
+					// The Bear: towering heavy brawler (4+2+1 = 7 pts)
 					econ.applyBespokeProfileToActor(bro, {
-						Hitpoints    = 2,
-						MeleeSkill   = 1,
-						MeleeDefense = 1,
-						Stamina      = -1,
-						Bravery      = -1,
-						Initiative   = -2
+						Hitpoints  = 1,
+						Stamina    = 1,
+						MeleeSkill = 1
 					});
 				}
 				else
 				{
-					// The Viper: lightning-fast quickness duelist
+					// The Viper: lightning-fast quickness duelist (4+1+1 = 6 pts)
 					econ.applyBespokeProfileToActor(bro, {
-						Initiative   = 2,
-						MeleeSkill   = 1,
-						MeleeDefense = 1,
-						Hitpoints    = -2,
-						Stamina      = -1
+						Hitpoints  = 1,
+						Initiative = 1,
+						MeleeSkill = 1
 					});
 				}
 				continue;
@@ -228,30 +220,25 @@
 			{
 				if (i == 1)
 				{
-					// Dissector (dagger & wanderer's coat): nimble blade-surgeon
+					// Dissector (dagger & wanderer's coat): nimble blade-surgeon (4+2+1 = 7 pts)
 					econ.applyBespokeProfileToActor(bro, {
 						Bravery    = 1,
 						Initiative = 1,
-						MeleeSkill = 1,
-						Hitpoints  = -1,
-						Stamina    = -1
+						MeleeSkill = 1
 					});
 					continue;
 				}
 				else if (i == 2)
 				{
-					// Field Guard (kettle helm & spear): steady frontline protector
+					// Field Guard (kettle helm & spear): steady frontline protector (4+2+1 = 7 pts)
 					econ.applyBespokeProfileToActor(bro, {
-						Bravery       = 1,
-						MeleeSkill    = 1,
-						MeleeDefense  = 1,
-						Hitpoints     = -1,
-						Stamina       = -1,
-						RangedDefense = -2
+						Hitpoints    = 1,
+						Bravery      = 1,
+						MeleeDefense = 1
 					});
 					continue;
 				}
-				// i == 0 keeps standard Anatomist (Res**, RAtk*, HP X, MDef X)
+				// i == 0 keeps standard Anatomist (Res*, RAtk*, HP*, RDef*)
 			}
 
 			if (id == "scenario.lone_wolf")

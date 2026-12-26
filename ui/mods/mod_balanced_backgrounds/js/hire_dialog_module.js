@@ -82,7 +82,7 @@ WorldTownScreenHireDialogModule.prototype.bbMaybeShowCleverRecruiterWarning = fu
 	content.append(
 		$('<div class="text-font-medium font-color-description bb-cr-warning-text"/>').html(
 			'<b>Clever Recruiter</b> is currently enabled.<br/><br/>' +
-			'<b>Balanced Backgrounds</b> is best used <b>without Clever Recruiter</b> — every background already has guaranteed Favored and Disfavored stats (shown on the hiring screen) and tryouts are intended to reveal perks and traits only.'
+			'<b>Balanced Backgrounds</b> is best used <b>without Clever Recruiter</b> — every background already has guaranteed Favored stats (shown on the hiring screen) and tryouts are intended to reveal perks and traits only.'
 		)
 	);
 	this.mBBCleverRecruiterPopup.addPopupDialogContent(content);

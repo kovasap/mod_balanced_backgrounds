@@ -187,7 +187,7 @@ def parse_background_stats(path: str) -> tuple[dict, dict]:
     m_bc = re.search(r"ByClassName\s*=\s*\{(.*?)\n\t\},", txt, re.S)
     m_bi = re.search(r"ByID\s*=\s*\{(.*?)\n\t\},", txt, re.S)
     pattern = re.compile(
-        r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(\s*\{([^}]*)\}(?:\s*,\s*(null|\[\s*\d+\s*,\s*\d+\s*\]))?(?:\s*,\s*(true|false))?\s*\)'
+        r'(?:\["([^"]+)"\]|(\w+))\s*=\s*bg\(\s*\{([^}]*)\}([^)]*)\)'
     )
 
     def extract_entries(block: str) -> dict:
@@ -199,12 +199,13 @@ def parse_background_stats(path: str) -> tuple[dict, dict]:
                 tok, val = bm.group(1), int(bm.group(2))
                 if tok in SHORT_TO_KEY:
                     aff[SHORT_TO_KEY[tok]] = val
-            pend_raw = m.group(4)
+            tail = m.group(4) or ""
+            tail_no_str = re.sub(r'"(?:[^"\\]|\\.)*"', "", tail)
             pend = None
-            if pend_raw and pend_raw != "null":
-                pm = re.findall(r"\d+", pend_raw)
-                pend = (int(pm[0]), int(pm[1]))
-            all_arounder = (m.group(5) == "true")
+            pm = re.search(r"\[\s*(\d+)\s*,\s*(\d+)\s*\]", tail_no_str)
+            if pm:
+                pend = (int(pm.group(1)), int(pm.group(2)))
+            all_arounder = bool(re.search(r"\btrue\b", tail_no_str))
             out[key] = {"affinities": aff, "pending": pend, "all_arounder": all_arounder}
         return out
 

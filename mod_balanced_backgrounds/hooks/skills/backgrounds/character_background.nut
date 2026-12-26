@@ -223,11 +223,11 @@
 
 			if (originID == "scenario.militia")
 			{
-				html += "<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Peasant Militia:</span> Favored talents capped at 1 star (no random bonus star)</div>";
+				html += "<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Peasant Militia:</span> No random bonus talent star beyond background's favored stats</div>";
 			}
 			else if (originID == "scenario.manhunters" && this.getID() == "background.slave")
 			{
-				html += format("<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Captive (Manhunters):</span> %i MAtk, %i MDef; favored talents capped at 1 star</div>", p.ManhuntersSlaveMeleeSkillPenalty, p.ManhuntersSlaveMeleeDefensePenalty);
+				html += format("<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Captive (Manhunters):</span> %i MAtk, %i MDef; no random bonus talent star</div>", p.ManhuntersSlaveMeleeSkillPenalty, p.ManhuntersSlaveMeleeDefensePenalty);
 			}
 		}
 
