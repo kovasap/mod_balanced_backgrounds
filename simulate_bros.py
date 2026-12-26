@@ -397,7 +397,8 @@ def simulate_recruit(bg: dict, params: dict, by_class: dict, by_id: dict, rng: r
     noise_mult = rng.randint(100 - noise_pct, 100 + noise_pct) * 0.01 if noise_pct > 0 else 1.0
     hire_cost = 10 * math.ceil((base_cost + pend_cost) * noise_mult * 0.1)
 
-    wage = round_int(params["BaseDailyWage"] * (1.1 ** min(10, level - 1)))
+    wage_mult = params.get("DailyWageMultPerLevel", 1.19)
+    wage = round_int(params["BaseDailyWage"] * (wage_mult ** min(10, level - 1)))
 
     # Expected Level-11 Endgame Potential (10 total level-ups from Level 1 -> Level 11)
     proj = {k: round_int(stats[k] + 10 * expected_level_gain(k, talents[k])) for k in ATTR_KEYS}

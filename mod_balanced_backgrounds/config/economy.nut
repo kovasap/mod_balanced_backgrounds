@@ -477,7 +477,7 @@
 		return 1 + maxPending;
 	},
 
-	// Return the total number of brothers hired so far in this run (including dead/dismissed).
+	// Return the total number of brothers hired so far in this run (minus refunded L4+ deaths).
 	function getBrosHiredCount()
 	{
 		if (("State" in ::World) && ::World.State != null && ("Statistics" in ::World) && ::World.Statistics != null)
@@ -486,6 +486,53 @@
 		}
 
 		return 0;
+	},
+
+	// Decrement `BrosHired` by 1 (down to 0) when a brother of Level >= VeteranDeathRefundMinLevel
+	// dies permanently. Guarded per-actor via `BB_DeathRefunded` so a single death can never refund
+	// more than once across combat, retreat, or world-event hooks.
+	function onVeteranBrotherDied( _actor )
+	{
+		if (_actor == null)
+		{
+			return false;
+		}
+
+		local minLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
+
+		if (minLvl <= 0 || !("getLevel" in _actor) || _actor.getLevel() < minLvl)
+		{
+			return false;
+		}
+
+		if (("isGuest" in _actor) && _actor.isGuest())
+		{
+			return false;
+		}
+
+		if (("getFlags" in _actor) && _actor.getFlags() != null)
+		{
+			if (_actor.getFlags().get("BB_DeathRefunded"))
+			{
+				return false;
+			}
+
+			_actor.getFlags().set("BB_DeathRefunded", true);
+		}
+
+		if (("State" in ::World) && ::World.State != null && ("Statistics" in ::World) && ::World.Statistics != null)
+		{
+			local flags = ::World.Statistics.getFlags();
+			local cur = flags.getAsInt("BrosHired");
+
+			if (cur > 0)
+			{
+				flags.set("BrosHired", cur - 1);
+				return true;
+			}
+		}
+
+		return false;
 	},
 
 	// Return the Level-1 base hiring cost (crowns, before Highborn pending levels & gear)
@@ -552,13 +599,15 @@
 		return ::Math.ceil(::Math.maxf(10.0, ::Math.minf(baseCost - 25.0, raw))).tointeger();
 	},
 
-	// Compute modest lowborn daily wage for `_level`, growing naturally with character level.
+	// Compute level-scaled daily wage for `_level` (8c at L1 -> ~46c at L11 via
+	// `DailyWageMultPerLevel`, then standard `_vetMult` for veteran levels 12+).
 	function calcDailyWageForLevel( _level, _vetMult = 1.015 )
 	{
-		local baseWage = ::BalancedBackgrounds.Params.BaseDailyWage.tofloat();
+		local p = ::BalancedBackgrounds.Params;
+		local baseWage = p.BaseDailyWage.tofloat();
 		local lvl = ::Math.max(1, _level);
 		local regularLevels = ::Math.min(10, lvl - 1);
-		local wage = baseWage * ::Math.pow(1.1, regularLevels);
+		local wage = baseWage * ::Math.pow(p.DailyWageMultPerLevel, regularLevels);
 
 		if (lvl > 11)
 		{

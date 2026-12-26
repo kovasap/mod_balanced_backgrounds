@@ -91,6 +91,7 @@ local function loadModFiles()
 	::include("mod_balanced_backgrounds/hooks/skills/backgrounds/character_background");
 	::include("mod_balanced_backgrounds/hooks/skills/traits/cultist_traits");
 	::include("mod_balanced_backgrounds/hooks/entity/tactical/player");
+	::include("mod_balanced_backgrounds/hooks/states/death_refund");
 	::include("mod_balanced_backgrounds/hooks/scenarios/world/starting_scenario");
 	::include("mod_balanced_backgrounds/hooks/ui/global/data_helper");
 	::include("mod_balanced_backgrounds/hooks/ui/screens/world/modules/world_town_screen/town_hire_dialog_module");

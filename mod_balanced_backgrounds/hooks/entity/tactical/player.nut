@@ -126,6 +126,19 @@
 		__original();
 	};
 
+	// When a player brother of Level >= VeteranDeathRefundMinLevel (4) dies permanently
+	// in combat (not merely knocked unconscious into the survivor roster), decrement
+	// `BrosHired` by 1 so natural veteran losses do not inflate future hiring costs.
+	q.onDeath = @(__original) function( _killer, _skill, _tile, _fatalityType )
+	{
+		__original(_killer, _skill, _tile, _fatalityType);
+
+		if (!this.m.IsGuest && !this.Tactical.State.isScenarioMode() && _fatalityType != ::Const.FatalityType.Unconscious)
+		{
+			::BalancedBackgrounds.Economy.onVeteranBrotherDied(this);
+		}
+	};
+
 	// Apply negative talent level-up roll ranges:
 	//   -1 (red X)  : [Min, max(Min, Max - 1)] (-0.5/level)
 	//   -2 (red XX) : [Min, max(Min, Max - 2)] (-1.0/level)

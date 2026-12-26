@@ -56,6 +56,8 @@
 			local firstCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[0];
 			local capCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[::BalancedBackgrounds.Params.HiringCostByBrosHired.len() - 1];
 
+			local refundLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
+
 			return [
 				{
 					id = 1,
@@ -65,7 +67,7 @@
 				{
 					id = 2,
 					type = "description",
-					text = format("You have hired [color=#1e468f]%i[/color] brothers so far in this campaign (including fallen and dismissed brothers).\n\nBase Level-1 signing costs scale with total brothers hired — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, firstCost, capCost)
+					text = format("Effective brothers hired this campaign: [color=#1e468f]%i[/color] (includes dismissed brothers and early deaths; whenever a brother of Level %i+ dies permanently, this count decreases by 1).\n\nBase Level-1 signing costs scale with this count — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, refundLvl, firstCost, capCost)
 				},
 				{
 					id = 3,

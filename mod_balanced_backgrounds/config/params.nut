@@ -132,9 +132,16 @@
 	TryoutCostPct = 0.10,
 	TryoutMaxCost = 500,
 
-	// Modest lowborn Level-1 daily wage shared by all backgrounds (grows naturally with
-	// character level via Vanilla/Hardened's standard level progression).
+	// Level-1 daily wage shared by all backgrounds, scaling steeply per regular level (L1 -> L11)
+	// so veteran brothers pay between Vanilla Lowborn (~21c) and Highborn (~62c) wages at L11
+	// (leaning slightly toward Highborn: 8c at L1 -> 46c/day at L11, then standard veteran mult).
 	BaseDailyWage = 8,
+	DailyWageMultPerLevel = 1.19,
+
+	// Whenever a brother of this level or higher dies permanently (combat, retreat, or event),
+	// decrement the run's `BrosHired` counter by 1 (min 0) so natural veteran losses do not
+	// permanently inflate future hiring costs. Dismissals and < L4 deaths still count.
+	VeteranDeathRefundMinLevel = 4,
 
 	// Revert Hardened's Cart Upgrade requirement for the 11th and 12th frontline slots
 	// since scaling hiring costs now prevent rushing 12 brothers early.
