@@ -1,5 +1,7 @@
 # Balanced Backgrounds
 
+An overview of this mod and some others I've been working on can be found at https://www.youtube.com/watch?v=g02Lj_zP2b8.  This might be outdated as I change things.
+
 ## Motivation
 
 I have some persistent annoyances with how recruiting brothers works in Battle
