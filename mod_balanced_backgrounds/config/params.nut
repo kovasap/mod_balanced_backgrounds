@@ -138,10 +138,13 @@
 	BaseDailyWage = 8,
 	DailyWageMultPerLevel = 1.19,
 
-	// Whenever a brother of this level or higher dies permanently (combat, retreat, or event),
-	// decrement the run's `BrosHired` counter by 1 (min 0) so natural veteran losses do not
-	// permanently inflate future hiring costs. Dismissals and < L4 deaths still count.
+	// Whenever a brother of `VeteranDeathRefundMinLevel` or higher dies permanently (combat,
+	// retreat, or world event), or a brother of `VeteranDismissRefundMinLevel` or higher is
+	// dismissed from the company, decrement the run's `BrosHired` counter by 1 (min 0) so
+	// natural veteran turnover does not permanently inflate future hiring costs.
+	// Early-level (< min level) deaths and dismissals still count.
 	VeteranDeathRefundMinLevel = 4,
+	VeteranDismissRefundMinLevel = 4,
 
 	// Revert Hardened's Cart Upgrade requirement for the 11th and 12th frontline slots
 	// since scaling hiring costs now prevent rushing 12 brothers early.

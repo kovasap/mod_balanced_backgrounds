@@ -13,6 +13,8 @@
 //      attribute ranges panel (stars & red Xs).
 //   4. Uniform `Level-Up Gain: +min-max` line on Character Screen attribute tooltips for
 //      all 8 stats (including Hardened's `character-stats.MaximumFatigue`).
+//   5. Character Screen Dismiss button tooltip (`character-screen.left-panel-header-module.Dismiss`):
+//      clearly shows whether dismissing the selected brother will refund `-1` Brothers Hired.
 // =========================================================================================
 
 ::BalancedBackgrounds.hook("scripts/ui/screens/tooltip/tooltip_events", function( q )
@@ -56,7 +58,19 @@
 			local firstCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[0];
 			local capCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[::BalancedBackgrounds.Params.HiringCostByBrosHired.len() - 1];
 
-			local refundLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
+			local deathLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
+			local dismissLvl = ::BalancedBackgrounds.Params.VeteranDismissRefundMinLevel;
+			local posColor = ::Const.UI.Color.PositiveValue;
+			local refundText = "";
+
+			if (deathLvl == dismissLvl)
+			{
+				refundText = format("Includes early-level losses and dismissals (Level 1-%i). Whenever a brother of [color=%s]Level %i+[/color] dies permanently or is dismissed, this count decreases by [color=%s]1[/color] (lowering future signing costs).", dismissLvl - 1, posColor, dismissLvl, posColor);
+			}
+			else
+			{
+				refundText = format("Whenever a brother of [color=%s]Level %i+[/color] dies permanently or a brother of [color=%s]Level %i+[/color] is dismissed, this count decreases by [color=%s]1[/color] (lowering future signing costs; earlier losses and dismissals still count).", posColor, deathLvl, posColor, dismissLvl, posColor);
+			}
 
 			return [
 				{
@@ -67,7 +81,7 @@
 				{
 					id = 2,
 					type = "description",
-					text = format("Effective brothers hired this campaign: [color=#1e468f]%i[/color] (includes dismissed brothers and early deaths; whenever a brother of Level %i+ dies permanently, this count decreases by 1).\n\nBase Level-1 signing costs scale with this count — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, refundLvl, firstCost, capCost)
+					text = format("Effective brothers hired this campaign: [color=#1e468f]%i[/color].\n\n%s\n\nBase Level-1 signing costs scale with this count — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, refundText, firstCost, capCost)
 				},
 				{
 					id = 3,
@@ -139,6 +153,74 @@
 					}
 				}
 			}
+		}
+
+		// Clearly explain the veteran `BrosHired` refund rule on the Character Screen Dismiss button.
+		if (_elementId == "character-screen.left-panel-header-module.Dismiss")
+		{
+			local minLvl = ::BalancedBackgrounds.Params.VeteranDismissRefundMinLevel;
+
+			if (minLvl > 0)
+			{
+				local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+				local entity = (_entityId != null) ? ::Tactical.getEntityByID(_entityId) : null;
+				local posColor = ::Const.UI.Color.PositiveValue;
+				local negColor = ::Const.UI.Color.NegativeValue;
+
+				if (entity != null && ("getLevel" in entity))
+				{
+					local lvl = entity.getLevel();
+
+					if (lvl >= minLvl)
+					{
+						if (brosHired > 0)
+						{
+							local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
+							local curBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
+							local nextBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired - 1) * mult).tointeger();
+							local costNote = (nextBase < curBase)
+								? format(", lowering next Level-1 base signing cost from %i to [color=%s]%i[/color] crowns", curBase, posColor, nextBase)
+								: "";
+
+							ret.push({
+								id = 90,
+								type = "text",
+								icon = "ui/tooltips/positive.png",
+								text = format("[color=%s]Brothers Hired Refund:[/color] Level %i (requires Level %i+) — dismissing reduces Brothers Hired by [color=%s]-1[/color] (%i -> %i)%s.", posColor, lvl, minLvl, posColor, brosHired, brosHired - 1, costNote)
+							});
+						}
+						else
+						{
+							ret.push({
+								id = 90,
+								type = "text",
+								icon = "ui/icons/asset_brothers.png",
+								text = format("[color=%s]Brothers Hired Refund:[/color] Level %i (requires Level %i+) qualifies for a -1 refund, though Brothers Hired is already 0.", posColor, lvl, minLvl)
+							});
+						}
+					}
+					else
+					{
+						ret.push({
+							id = 90,
+							type = "text",
+							icon = "ui/tooltips/negative.png",
+							text = format("[color=%s]No Brothers Hired Refund:[/color] Level %i (requires Level %i+) — dismissing will [color=%s]not[/color] reduce Brothers Hired (remains %i).", negColor, lvl, minLvl, negColor, brosHired)
+						});
+					}
+				}
+				else
+				{
+					ret.push({
+						id = 90,
+						type = "text",
+						icon = "ui/icons/asset_brothers.png",
+						text = format("Dismissing a brother of [color=%s]Level %i+[/color] reduces Brothers Hired by [color=%s]-1[/color], lowering future signing costs. Dismissing Level 1-%i brothers does not refund Brothers Hired.", posColor, minLvl, posColor, minLvl - 1)
+					});
+				}
+			}
+
+			return ret;
 		}
 
 		if (_entityId == null)

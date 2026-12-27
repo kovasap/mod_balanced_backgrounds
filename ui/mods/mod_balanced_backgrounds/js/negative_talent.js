@@ -730,4 +730,32 @@ if (BalancedBackgrounds.ShowEndgamePotential === undefined)
 			this.bbScheduleProjectedStatsRefresh();
 		};
 	}
+
+	// Pass the selected brother's entityId to the Dismiss button tooltip so `tooltip_events.nut`
+	// can show whether dismissing this specific brother grants the Level 4+ `BrosHired` refund.
+	if (typeof CharacterScreenLeftPanelHeaderModule !== 'undefined' && CharacterScreenLeftPanelHeaderModule.prototype && typeof CharacterScreenLeftPanelHeaderModule.prototype.updateControls === 'function')
+	{
+		BalancedBackgrounds.Hooks.CharacterScreenLeftPanelHeaderModule_updateControls = CharacterScreenLeftPanelHeaderModule.prototype.updateControls;
+		CharacterScreenLeftPanelHeaderModule.prototype.updateControls = function (_data)
+		{
+			BalancedBackgrounds.Hooks.CharacterScreenLeftPanelHeaderModule_updateControls.call(this, _data);
+
+			if (this.mDismissButton && this.mDismissButton.length > 0 && _data && _data['id'] !== undefined && typeof this.mDismissButton.bindTooltip === 'function')
+			{
+				var dismissTooltipId = (typeof TooltipIdentifier !== 'undefined'
+					&& TooltipIdentifier.CharacterScreen
+					&& TooltipIdentifier.CharacterScreen.LeftPanelHeaderModule
+					&& TooltipIdentifier.CharacterScreen.LeftPanelHeaderModule.Dismiss)
+					? TooltipIdentifier.CharacterScreen.LeftPanelHeaderModule.Dismiss
+					: 'character-screen.left-panel-header-module.Dismiss';
+
+				this.mDismissButton.unbindTooltip();
+				this.mDismissButton.bindTooltip({
+					contentType: 'ui-element',
+					elementId: dismissTooltipId,
+					entityId: _data['id']
+				});
+			}
+		};
+	}
 })();

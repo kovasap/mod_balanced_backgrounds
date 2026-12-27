@@ -477,7 +477,8 @@
 		return 1 + maxPending;
 	},
 
-	// Return the total number of brothers hired so far in this run (minus refunded L4+ deaths).
+	// Return the total number of brothers hired so far in this run (minus refunded veteran
+	// deaths and dismissals).
 	function getBrosHiredCount()
 	{
 		if (("State" in ::World) && ::World.State != null && ("Statistics" in ::World) && ::World.Statistics != null)
@@ -488,19 +489,17 @@
 		return 0;
 	},
 
-	// Decrement `BrosHired` by 1 (down to 0) when a brother of Level >= VeteranDeathRefundMinLevel
-	// dies permanently. Guarded per-actor via `BB_DeathRefunded` so a single death can never refund
-	// more than once across combat, retreat, or world-event hooks.
-	function onVeteranBrotherDied( _actor )
+	// Decrement `BrosHired` by 1 (down to 0) when a non-guest brother of Level >= `_minLevel`
+	// leaves via permanent death or dismissal. Guarded per-actor via `BB_DeathRefunded` so a
+	// single brother can never refund more than once across hooks.
+	function refundBrosHiredForVeteran( _actor, _minLevel )
 	{
 		if (_actor == null)
 		{
 			return false;
 		}
 
-		local minLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
-
-		if (minLvl <= 0 || !("getLevel" in _actor) || _actor.getLevel() < minLvl)
+		if (_minLevel <= 0 || !("getLevel" in _actor) || _actor.getLevel() < _minLevel)
 		{
 			return false;
 		}
@@ -533,6 +532,18 @@
 		}
 
 		return false;
+	},
+
+	// Refund 1 `BrosHired` when a brother of Level >= `VeteranDeathRefundMinLevel` dies permanently.
+	function onVeteranBrotherDied( _actor )
+	{
+		return this.refundBrosHiredForVeteran(_actor, ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel);
+	},
+
+	// Refund 1 `BrosHired` when a brother of Level >= `VeteranDismissRefundMinLevel` is dismissed.
+	function onVeteranBrotherDismissed( _actor )
+	{
+		return this.refundBrosHiredForVeteran(_actor, ::BalancedBackgrounds.Params.VeteranDismissRefundMinLevel);
 	},
 
 	// Return the Level-1 base hiring cost (crowns, before Highborn pending levels & gear)
