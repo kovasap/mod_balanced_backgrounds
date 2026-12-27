@@ -11,9 +11,10 @@
 //      negative talent stars ONLY ever appear on disfavored stats.
 //   3. Highborn & veteran backgrounds start with guaranteed pending level-ups (`PendingLevels`)
 //      instead of inflated Level-1 stats, with a power-law crown surcharge.
-//   4. Hiring cost scales cleanly with total brothers hired so far in the run (`BrosHired`,
-//      including dead/dismissed brothers) from 400c (1st hire) up to 8,000c (12th+ hire),
-//      plus Highborn pending level-ups and 20%-discounted equipment.
+//   4. Hiring cost scales cleanly with effective brothers hired in the run (`BrosHired`,
+//      anchored to a 3-brother origin baseline and minus refunded Level 4+ deaths/dismissals):
+//      flat 400c for the first 3 hires (reaching 6 bros), then 550c (4th) up to 8,000c
+//      (14th+), plus Highborn pending level-ups and 20%-discounted equipment.
 //   5. All brothers receive modest lowborn daily wages (`BaseDailyWage` at L1, growing with
 //      level via Vanilla/Hardened's standard progression).
 // =========================================================================================
@@ -546,11 +547,48 @@
 		return this.refundBrosHiredForVeteran(_actor, ::BalancedBackgrounds.Params.VeteranDismissRefundMinLevel);
 	},
 
+	// Return the number of extra flat-cost grace hires granted to origins that begin with
+	// fewer than `OriginBaselineStartingBros` (3) brothers (e.g. +2 for 1-bro starts, +1
+	// for 2-bro starts) so every non-Militia origin reaches a 6-brother core at flat 400c.
+	function getOriginHireGrace()
+	{
+		if (!::BalancedBackgrounds.Params.EnableOriginRebalance)
+		{
+			return 0;
+		}
+
+		if (("State" in ::World) && ::World.State != null && ("Statistics" in ::World) && ::World.Statistics != null)
+		{
+			local flags = ::World.Statistics.getFlags();
+
+			if (flags.has("BB_OriginHireGrace"))
+			{
+				return ::Math.max(0, flags.getAsInt("BB_OriginHireGrace"));
+			}
+		}
+
+		// Fallback for existing saves created before `BB_OriginHireGrace` was stored.
+		local originID = this.getActiveOriginID();
+
+		if (originID == "scenario.lone_wolf" || originID == "scenario.rf_old_swordmaster" || originID == "scenario.rf_random_solo")
+		{
+			return 2;
+		}
+
+		if (originID == "scenario.trader" || originID == "scenario.paladins")
+		{
+			return 1;
+		}
+
+		return 0;
+	},
+
 	// Return the Level-1 base hiring cost (crowns, before Highborn pending levels & gear)
-	// for the next hire given `_brosHired` brothers hired so far.
+	// for the next hire given `_brosHired` brothers hired so far (adjusted for origin grace).
 	function getBrosHiredBaseCost( _brosHired = null )
 	{
 		local h = (_brosHired != null) ? _brosHired : this.getBrosHiredCount();
+		local grace = this.getOriginHireGrace();
 		local table = ::BalancedBackgrounds.Params.HiringCostByBrosHired;
 
 		if (table == null || table.len() == 0)
@@ -558,7 +596,7 @@
 			return 400;
 		}
 
-		local idx = this.clampInt(h, 0, table.len() - 1);
+		local idx = this.clampInt(h - grace, 0, table.len() - 1);
 		return table[idx];
 	},
 

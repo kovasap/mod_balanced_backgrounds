@@ -52,11 +52,26 @@
 		if (_elementId == "world-town-screen.hire-dialog-module.BrosHiredCounter")
 		{
 			local brosHired = ::BalancedBackgrounds.Economy.getBrosHiredCount();
+			local grace = ::BalancedBackgrounds.Economy.getOriginHireGrace();
 			local mult = (("State" in ::World) && ::World.State != null && ::World.Assets != null) ? ::World.Assets.m.HiringCostMult : 1.0;
 			local curBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
 			local nextBase = ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired + 1) * mult).tointeger();
-			local firstCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[0];
-			local capCost = ::BalancedBackgrounds.Params.HiringCostByBrosHired[::BalancedBackgrounds.Params.HiringCostByBrosHired.len() - 1];
+			local hireTable = ::BalancedBackgrounds.Params.HiringCostByBrosHired;
+			local firstCost = hireTable[0];
+			local capCost = hireTable[hireTable.len() - 1];
+			local flatCount = 0;
+
+			while (flatCount < hireTable.len() && hireTable[flatCount] == firstCost)
+			{
+				flatCount++;
+			}
+
+			local totalFlatHires = flatCount + grace;
+			local capHireNum = hireTable.len() + grace;
+			local nextColor = nextBase > curBase ? "#8f1e1e" : "#1e468f";
+			local scaleText = grace > 0
+				? format("Base Level-1 signing costs stay flat at %i crowns for your first %i hires (includes +%i origin grace for starting under 3 brothers), then scale up to %i crowns for your %ith+ hire.", firstCost, totalFlatHires, grace, capCost, capHireNum)
+				: format("Base Level-1 signing costs stay flat at %i crowns for your first %i hires (anchored to a 3-brother start), then scale up to %i crowns for your %ith+ hire.", firstCost, flatCount, capCost, capHireNum);
 
 			local deathLvl = ::BalancedBackgrounds.Params.VeteranDeathRefundMinLevel;
 			local dismissLvl = ::BalancedBackgrounds.Params.VeteranDismissRefundMinLevel;
@@ -81,7 +96,7 @@
 				{
 					id = 2,
 					type = "description",
-					text = format("Effective brothers hired this campaign: [color=#1e468f]%i[/color].\n\n%s\n\nBase Level-1 signing costs scale with this count — from %i crowns for your 1st hire up to %i crowns for your 12th+ hire. Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, refundText, firstCost, capCost)
+					text = format("Effective brothers hired this campaign: [color=#1e468f]%i[/color].\n\n%s\n\n%s Highborn backgrounds also add a surcharge for their starting pending level-ups.", brosHired, refundText, scaleText)
 				},
 				{
 					id = 3,
@@ -93,7 +108,7 @@
 					id = 4,
 					type = "text",
 					icon = "ui/icons/asset_money.png",
-					text = format("Next hire Level-1 base signing cost: [color=#8f1e1e]%i[/color] crowns", nextBase)
+					text = format("Next hire Level-1 base signing cost: [color=%s]%i[/color] crowns", nextColor, nextBase)
 				}
 			];
 		}

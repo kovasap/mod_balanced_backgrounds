@@ -93,23 +93,27 @@
 	// -------------------------------------------------------------------------------------
 	// 4. Scaling Hiring Costs, Lowborn Daily Wages & Equipment Discount
 	// -------------------------------------------------------------------------------------
-	// Base Level-1 equipment-free signing cost indexed by total bros hired so far in the
-	// run (`::World.Statistics.getFlags().getAsInt("BrosHired")`, including dead/dismissed
-	// bros). Calibrated to Hardened's economy (0.8x Expert pay/sell, linear Renown scaling,
-	// 2x Medicine upkeep, and no Recruiter hiring discount): 400c (1st) -> 8,000c (12th+).
+	// Base Level-1 equipment-free signing cost indexed by effective `BrosHired` in the
+	// run (`::World.Statistics.getFlags().getAsInt("BrosHired") - OriginHireGrace`, minus
+	// refunded L4+ deaths and dismissals). Calibrated to Hardened's economy (0.8x Expert
+	// pay/sell, linear Renown scaling, 2x Medicine upkeep, and no Recruiter hiring discount):
+	// first 3 hires stay flat at 400c (reaching a 6-bro core from a 3-bro baseline), then
+	// scale from 550c (4th) up to 8,000c (14th+).
 	HiringCostByBrosHired = [
-		400,   //  1st bro hired (BrosHired == 0)
-		550,   //  2nd bro hired (BrosHired == 1)
-		750,   //  3rd bro hired (BrosHired == 2)
-		1000,  //  4th bro hired (BrosHired == 3)
-		1300,  //  5th bro hired (BrosHired == 4)
-		1700,  //  6th bro hired (BrosHired == 5)
-		2200,  //  7th bro hired (BrosHired == 6)
-		2850,  //  8th bro hired (BrosHired == 7)
-		3700,  //  9th bro hired (BrosHired == 8)
-		4800,  // 10th bro hired (BrosHired == 9)
-		6200,  // 11th bro hired (BrosHired == 10)
-		8000   // 12th+ bro hired (BrosHired >= 11)
+		400,   //  1st bro hired (eff == 0)
+		400,   //  2nd bro hired (eff == 1 — flat)
+		400,   //  3rd bro hired (eff == 2 — flat; 6th bro on a 3-bro start)
+		550,   //  4th bro hired (eff == 3)
+		750,   //  5th bro hired (eff == 4)
+		1000,  //  6th bro hired (eff == 5)
+		1300,  //  7th bro hired (eff == 6)
+		1700,  //  8th bro hired (eff == 7)
+		2200,  //  9th bro hired (eff == 8)
+		2850,  // 10th bro hired (eff == 9)
+		3700,  // 11th bro hired (eff == 10)
+		4800,  // 12th bro hired (eff == 11)
+		6200,  // 13th bro hired (eff == 12)
+		8000   // 14th+ bro hired (eff >= 13)
 	],
 
 	// Additional surcharge for Highborn starting pending level-ups:
@@ -154,6 +158,13 @@
 	// 5. Origin Rebalancing (Peasant Militia, Lone Wolf, Gladiators, Manhunters, Cultists)
 	// -------------------------------------------------------------------------------------
 	EnableOriginRebalance = true,
+
+	// Anchor early hiring costs to a 3-brother starting baseline across all origins:
+	//   - < 3 starting bros: grant `3 - startCount` extra flat-cost grace hires
+	//     (1-bro starts get 5 hires at 400c; 2-bro starts get 4 hires at 400c -> 6-bro core).
+	//   - > 3 starting bros: start `BrosHired` at `min(MilitiaStartingBrosHired, startCount - 3)`
+	//     (e.g. Raiders/Cultists = 1, Manhunters = 3, Militia = 6).
+	OriginBaselineStartingBros = 3,
 
 	// Peasant Militia: starts at BrosHired = 6 (12 starters), caps favored stars at 1*,
 	// disables bonus random star on specialized recruits, and caps All-Arounders at 2 slots.

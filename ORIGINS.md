@@ -6,17 +6,34 @@ Several Vanilla and Reforged starting origins were originally balanced around we
 
 ---
 
+## Unified 6-Brother Grace Baseline (All Origins)
+
+Hiring costs stay flat at **`400c`** for the first **3 hires** on a standard 3-brother origin (expanding from `3 → 6` brothers) before ramping to `550c` on the 7th brother and up to `8,000c`. To keep origins with different starting roster sizes fair (including third-party modded origins), `starting_scenario.nut` automatically offsets each campaign relative to `OriginBaselineStartingBros = 3`:
+
+| Starting Bros | Origins | Offset Applied | Flat `400c` Hires | First Scaled Hire |
+| :---: | :--- | :--- | :---: | :--- |
+| **1 bro** | Lone Wolf, Old Swordmaster, Random Solo | `BB_OriginHireGrace = 2` (`BrosHired = 0`) | **5 hires** *(reaches 6 bros)* | 6th hire (`550c`) |
+| **2 bros** | Trading Caravan, Oathtakers | `BB_OriginHireGrace = 1` (`BrosHired = 0`) | **4 hires** *(reaches 6 bros)* | 5th hire (`550c`) |
+| **3 bros** | New Company, Poachers, Deserters, Beast Slayers, Gladiators, Anatomists, Random Trio | `0` *(baseline)* | **3 hires** *(reaches 6 bros)* | 4th hire (`550c`) |
+| **4 bros** | Northern Raiders, Davkul Cultists | `BrosHired = 1` | **2 hires** *(reaches 6 bros)* | 3rd hire (`550c`) |
+| **6 bros** | Manhunters | `BrosHired = 3` | **0 hires** *(starts at 6 bros)* | 1st hire (`550c`) |
+| **12 bros** | Peasant Militia | `BrosHired = 6` *(special cap)* | **0 hires** *(starts at 12 bros)* | 1st hire (`1,300c`) |
+
+---
+
 ## Summary of Modified Origins
 
-| Origin | Starting `BrosHired` | Starting Bros / Level Changes | Mechanical Adjustments |
+| Origin | Starting `BrosHired` / Grace | Starting Bros / Level Changes | Mechanical Adjustments |
 | :--- | :---: | :--- | :--- |
-| **Peasant Militia** | `6` | 12 starters (standard rules) | No random bonus star rolled beyond each background's favored `★` stats. |
-| **Lone Wolf** | `0` | **Level 5** Heroic Champion Avatar (`MAtk★, MDef★, Fat★, HP★`) | Avatar exempt from the single-Primary rule; **20% discount** on Highborn pre-leveled surcharges. |
+| **Peasant Militia** | `BrosHired = 6` | 12 starters (standard rules) | No random bonus star rolled beyond each background's favored `★` stats. |
+| **Lone Wolf** | `+2` grace hires | **Level 5** Heroic Champion Avatar (`MAtk★, MDef★, Fat★, HP★`) | Avatar exempt from the single-Primary rule; **20% discount** on Highborn pre-leveled surcharges. |
 | **Gladiators** | `0` | **Level 4** bespoke **Lion / Bear / Viper** profiles | Restores high upkeep: **2.0×** daily wages on the 3 starting Gladiators, **1.25×** company-wide daily wages. |
-| **Manhunters** | `3` | 6 starters (2 Manhunters + 4 Indebted) | **Captive** debuff on Indebted (Manhunters origin only): **`-4` MAtk, `-2` MDef**, no random bonus star — making Whip essential. |
-| **Davkul Cultists** | `1` | 4 starters (standard Cultists) | **`+15%` hiring cost** (`HiringCostMult × 1.15`); **Chosen / Prophet of Davkul** raw stat bonuses toned down to `+10 HP`, `+3 MDef`, `+3 RDef` (all morale/injury immunities & fatigue recovery kept). |
+| **Manhunters** | `BrosHired = 3` | 6 starters (2 Manhunters + 4 Indebted) | **Captive** debuff on Indebted (Manhunters origin only): **`-4` MAtk, `-2` MDef**, no random bonus star — making Whip essential. |
+| **Davkul Cultists** | `BrosHired = 1` | 4 starters (standard Cultists) | **`+15%` hiring cost** (`HiringCostMult × 1.15`); **Chosen / Prophet of Davkul** raw stat bonuses toned down to `+10 HP`, `+3 MDef`, `+3 RDef` (all morale/injury immunities & fatigue recovery kept). |
+| **Northern Raiders** | `BrosHired = 1` | 4 starters (3 Barbarians + 1 Monk) | Auto-anchored to 3-bro baseline (first 2 hires at `400c` reach 6 bros). |
+| **Trading Caravan / Oathtakers** | `+1` grace hire | 2 starters | First 4 hires stay flat at `400c` (reaches 6 bros before scaling). |
 | **Anatomists** | `0` | 3 starters with mixed roles (Scholar, Dissector, Field Guard) | Gives the Day-1 trio distinct ranged, nimble-dagger, and frontline-spear statlines matching their starting gear. |
-| **Old Swordmaster** *(Reforged)* | `0` | Standard Reforged avatar | *Young Blood* naturally and explicitly excludes all **`MAtk`-favored** backgrounds (including Lowborn twins), preserving the Teacher-training challenge. |
+| **Old Swordmaster / Random Solo** *(Reforged)* | `+2` grace hires | 1 starter | First 5 hires stay flat at `400c` (reaches 6 bros). Old Swordmaster's *Young Blood* naturally and explicitly excludes all **`MAtk`-favored** backgrounds. |
 
 ---
 
@@ -25,7 +42,7 @@ Several Vanilla and Reforged starting origins were originally balanced around we
 ### 1. Peasant Militia (`scenario.militia`)
 - **Problem without rebalancing:** Peasant Militia's Vanilla downside (*"Lowborn only"*) disappears once every Highborn has a stat-identical Lowborn twin. Starting with 12 free brothers at `BrosHired = 0` while fielding 16 endgame-caliber brothers in combat would make Militia strictly dominant.
 - **Changes:**
-  - **Starting `BrosHired` = `6`** (`MilitiaStartingBrosHired`): Since you already begin with 12 brothers (9 more than a standard 3-bro origin), your first tavern hire starts at the `#7` tier (`2,200c`) instead of `400c`.
+  - **Starting `BrosHired` = `6`** (`MilitiaStartingBrosHired`): Since you already begin with 12 brothers (9 more than a standard 3-bro origin), your first tavern hire starts at the `#7` tier (`1,300c`) instead of `400c`.
   - **Peasant Talent Ceiling:** Recruits in Peasant Militia do **not** roll random bonus talent stars beyond their background's favored `★` stats.
 - **Result:** Every peasant retains clear build direction from their Favored stats, but individual brothers sit roughly 5–10 endgame stat points below a 12-man mercenary band — making the 16-man frontline a true numbers-vs-quality tradeoff.
 
@@ -50,7 +67,7 @@ Several Vanilla and Reforged starting origins were originally balanced around we
 ### 4. Manhunters (`scenario.manhunters`)
 - **Problem without rebalancing:** Under Balanced Backgrounds, Indebted backgrounds share full 6-pt favored statlines (`MAtk★, HP★, Ini★` or `Fat★, Res★, HP★, Ini★`). Combined with 16 combat slots, free post-battle captives, and Whip buffs, Indebted became elite fighters even with their Level 7 cap.
 - **Changes (Manhunters Origin Only — Indebted in other origins are unaffected):**
-  - **Starting `BrosHired` = `3`** (`ManhuntersStartingBrosHired`): Accounts for starting with 6 brothers instead of 3 (first hire starts at `1,000c`).
+  - **Starting `BrosHired` = `3`** (`ManhuntersStartingBrosHired`): Accounts for starting with 6 brothers instead of 3 (first hire starts at `550c`).
   - **Captive Debuff on Indebted:** Indebted in Manhunters suffer **`-4` Melee Skill** (`ManhuntersSlaveMeleeSkillPenalty`) and **`-2` Melee Defense** (`ManhuntersSlaveMeleeDefensePenalty`) and do not roll a random bonus star slot. Whipping Indebted in combat (`+10%` MAtk/MDef/Ini/Res) is once again essential to bring them up to full fighting strength.
 
 ### 5. Davkul Cultists (`scenario.cultists`)

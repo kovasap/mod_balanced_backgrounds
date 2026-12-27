@@ -46,7 +46,19 @@
 		}
 		else if (id == "scenario.lone_wolf")
 		{
-			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at Level 5 as a Heroic Champion (Favored MAtk/MDef/Fat/HP). 20% discount on pre-leveled Highborn surcharges.";
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at Level 5 as a Heroic Champion (Favored MAtk/MDef/Fat/HP), +2 flat-cost grace hires (5 hires at 400c), and 20% off pre-leveled Highborn surcharges.";
+		}
+		else if (id == "scenario.rf_old_swordmaster" || id == "scenario.rf_random_solo")
+		{
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] +2 flat-cost grace hires (first 5 hires stay at 400c base so solo origins reach a 6-man core before costs rise).";
+		}
+		else if (id == "scenario.trader" || id == "scenario.paladins")
+		{
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] +1 flat-cost grace hire (first 4 hires stay at 400c base to reach a 6-man core before costs rise).";
+		}
+		else if (id == "scenario.raiders")
+		{
+			note = "\n[color=#bcad8c]Balanced Backgrounds:[/color] Starts at 1 Bro Hired (4 starters; next 2 hires stay at 400c base to reach a 6-man core).";
 		}
 		else if (id == "scenario.gladiators")
 		{
@@ -126,10 +138,19 @@
 		local id = this.getID();
 		local bros = ::World.getPlayerRoster().getAll();
 
-		// Initialize fair starting `BrosHired` counts for origins starting with > 3 brothers.
+		// Anchor early hiring costs to a 3-brother starting baseline across all origins
+		// (including modded origins):
+		//   - < 3 starting bros: grant `3 - startCount` extra flat-cost grace hires
+		//     (`BB_OriginHireGrace`) so 1-bro starts get +2 and 2-bro starts get +1.
+		//   - > 3 starting bros: initialize `BrosHired` to `min(6, startCount - 3)`
+		//     (with explicit per-origin overrides for Militia, Manhunters, and Cultists).
 		if (p.EnableOriginRebalance && ::World.Statistics != null)
 		{
+			local flags = ::World.Statistics.getFlags();
+			local baseline = p.OriginBaselineStartingBros;
+			local startCount = bros.len();
 			local startHired = 0;
+			local hireGrace = 0;
 
 			if (id == "scenario.militia")
 			{
@@ -143,10 +164,20 @@
 			{
 				startHired = p.CultistsStartingBrosHired;
 			}
+			else if (startCount > baseline)
+			{
+				startHired = ::Math.min(p.MilitiaStartingBrosHired, startCount - baseline);
+			}
+			else if (startCount > 0 && startCount < baseline)
+			{
+				hireGrace = baseline - startCount;
+			}
+
+			flags.set("BB_OriginHireGrace", hireGrace);
 
 			if (startHired > 0)
 			{
-				::World.Statistics.getFlags().set("BrosHired", startHired);
+				flags.set("BrosHired", startHired);
 			}
 		}
 
