@@ -48,15 +48,16 @@ The biggest changes are:
    you have hired so far.
    This means the total number of bros you can hire in a specific campaign is
    effectively capped because they get so expensive.
-2. Every background defines **1 or 2 Guaranteed ("Signature") Favored Stats**
-   (visible on the hiring screen), and each recruit then randomly completes
+2. Every bro should have at least some endgame viable stats - you should never
+   hire a bro that is "useless" or strictly worse than other bros for a particular role due to their stats.
+   This is done by giving every background **1 or 2 Guaranteed ("Signature") Favored Stats**
+   (visible on the hiring screen). Then each recruit then randomly completes
    their remaining points into a full **6- or 7-point profile** under a strict
    tier budget (Primary: `MAtk`/`MDef` = 4 pts, Secondary: `Fat`/`Res`/`RAtk` =
-   2 pts, Tertiary: `HP`/`Ini`/`RDef` = 1 pt; no full stat tier, no disfavors,
-   no highly favored `★★`, and no All-Arounders), with random bonus talent stars
+   2 pts, Tertiary: `HP`/`Ini`/`RDef` = 1 pt), with random bonus talent stars
    rolled on top — preserving the discovery of figuring out what each new bro
    should become while guaranteeing every bro is endgame-viable.
-3. All bros share the same baseline stats, modified only by their favored stats.
+4. All bros share the same baseline stats, modified only by their favored stats.
    Highborn are distinguished by starting with extra level-ups (and the
    equipment they often start with).
 
