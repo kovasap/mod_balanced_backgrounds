@@ -121,6 +121,20 @@
 	color: #d96b6b;
 }
 
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-row.is-random
+{
+	margin-top: 0.1rem;
+}
+
+.world-town-screen > .l-hire-dialog-container .bb-hire-aff-random-label
+{
+	font-size: 1.35rem;
+	font-style: italic;
+	color: #d4c49c;
+	margin-right: 0.3rem;
+	flex-shrink: 0;
+}
+
 .world-town-screen > .l-hire-dialog-container .bb-hire-aff-talent-icon
 {
 	height: 1.5rem;

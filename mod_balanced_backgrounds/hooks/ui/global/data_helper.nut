@@ -35,7 +35,9 @@
 		ret.BB_NextBaseHiringCost <- ::Math.ceil(::BalancedBackgrounds.Economy.getBrosHiredBaseCost(brosHired) * mult).tointeger();
 		ret.BB_HasCleverRecruiter <- ::BalancedBackgrounds.hasMod("mod_clever_recruiter") || ::BalancedBackgrounds.hasMod("clever_recruiter");
 
-		local profile = ::BalancedBackgrounds.Economy.getBackgroundProfile(_entity.getBackground());
+		local bg = _entity.getBackground();
+		local profile = ::BalancedBackgrounds.Economy.getBackgroundProfile(bg);
+		local summary = ::BalancedBackgrounds.Economy.getSignatureSummary(bg);
 		ret.BB_BackgroundAffinities <- {
 			IsAllArounder = profile.IsAllArounder,
 			Hitpoints     = profile.Affinities.Hitpoints,
@@ -45,7 +47,9 @@
 			MeleeSkill    = profile.Affinities.MeleeSkill,
 			RangedSkill   = profile.Affinities.RangedSkill,
 			MeleeDefense  = profile.Affinities.MeleeDefense,
-			RangedDefense = profile.Affinities.RangedDefense
+			RangedDefense = profile.Affinities.RangedDefense,
+			MinRandom     = summary.MinRandom,
+			MaxRandom     = summary.MaxRandom
 		};
 
 		return ret;

@@ -47,7 +47,7 @@ Hiring costs stay flat at **`400c`** for the first **3 hires** on a standard 3-b
 - **Result:** Every peasant retains clear build direction from their Favored stats, but individual brothers sit roughly 5–10 endgame stat points below a 12-man mercenary band — making the 16-man frontline a true numbers-vs-quality tradeoff.
 
 ### 2. Lone Wolf (`scenario.lone_wolf`)
-- **Problem without rebalancing:** Applying standard Hedge Knight stats (`MAtk★, Fat★, HP★`) to the Lone Wolf avatar makes him statistically identical to a `400c` Lumberjack (with neutral MDef), which cannot justify starting solo with a 12/13-man cap and Game Over on death.
+- **Problem without rebalancing:** Applying a standard Hedge Knight signature (`MAtk★, Fat★ + 1 random`) to the Lone Wolf avatar makes him statistically identical to a `400c` Lumberjack, which cannot justify starting solo with a 12/13-man cap and Game Over on death.
 - **Changes:**
   - **Level 5 Heroic Champion Avatar** (`LoneWolfStartingLevel = 5`): Starts with 4 pending level-ups and a bespoke heroic profile exempt from the single-Primary rule:
     - **Favored ranges & stars:** `MAtk★` (`63–65`), `MDef★` (`8–10`), `Fat★` (`116–118`), `HP★` (`66–68`)
@@ -82,16 +82,16 @@ Hiring costs stay flat at **`400c`** for the first **3 hires** on a standard 3-b
     - *Unchanged:* `+10` Resolve, `+2` Fatigue Recovery per turn, and full immunity to ally-death morale checks, HP-loss morale checks, and fresh injuries.
 
 ### 6. Anatomists (`scenario.anatomists`)
-- **Problem without rebalancing:** Hireable `Anatomist` uses `Res★, RAtk★, HP★, RDef★`, which made all 3 starting Anatomists lean ranged even though two of them spawn in melee gear (dagger and militia spear).
+- **Problem without rebalancing:** Hireable `Anatomist` uses the non-Primary signature `Res★, RAtk★` (`+2` random tertiaries), which made all 3 starting Anatomists lean ranged even though two of them spawn in melee gear (dagger and militia spear).
 - **Changes:**
   - The 3 Day-1 Anatomists keep their `Anatomist` background and standard bonus star roll, with distinct 6–7 pt roles matching their starting equipment:
-    - **Scholar** *(Undertaker hat & apron)*: Standard Anatomist (`Res★, RAtk★, HP★, RDef★`, 6 pts)
+    - **Scholar** *(Undertaker hat & apron)*: Standard Anatomist (`Res★, RAtk★` + 2 random tertiaries)
     - **Dissector** *(Physician mask, coat & dagger)*: `MAtk★, Res★, Ini★` (7 pts)
     - **Field Guard** *(Kettle helm & militia spear)*: `MDef★, Res★, HP★` (7 pts)
 
 ### 7. Old Swordmaster *(Reforged — `scenario.rf_old_swordmaster`)*
-- **How it works under Balanced Backgrounds:** Reforged's *Young Blood* restriction (`isRecruitValid`) checks `onChangeAttributes().MeleeSkill[0] < 8`. Because every `MAtk`-favored background in Balanced Backgrounds rolls `[63–65]` (`+16` over Vanilla base `47`), **every `MAtk`-favored Lowborn twin is automatically excluded** from taverns.
-- **Defensive hook:** [`mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios.nut`](mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios.nut) also explicitly filters `profile.Affinities.MeleeSkill > 0` so *Young Blood* remains intact even if `FavoredAttrRanges.MeleeSkill` is customized. Players must rely on defensive, physical, and ranged recruits trained via the Teacher perk mechanic.
+- **How it works under Balanced Backgrounds:** Reforged's *Young Blood* restriction (`isRecruitValid`) checks `onChangeAttributes().MeleeSkill[0] < 8`. Because every recruit with `MAtk★` (either from their background signature or rolled randomly on spawn) rolls `[63–65]` (`+16` over Vanilla base `47`), **every `MAtk`-favored recruit is automatically excluded** from taverns.
+- **Defensive hook:** [`mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios.nut`](mod_balanced_backgrounds/hooks/mods/mod_reforged/scenarios.nut) also explicitly filters `effAff.MeleeSkill > 0` on the recruit's effective rolled profile so *Young Blood* remains intact even if `FavoredAttrRanges.MeleeSkill` is customized. Players must rely on defensive, physical, and ranged recruits trained via the Teacher perk mechanic.
 
 ---
 

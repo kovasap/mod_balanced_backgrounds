@@ -103,11 +103,185 @@
 		RangedDefense = 1
 	},
 
-	// Resolve `{ Affinities, PendingLevels, IsAllArounder }` for `_bg`:
-	//   - Handcrafted entry in `BackgroundStats` when present.
-	//   - Fallback for unlisted third-party backgrounds: greedily spends up to 7 points
-	//     (Primary=4, Secondary=2, Tertiary=1; no disfavors, no highly favored, no All-Arounders)
-	//     ranked by unmodded `onChangeAttributes()` normalized strength.
+	// Cached array of all 33 maximal valid 6- and 7-point favored-stat bitmasks
+	// (bits 0..7 match `AttrIndexToKey`: 4+2+1=7 [18], 4+1+1=6 [6], 2+2+1+1=6 [9]).
+	MaximalProfileMasks = null,
+
+	function getMaximalProfileMasks()
+	{
+		if (this.MaximalProfileMasks != null)
+		{
+			return this.MaximalProfileMasks;
+		}
+
+		// Bit indices in `AttrIndexToKey`:
+		//   Primary (4):   4 = MeleeSkill, 6 = MeleeDefense
+		//   Secondary (2): 1 = Bravery, 2 = Stamina, 5 = RangedSkill
+		//   Tertiary (1):  0 = Hitpoints, 3 = Initiative, 7 = RangedDefense
+		local prim = [ 4, 6 ];
+		local sec  = [ 1, 2, 5 ];
+		local tert = [ 0, 3, 7 ];
+		local masks = [];
+
+		// 18 profiles of 4+2+1 = 7 pts (1 Primary + 1 Secondary + 1 Tertiary)
+		foreach (p in prim)
+		{
+			foreach (s in sec)
+			{
+				foreach (t in tert)
+				{
+					masks.push((1 << p) | (1 << s) | (1 << t));
+				}
+			}
+		}
+
+		// 6 profiles of 4+1+1 = 6 pts (1 Primary + 2 Tertiary)
+		foreach (p in prim)
+		{
+			for (local i = 0; i < tert.len(); ++i)
+			{
+				for (local j = i + 1; j < tert.len(); ++j)
+				{
+					masks.push((1 << p) | (1 << tert[i]) | (1 << tert[j]));
+				}
+			}
+		}
+
+		// 9 profiles of 2+2+1+1 = 6 pts (2 Secondary + 2 Tertiary, no Primary)
+		for (local si = 0; si < sec.len(); ++si)
+		{
+			for (local sj = si + 1; sj < sec.len(); ++sj)
+			{
+				for (local ti = 0; ti < tert.len(); ++ti)
+				{
+					for (local tj = ti + 1; tj < tert.len(); ++tj)
+					{
+						masks.push((1 << sec[si]) | (1 << sec[sj]) | (1 << tert[ti]) | (1 << tert[tj]));
+					}
+				}
+			}
+		}
+
+		this.MaximalProfileMasks = masks;
+		return masks;
+	},
+
+	// Convert an affinities table (`{ Hitpoints = 0/1, ... }`) into an 8-bit bitmask.
+	function affinitiesToMask( _aff )
+	{
+		local mask = 0;
+
+		if (_aff == null)
+		{
+			return mask;
+		}
+
+		for (local i = 0; i < this.AttrIndexToKey.len(); ++i)
+		{
+			local k = this.AttrIndexToKey[i];
+			if ((k in _aff) && _aff[k] > 0)
+			{
+				mask = mask | (1 << i);
+			}
+		}
+
+		return mask;
+	},
+
+	// Convert an 8-bit bitmask back into an affinities table (`{ Hitpoints = 0/1, ... }`).
+	function maskToAffinities( _mask )
+	{
+		local aff = {};
+
+		for (local i = 0; i < this.AttrIndexToKey.len(); ++i)
+		{
+			local k = this.AttrIndexToKey[i];
+			aff[k] <- ((_mask & (1 << i)) != 0) ? 1 : 0;
+		}
+
+		return aff;
+	},
+
+	// Count set bits in an 8-bit mask.
+	function countMaskBits( _mask )
+	{
+		local c = 0;
+		for (local i = 0; i < 8; ++i)
+		{
+			if ((_mask & (1 << i)) != 0)
+			{
+				c++;
+			}
+		}
+		return c;
+	},
+
+	// Return all maximal 6- or 7-point profile bitmasks containing `_sigAff`'s guaranteed stats.
+	function getMatchingMaximalMasks( _sigAff )
+	{
+		local sigMask = this.affinitiesToMask(_sigAff);
+		local allMasks = this.getMaximalProfileMasks();
+		local matches = [];
+
+		foreach (m in allMasks)
+		{
+			if ((m & sigMask) == sigMask)
+			{
+				matches.push(m);
+			}
+		}
+
+		return matches;
+	},
+
+	// Summarize a background's guaranteed signature for Hiring Screen UI & tooltips:
+	// how many additional favored stats will be rolled, total possible builds, and whether
+	// any outcome can roll a Primary (`MAtk` / `MDef`) stat.
+	function getSignatureSummary( _bg )
+	{
+		local profile = this.getBackgroundProfile(_bg);
+		local sigMask = this.affinitiesToMask(profile.Affinities);
+		local sigBits = this.countMaskBits(sigMask);
+		local matches = this.getMatchingMaximalMasks(profile.Affinities);
+		local minRand = 99;
+		local maxRand = 0;
+		local canRollPrimary = false;
+		local hasPrimaryGuaranteed = ((sigMask & ((1 << 4) | (1 << 6))) != 0);
+		local eligibleExtraMask = 0;
+
+		foreach (m in matches)
+		{
+			local extra = this.countMaskBits(m) - sigBits;
+			if (extra < minRand) minRand = extra;
+			if (extra > maxRand) maxRand = extra;
+			eligibleExtraMask = eligibleExtraMask | (m & ~sigMask);
+			if (!hasPrimaryGuaranteed && ((m & ((1 << 4) | (1 << 6))) != 0))
+			{
+				canRollPrimary = true;
+			}
+		}
+
+		if (matches.len() == 0)
+		{
+			minRand = 0;
+			maxRand = 0;
+		}
+
+		return {
+			SigMask = sigMask,
+			MinRandom = minRand,
+			MaxRandom = maxRand,
+			OutcomeCount = matches.len(),
+			HasPrimaryGuaranteed = hasPrimaryGuaranteed,
+			CanRollPrimary = canRollPrimary,
+			EligibleExtraMask = eligibleExtraMask
+		};
+	},
+
+	// Resolve `{ Affinities, PendingLevels, IsAllArounder }` for `_bg`'s Guaranteed Signature:
+	//   - Handcrafted 1- or 2-stat signature in `BackgroundStats` when present.
+	//   - Fallback for unlisted third-party backgrounds: top 1-2 highest-scoring non-conflicting
+	//     stats from unmodded `onChangeAttributes()` (never both Primaries).
 	function getBackgroundProfile( _bg )
 	{
 		local entry = ::BalancedBackgrounds.BackgroundStats.getEntry(_bg);
@@ -142,18 +316,34 @@
 			return 0;
 		});
 
-		local remaining = 7;
-		local tierCounts = { [4] = 0, [2] = 0, [1] = 0 };
-		local tierCaps   = { [4] = 1, [2] = 2, [1] = 2 };
+		local picked = 0;
+		local hasPrimary = false;
 
 		foreach (item in scored)
 		{
-			if (item.Cost <= remaining && tierCounts[item.Cost] < tierCaps[item.Cost])
+			if (picked >= 2)
 			{
-				aff[item.Key] = 1;
-				remaining -= item.Cost;
-				tierCounts[item.Cost]++;
+				break;
 			}
+
+			if (picked == 1 && item.Score <= 0.0)
+			{
+				break;
+			}
+
+			if (item.Cost == 4 && hasPrimary)
+			{
+				continue;
+			}
+
+			aff[item.Key] = 1;
+			if (item.Cost == 4) hasPrimary = true;
+			picked++;
+		}
+
+		if (picked == 0)
+		{
+			aff["Hitpoints"] = 1;
 		}
 
 		local p = ::BalancedBackgrounds.Params;
@@ -169,6 +359,39 @@
 			PendingLevels = pending,
 			IsAllArounder = false
 		};
+	},
+
+	// Return `_actor`'s effective full favored-stat affinities (stored in `BB_FavoredMask`).
+	// When `_allowRoll` is true and `_actor` has not yet rolled a profile, uniformly picks
+	// one of the 33 maximal valid 6- or 7-point profiles extending the background's signature
+	// and persists it in `_actor.getFlags()` (auto-saved by Vanilla's tag collection).
+	function getActorEffectiveAffinities( _actor, _bg = null, _allowRoll = false )
+	{
+		local bg = _bg != null ? _bg : (_actor != null ? _actor.getBackground() : null);
+
+		if (_actor != null && ("getFlags" in _actor) && _actor.getFlags() != null)
+		{
+			local flags = _actor.getFlags();
+
+			if (flags.has("BB_FavoredMask"))
+			{
+				return this.maskToAffinities(flags.getAsInt("BB_FavoredMask"));
+			}
+
+			if (_allowRoll && bg != null)
+			{
+				local sigProfile = this.getBackgroundProfile(bg);
+				local matches = this.getMatchingMaximalMasks(sigProfile.Affinities);
+				local chosenMask = matches.len() > 0
+					? matches[::Math.rand(0, matches.len() - 1)]
+					: this.affinitiesToMask(sigProfile.Affinities);
+
+				flags.set("BB_FavoredMask", chosenMask);
+				return this.maskToAffinities(chosenMask);
+			}
+		}
+
+		return bg != null ? this.getBackgroundProfile(bg).Affinities : this.maskToAffinities(0);
 	},
 
 	// Compute the `[min, max]` Level-1 range (before Hardened's global +5 HP) for one stat.
@@ -197,16 +420,19 @@
 	},
 
 	// Return a fresh `onChangeAttributes()` delta table mapping Vanilla's human base ranges
-	// to this background's Favored / Disfavored / Neutral / All-Arounder ranges.
+	// to this recruit's rolled (or background's signature) Favored / Neutral ranges.
 	function getAttributeChangesForBackground( _bg )
 	{
 		local profile = this.getBackgroundProfile(_bg);
+		local container = (_bg != null && ("getContainer" in _bg)) ? _bg.getContainer() : null;
+		local actor = (container != null) ? container.getActor() : null;
+		local aff = (actor != null) ? this.getActorEffectiveAffinities(actor, _bg, true) : profile.Affinities;
 		local out = {};
 
 		foreach (k in this.AttrKeys)
 		{
 			local v = this.VanillaBaseHumanRanges[k];
-			local r = this.getAttributeRangeForStat(k, profile.Affinities[k], profile.IsAllArounder);
+			local r = this.getAttributeRangeForStat(k, aff[k], profile.IsAllArounder);
 			out[k] <- [ r[0] - v[0], r[1] - v[1] ];
 		}
 
@@ -249,6 +475,7 @@
 
 		local p = ::BalancedBackgrounds.Params;
 		local profile = _overrideProfile != null ? _overrideProfile : this.getBackgroundProfile(bg);
+		local effAff = _overrideProfile != null ? _overrideProfile.Affinities : this.getActorEffectiveAffinities(_actor, bg, true);
 		local originID = p.EnableOriginRebalance ? this.getActiveOriginID() : "";
 		local isMilitia = (originID == "scenario.militia") && (_overrideProfile == null);
 		local isManhunterSlave = (originID == "scenario.manhunters") && (bg != null && bg.getID() == "background.slave") && (_overrideProfile == null);
@@ -260,7 +487,7 @@
 		for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 		{
 			local k = this.AttrIndexToKey[i];
-			local aff = (k in profile.Affinities) ? profile.Affinities[k] : 0;
+			local aff = (k in effAff) ? effAff[k] : 0;
 
 			if (aff > 0)
 			{
@@ -309,7 +536,7 @@
 			for (local i = 0; i < ::Const.Attributes.COUNT; ++i)
 			{
 				local k = this.AttrIndexToKey[i];
-				local aff = (k in profile.Affinities) ? profile.Affinities[k] : 0;
+				local aff = (k in effAff) ? effAff[k] : 0;
 
 				if (aff >= 0 && talents[i] < 3)
 				{
@@ -382,6 +609,11 @@
 			PendingLevels = null,
 			IsAllArounder = _isAllArounder
 		};
+
+		if (("getFlags" in _actor) && _actor.getFlags() != null)
+		{
+			_actor.getFlags().set("BB_FavoredMask", this.affinitiesToMask(fullAff));
+		}
 
 		local bg = _actor.getBackground();
 		local hpOffset = ("HD_HitpointModifier" in bg.m) ? bg.m.HD_HitpointModifier : 0;

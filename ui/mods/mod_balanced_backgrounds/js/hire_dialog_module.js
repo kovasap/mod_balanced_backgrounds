@@ -156,6 +156,16 @@ WorldTownScreenHireDialogModule.prototype.bbBuildAffinitySummaryHTML = function 
 			+ '</div>';
 	}
 
+	if (typeof aff.MaxRandom === 'number' && aff.MaxRandom > 0)
+	{
+		var minR = typeof aff.MinRandom === 'number' ? aff.MinRandom : aff.MaxRandom;
+		var randTxt = (minR === aff.MaxRandom) ? ('+' + minR + ' random') : ('+' + minR + '-' + aff.MaxRandom + ' random');
+		html += '<div class="bb-hire-aff-row is-random">'
+			+ '<span class="bb-hire-aff-random-label">' + randTxt + '</span>'
+			+ '<img class="bb-hire-aff-talent-icon" src="' + Path.GFX + 'ui/icons/talent_1.png"/>'
+			+ '</div>';
+	}
+
 	return html;
 };
 

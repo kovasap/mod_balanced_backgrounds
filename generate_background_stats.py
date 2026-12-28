@@ -12,6 +12,7 @@ Usage:
 """
 
 import glob
+import itertools
 import os
 import random
 import re
@@ -243,8 +244,50 @@ STAT_SHORT = {
 
 MAX_BUDGET = 7
 
-TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Pts | Extra Lvls | Notes |"
-TABLE_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+# Precompute all 33 maximal valid 6- and 7-point profiles (no full stat tier).
+def _build_maximal_profiles() -> list[frozenset[str]]:
+    prim = ["MeleeSkill", "MeleeDefense"]
+    sec = ["Stamina", "Bravery", "RangedSkill"]
+    tert = ["Hitpoints", "Initiative", "RangedDefense"]
+    out = []
+    # 18 of 4+2+1 = 7 pts
+    for p in prim:
+        for s in sec:
+            for t in tert:
+                out.append(frozenset((p, s, t)))
+    # 6 of 4+1+1 = 6 pts
+    for p in prim:
+        for t1, t2 in itertools.combinations(tert, 2):
+            out.append(frozenset((p, t1, t2)))
+    # 9 of 2+2+1+1 = 6 pts
+    for s1, s2 in itertools.combinations(sec, 2):
+        for t1, t2 in itertools.combinations(tert, 2):
+            out.append(frozenset((s1, s2, t1, t2)))
+    return out
+
+
+MAXIMAL_PROFILES = _build_maximal_profiles()
+PRIMARY_KEYS = frozenset(("MeleeSkill", "MeleeDefense"))
+
+
+def matching_maximal_profiles(aff: dict) -> list[frozenset[str]]:
+    sig = frozenset(k for k in KEYS if aff[k] > 0)
+    return [m for m in MAXIMAL_PROFILES if sig <= m]
+
+
+def signature_summary(aff: dict) -> tuple[int, int, int, float]:
+    """Return (min_rand, max_rand, outcome_count, primary_pct) for a signature."""
+    sig = frozenset(k for k in KEYS if aff[k] > 0)
+    matches = [m for m in MAXIMAL_PROFILES if sig <= m]
+    if not matches:
+        return 0, 0, 0, 0.0
+    extras = [len(m) - len(sig) for m in matches]
+    prim_cnt = sum(1 for m in matches if m & PRIMARY_KEYS)
+    return min(extras), max(extras), len(matches), 100.0 * prim_cnt / len(matches)
+
+
+TABLE_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Sig Pts | +Rnd (Builds) | Extra Lvls | Notes |"
+TABLE_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
 
 L11_HEADER = "| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |"
 L11_SEP = "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
@@ -532,8 +575,8 @@ def fmt_affinity(val: int) -> str:
     return ""
 
 
-def expected_l11_stats(aff: dict, is_aa: bool, params: dict) -> dict:
-    """Compute exact expected average Level 11 stats assuming each stat is leveled all 10 times."""
+def _expected_l11_concrete(aff: dict, is_aa: bool, params: dict) -> dict:
+    """Compute exact expected average Level 11 stats for one concrete rolled profile."""
     fav = params["favored"]
     disfav = params["disfavored"]
     aa_bonus = params["all_arounder"]
@@ -560,7 +603,6 @@ def expected_l11_stats(aff: dict, is_aa: bool, params: dict) -> dict:
         if is_aa or num_favored == 0:
             if a >= 0 and n_cand > 0:
                 slots = min(aa_slots, n_cand)
-                # Vanilla random talent distribution: 60% 1*, 30% 2*, 10% 3* -> avg 1.5 stars
                 e_stars = (slots / n_cand) * 1.5
             else:
                 e_stars = float(a)
@@ -573,9 +615,24 @@ def expected_l11_stats(aff: dict, is_aa: bool, params: dict) -> dict:
                 e_add = 1.0 if a >= 2 else (1.0 + p_two)
                 e_stars = a + p_pick * e_add
 
-        # Over 10 level-ups (L1 -> L11), each star/X shifts expected gain by +/-5.0.
         out[k] = base_avg + 10.0 * LEVELUP_BASE_AVG[k] + 5.0 * e_stars
     return out
+
+
+def expected_l11_stats(aff: dict, is_aa: bool, params: dict) -> dict:
+    """Compute exact expected average Level 11 stats averaged uniformly over all maximal
+    6- and 7-point profiles extending this background's guaranteed signature."""
+    matches = matching_maximal_profiles(aff)
+    if not matches:
+        return _expected_l11_concrete(aff, is_aa, params)
+    totals = {k: 0.0 for k in KEYS}
+    for m in matches:
+        concrete = {k: (1 if k in m else 0) for k in KEYS}
+        d = _expected_l11_concrete(concrete, False, params)
+        for k in KEYS:
+            totals[k] += d[k]
+    n = float(len(matches))
+    return {k: totals[k] / n for k in KEYS}
 
 
 def group_hireable_rows(keys_list: list[str], entries: dict) -> list[list[str]]:
@@ -618,15 +675,18 @@ def profile_shape(aff: dict) -> tuple[int, ...]:
 
 
 def validate_rules(entries: dict) -> None:
-    """Enforce the 7-point Primary(4)/Secondary(2)/Tertiary(1) budget, no full tier, and strict non-dominance."""
+    """Enforce 1-2 stat Guaranteed Signatures, max 6 sig pts, no full tier, valid completion
+    to the 33 maximal 6-7 pt profiles, and Lowborn parity for every Highborn background."""
     tier_sets = {
         "Primary": frozenset(k for k, (t, _c) in STAT_TIERS.items() if t == "Primary"),
         "Secondary": frozenset(k for k, (t, _c) in STAT_TIERS.items() if t == "Secondary"),
         "Tertiary": frozenset(k for k, (t, _c) in STAT_TIERS.items() if t == "Tertiary"),
     }
     errors = []
-    fav_sets = {}
-    for k, (aff, _pend, aa, _notes) in entries.items():
+    lowborn_sigs = set()
+    highborn_entries = []
+
+    for k, (aff, pend, aa, _notes) in entries.items():
         if aa:
             errors.append(f"{k}: All-Arounder is not allowed")
         for ak in KEYS:
@@ -634,28 +694,32 @@ def validate_rules(entries: dict) -> None:
                 errors.append(f"{k}: disfavored stat {ak} ({aff[ak]}) is not allowed")
             if aff[ak] > 1:
                 errors.append(f"{k}: highly favored stat {ak} ({aff[ak]}) is not allowed")
-        cost = profile_cost(aff)
-        if cost == 0 or cost > MAX_BUDGET:
-            errors.append(f"{k}: budget {cost} out of range 1..{MAX_BUDGET}")
         fset = frozenset(ak for ak in KEYS if aff[ak] > 0)
+        if not (1 <= len(fset) <= 2):
+            errors.append(f"{k}: signature must have 1 or 2 favored stats, got {len(fset)} ({sorted(fset)})")
+        cost = profile_cost(aff)
+        if cost == 0 or cost > 6:
+            errors.append(f"{k}: signature budget {cost} out of range 1..6")
         for tname, tset in tier_sets.items():
             if tset <= fset:
                 errors.append(f"{k}: favors all {tname} stats ({sorted(tset)})")
-        fav_sets.setdefault(fset, []).append(k)
+        if not matching_maximal_profiles(aff):
+            errors.append(f"{k}: signature {sorted(fset)} has no valid 6-7 pt maximal completion")
+        if pend is None:
+            lowborn_sigs.add(fset)
+        else:
+            highborn_entries.append((k, fset))
 
-    # Ensure no profile is strictly better than (strict superset of) another.
-    all_sets = list(fav_sets.keys())
-    for s1 in all_sets:
-        for s2 in all_sets:
-            if s1 > s2:
-                errors.append(f"Strict dominance: {sorted(s1)} ({fav_sets[s1][0]}) dominates {sorted(s2)} ({fav_sets[s2][0]})")
+    for k, fset in highborn_entries:
+        if fset not in lowborn_sigs:
+            errors.append(f"Highborn {k} ({sorted(fset)}) has no Lowborn background sharing its signature")
 
     if errors:
         raise ValueError("Background stats rule violations:\n  " + "\n  ".join(errors))
 
 
 def render_profile_overview(hireable_keys: list[str], entries: dict) -> str:
-    """Render all valid non-dominated 6-point/5-point profiles and the hireable backgrounds assigned to each."""
+    """Render all 1- and 2-stat Guaranteed Signatures and the hireable backgrounds assigned to each."""
     by_fset = {}
     for k in hireable_keys:
         aff = entries[k][0]
@@ -666,6 +730,7 @@ def render_profile_overview(hireable_keys: list[str], entries: dict) -> str:
     for fset, members in sorted(
         by_fset.items(),
         key=lambda item: (
+            -len(item[0]),
             -sum(STAT_TIERS[ak][1] for ak in item[0]),
             tuple(-STAT_TIERS[ak][1] for ak in sorted(item[0], key=lambda x: (-STAT_TIERS[x][1], KEYS.index(x)))),
             tuple(KEYS.index(ak) for ak in sorted(item[0], key=lambda x: (-STAT_TIERS[x][1], KEYS.index(x)))),
@@ -675,16 +740,21 @@ def render_profile_overview(hireable_keys: list[str], entries: dict) -> str:
         cost = sum(STAT_TIERS[ak][1] for ak in ordered)
         shape = "+".join(str(STAT_TIERS[ak][1]) for ak in ordered)
         stat_str = ", ".join(f"{STAT_SHORT[ak]}★" for ak in ordered)
+        sample_aff = {ak: (1 if ak in fset else 0) for ak in KEYS}
+        min_r, max_r, out_cnt, prim_pct = signature_summary(sample_aff)
+        rnd_str = f"+{min_r}" if min_r == max_r else f"+{min_r}–{max_r}"
         members_sorted = sorted(members, key=lambda k: (1 if entries[k][1] is not None else 0, display_name(k).lower()))
         names = ", ".join(
             f"**{display_name(k)}**" if entries[k][1] is not None else display_name(k)
             for k in members_sorted
         )
-        rows.append(f"| {stat_str} | `{shape}` | `{cost}` | {len(members)} | {names} |")
+        rows.append(
+            f"| {stat_str} | `{shape}` (`{cost}`) | `{rnd_str}` ({out_cnt}) | {prim_pct:.0f}% | {len(members)} | {names} |"
+        )
 
     header = [
-        "| Favored Profile | Shape | Pts | Count | Hireable Backgrounds *(**bold** = Highborn / Extra Lvls)* |",
-        "| :--- | :---: | :---: | :---: | :--- |",
+        "| Guaranteed Signature | Shape (Pts) | +Rnd (Builds) | Primary % | Count | Hireable Backgrounds *(**bold** = Highborn / Extra Lvls)* |",
+        "| :--- | :---: | :---: | :---: | :---: | :--- |",
     ]
     return "\n".join(header + rows)
 
@@ -693,10 +763,13 @@ def render_table(keys_list: list[str], entries: dict, vanilla_lvls: dict) -> str
     lines = [TABLE_HEADER, TABLE_SEP]
     for k in keys_list:
         aff, pend, _aa, notes = entries[k]
+        min_r, max_r, out_cnt, _prim_pct = signature_summary(aff)
+        rnd_str = f"+{min_r} ({out_cnt})" if min_r == max_r else f"+{min_r}–{max_r} ({out_cnt})"
         cells = [f"**{display_name(k)}**"]
         for ak in KEYS:
             cells.append(fmt_affinity(aff[ak]))
         cells.append(str(profile_cost(aff)))
+        cells.append(rnd_str)
         cells.append(fmt_extra_lvls(k, pend, vanilla_lvls))
         cells.append(notes)
         lines.append("| " + " | ".join(cells) + " |")
@@ -742,7 +815,7 @@ def _sim_gen_vanilla_bro(rng: random.Random, vbg: dict) -> tuple[dict, dict]:
 
 
 def _sim_gen_bb_bro(rng: random.Random, entry: tuple, params: dict) -> tuple[dict, dict]:
-    aff, _pend, is_aa, _notes = entry
+    sig_aff, _pend, is_aa, _notes = entry
     fav = params["favored"]
     disfav = params["disfavored"]
     aa = params["all_arounder"]
@@ -756,6 +829,9 @@ def _sim_gen_bb_bro(rng: random.Random, entry: tuple, params: dict) -> tuple[dic
             r = rng.randint(1, 100)
             talents[k] = 1 if r <= 60 else (2 if r <= 90 else 3)
     else:
+        matches = matching_maximal_profiles(sig_aff)
+        chosen = rng.choice(matches) if matches else frozenset(k for k in KEYS if sig_aff[k] > 0)
+        aff = {k: (1 if k in chosen else 0) for k in KEYS}
         non_dis = []
         for k in KEYS:
             a = aff[k]
@@ -894,9 +970,12 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
         and k not in VANILLA_SPECIAL_KEYS
         and k not in REFORGED_KEYS
     ]
-    bb_4_2_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (4, 2, 1)]
-    bb_4_1_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (4, 1, 1)]
-    bb_2_2_1_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (2, 2, 1, 1)]
+    bb_4_2 = [k for k in bb_hire if profile_shape(entries[k][0]) == (4, 2)]
+    bb_4_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (4, 1)]
+    bb_2_2 = [k for k in bb_hire if profile_shape(entries[k][0]) == (2, 2)]
+    bb_2_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (2, 1)]
+    bb_1_1 = [k for k in bb_hire if profile_shape(entries[k][0]) == (1, 1)]
+    bb_1stat = [k for k in bb_hire if len(profile_shape(entries[k][0])) == 1]
 
     def avg_l1_group(mode: str, ids: list[str], samples_per_bg: int = 400) -> tuple[dict, float]:
         totals = {k: 0.0 for k in KEYS}
@@ -922,10 +1001,15 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
         (f"**Vanilla Lowborn** *({len(v_low)} bgs)*", "vanilla", v_low),
         (f"**Vanilla Highborn** *({len(v_hi)} bgs)*", "vanilla", v_hi),
         (f"**BB All Hireables** *({len(bb_hire)} bgs)*", "bb", bb_hire),
-        (f"├─ **BB 4+2+1** *(Primary + Secondary + Tertiary, {len(bb_4_2_1)})*", "bb", bb_4_2_1),
-        (f"├─ **BB 4+1+1** *(Primary + 2 Tertiary, {len(bb_4_1_1)})*", "bb", bb_4_1_1),
-        (f"└─ **BB 2+2+1+1** *(2 Secondary + 2 Tertiary, {len(bb_2_2_1_1)})*", "bb", bb_2_2_1_1),
+        (f"├─ **BB `4+2` Sig** *(Primary + Secondary, {len(bb_4_2)})*", "bb", bb_4_2),
+        (f"├─ **BB `4+1` Sig** *(Primary + Tertiary, {len(bb_4_1)})*", "bb", bb_4_1),
+        (f"├─ **BB `2+2` Sig** *(2 Secondary, non-Primary, {len(bb_2_2)})*", "bb", bb_2_2),
+        (f"├─ **BB `2+1` Sig** *(Secondary + Tertiary, {len(bb_2_1)})*", "bb", bb_2_1),
+        (f"├─ **BB `1+1` Sig** *(2 Tertiary, {len(bb_1_1)})*", "bb", bb_1_1),
+        (f"└─ **BB 1-Stat Wildcards** *(12–16 builds, {len(bb_1stat)})*", "bb", bb_1stat),
     ]:
+        if not ids:
+            continue
         d, st = avg_l1_group(mode, ids)
         sum8 = sum(d.values())
         core6 = _core6_sum(d)
@@ -972,13 +1056,13 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
             ("**V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight"),
             ("**V: Oathtaker** *(Highborn)*", "vanilla", "background.paladin"),
             ("**V: Farmhand** *(Best Lowborn)*", "vanilla", "background.farmhand"),
-            ("**BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★, HP★)*", "bb", "background.hedge_knight"),
-            ("**BB: Oathtaker / Butcher** *(MAtk★, Res★, HP★)*", "bb", "background.paladin"),
-            ("**BB: Brawler / Gladiator** *(MAtk★, HP★, Ini★)*", "bb", "background.brawler"),
-            ("**BB: Mason / Squire** *(MDef★, Fat★, HP★)*", "bb", "background.mason"),
-            ("**BB: Bodyguard / Barkeep** *(MDef★, Res★, HP★)*", "bb", "background.hackflows_bodyguard"),
-            ("**BB: Thief / Locksmith** *(MDef★, HP★, Ini★)*", "bb", "background.thief"),
-            ("**BB: Farmhand / Gravedigger** *(Fat★, Res★, HP★, RDef★)*", "bb", "background.farmhand"),
+            ("**BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★ +1 rnd)*", "bb", "background.hedge_knight"),
+            ("**BB: Oathtaker / Butcher** *(MAtk★, Res★ +1 rnd)*", "bb", "background.paladin"),
+            ("**BB: Brawler / Gladiator** *(MAtk★, HP★ +1 rnd)*", "bb", "background.brawler"),
+            ("**BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)*", "bb", "background.mason"),
+            ("**BB: Bodyguard / Barkeep** *(MDef★, Res★ +1 rnd)*", "bb", "background.hackflows_bodyguard"),
+            ("**BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)*", "bb", "background.thief"),
+            ("**BB: Farmhand / Wildman** *(Fat★, HP★ +1–2 rnd)*", "bb", "background.farmhand"),
         ],
         _pol_fat_neut,
         lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.6 + x["Hitpoints"] * 0.7 + x["Bravery"] * 0.6 + min(x["Stamina"], 105) * 0.4,
@@ -990,10 +1074,10 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
         [
             ("**V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight"),
             ("**V: Wildman** *(Lowborn)*", "vanilla", "background.wildman"),
-            ("**BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★, HP★)*", "bb", "background.hedge_knight"),
-            ("**BB: Fisherman / Raider** *(MAtk★, Fat★, Ini★)*", "bb", "background.fisherman"),
-            ("**BB: Mason / Squire** *(MDef★, Fat★, HP★)*", "bb", "background.mason"),
-            ("**BB: Wildman / Caravan Hand** *(Fat★, Res★, HP★, Ini★)*", "bb", "background.wildman"),
+            ("**BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★ +1 rnd)*", "bb", "background.hedge_knight"),
+            ("**BB: Raider / Adv. Noble** *(MAtk★ +2 rnd)*", "bb", "background.raider"),
+            ("**BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)*", "bb", "background.mason"),
+            ("**BB: Wildman / Farmhand** *(Fat★, HP★ +1–2 rnd)*", "bb", "background.wildman"),
         ],
         _pol_bf_zerker,
         lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.5 + x["Stamina"] * 0.9 + x["Hitpoints"] * 0.65 + x["Bravery"] * 0.4,
@@ -1006,11 +1090,11 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
             ("**V: Assassin** *(Highborn)*", "vanilla", "background.assassin"),
             ("**V: Gladiator** *(Highborn)*", "vanilla", "background.gladiator"),
             ("**V: Thief** *(Lowborn)*", "vanilla", "background.thief"),
-            ("**BB: Gladiator / Brawler** *(MAtk★, HP★, Ini★)*", "bb", "background.gladiator"),
-            ("**BB: Assassin / Swordmaster** *(MAtk★, Ini★, RDef★)*", "bb", "background.assassin"),
-            ("**BB: Adv. Noble / Surgeon** *(MAtk★, Res★, Ini★)*", "bb", "background.adventurous_noble"),
-            ("**BB: Thief / Locksmith** *(MDef★, HP★, Ini★)*", "bb", "background.thief"),
-            ("**BB: Peddler / Deserter** *(MDef★, Ini★, RDef★)*", "bb", "background.deserter"),
+            ("**BB: Gladiator / Brawler** *(MAtk★, HP★ +1 rnd)*", "bb", "background.gladiator"),
+            ("**BB: Assassin / Swordmaster** *(MAtk★, Ini★ +1 rnd)*", "bb", "background.assassin"),
+            ("**BB: Adv. Noble / Raider** *(MAtk★ +2 rnd)*", "bb", "background.adventurous_noble"),
+            ("**BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)*", "bb", "background.thief"),
+            ("**BB: Deserter / Town Watchman** *(MDef★, RDef★ +1 rnd)*", "bb", "background.deserter"),
         ],
         _pol_nimble_dodge,
         lambda x: x["MeleeSkill"] * 1.8 + x["MeleeDefense"] * 2.5 + x["Hitpoints"] * 0.75 + x["Initiative"] * 0.65 + x["Bravery"] * 0.35,
@@ -1025,24 +1109,24 @@ def render_holistic_comparison_section(entries: dict, params: dict, vanilla_bgs:
     spec_specs = [
         ("**Archer — V: Hunter** *(Highborn)*", "vanilla", "background.hunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
         ("**Archer — V: Poacher** *(Lowborn)*", "vanilla", "background.poacher", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
-        ("**Archer — BB: Hunter / Poacher** *(Fat★, RAtk★, Ini★, RDef★)*", "bb", "background.hunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
-        ("**Archer — BB: Tailor / Beast Slayer** *(Fat★, RAtk★, HP★, Ini★)*", "bb", "background.tailor", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
-        ("**Archer — BB: Witchhunter / Anatomist** *(Res★, RAtk★, HP★, RDef★)*", "bb", "background.witchhunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
-        ("**Archer — BB: Bowyer** *(Res★, RAtk★, HP★, Ini★)*", "bb", "background.bowyer", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Hunter / Poacher** *(Fat★, RAtk★ +2 rnd)*", "bb", "background.hunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Beast Slayer / Houndmaster** *(RAtk★, HP★ +1–2 rnd)*", "bb", "background.beast_slayer", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Witchhunter / Bowyer** *(Res★, RAtk★ +2 rnd)*", "bb", "background.witchhunter", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
+        ("**Archer — BB: Tailor** *(RAtk★ +2–3 rnd)*", "bb", "background.tailor", _pol_archer, lambda x: x["RangedSkill"] * 2.2 + x["Stamina"] * 0.7 + x["Hitpoints"] * 0.5 + x["RangedDefense"] * 0.6),
         ("**Hybrid — V: Sellsword** *(Highborn)*", "vanilla", "background.sellsword", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
-        ("**Hybrid — BB: Militia / Sellsword** *(MAtk★, RAtk★, HP★)*", "bb", "background.sellsword", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
-        ("**Hybrid — BB: Juggler / Nomad (Ranged)** *(MDef★, RAtk★, Ini★)*", "bb", "background.juggler", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
+        ("**Hybrid — BB: Militia / Sellsword** *(MAtk★, RAtk★ +1 rnd)*", "bb", "background.sellsword", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
+        ("**Hybrid — BB: Shepherd / Nomad (Ranged)** *(MDef★, RAtk★ +1 rnd)*", "bb", "background.shepherd", _pol_hybrid, lambda x: x["MeleeSkill"] * 1.6 + x["RangedSkill"] * 1.8 + x["MeleeDefense"] * 1.5),
         ("**Banner — V: Adv. Noble** *(Highborn)*", "vanilla", "background.adventurous_noble", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
         ("**Banner — V: Cultist** *(Lowborn)*", "vanilla", "background.cultist", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
-        ("**Banner — BB: Oathtaker / Butcher** *(MAtk★, Res★, HP★)*", "bb", "background.paladin", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
-        ("**Banner — BB: Adv. Noble / Surgeon** *(MAtk★, Res★, Ini★)*", "bb", "background.adventurous_noble", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
-        ("**Banner — BB: Cultist / Monk** *(Fat★, Res★, HP★, RDef★)*", "bb", "background.cultist", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — BB: Oathtaker / Butcher** *(MAtk★, Res★ +1 rnd)*", "bb", "background.paladin", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — BB: Minstrel / Monk / Cultist** *(Fat★, Res★ +2 rnd)*", "bb", "background.minstrel", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
+        ("**Banner — BB: Historian** *(Res★ +2–3 rnd)*", "bb", "background.historian", _pol_banner, lambda x: x["Bravery"] * 2.2 + x["MeleeSkill"] * 1.5 + x["Stamina"] * 0.7),
         ("**Tank — V: Hedge Knight** *(Highborn)*", "vanilla", "background.hedge_knight", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
         ("**Tank — V: Thief** *(Lowborn)*", "vanilla", "background.thief", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
-        ("**Tank — BB: Mason / Squire** *(MDef★, Fat★, HP★)*", "bb", "background.mason", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
-        ("**Tank — BB: Bodyguard / Barkeep** *(MDef★, Res★, HP★)*", "bb", "background.hackflows_bodyguard", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
-        ("**Tank — BB: Thief / Locksmith** *(MDef★, HP★, Ini★)*", "bb", "background.thief", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
-        ("**Tank — BB: Farmhand / Gravedigger** *(Fat★, Res★, HP★, RDef★)*", "bb", "background.farmhand", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)*", "bb", "background.mason", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Bodyguard / Barkeep** *(MDef★, Res★ +1 rnd)*", "bb", "background.hackflows_bodyguard", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)*", "bb", "background.thief", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
+        ("**Tank — BB: Peddler** *(MDef★ +2 rnd)*", "bb", "background.peddler", _pol_tank, lambda x: x["MeleeDefense"] * 3.0 + x["Hitpoints"] * 0.85 + x["Stamina"] * 0.85 + x["Bravery"] * 0.85),
     ]
     for label, mode, bg_id, pol, scorer in spec_specs:
         if (mode == "vanilla" and bg_id not in vanilla_bgs) or (mode == "bb" and bg_id not in entries):
@@ -1143,34 +1227,34 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | :--- | :---: | :---: | :---: |
 {range_rows}
 
-### Point Budget & Stat Assignment Rules
+### Signature + Random Completion Rules
 
-Every background is assigned favored stats under a **7-point maximum budget** across three stat tiers:
+Every background defines **1 or 2 Guaranteed ("Signature") Favored Stats** (visible on the Hiring Screen), and each individual recruit then **randomly completes** their remaining points (uniformly) into one of the **33 maximal valid 6- or 7-point profiles** across three stat tiers:
 
-- **Primary stats (`4 points` each)**: **Melee Skill (`MAtk`)**, **Melee Defense (`MDef`)**
-- **Secondary stats (`2 points` each)**: **Fatigue (`Fat`)**, **Resolve (`Res`)**, **Ranged Skill (`RAtk`)**
-- **Tertiary stats (`1 point` each)**: **Hitpoints (`HP`)**, **Initiative (`Ini`)**, **Ranged Defense (`RDef`)**
+- **Primary stats (`4 points` each)**: **Melee Skill (`MAtk`)**, **Melee Defense (`MDef`)** *(max 1)*
+- **Secondary stats (`2 points` each)**: **Fatigue (`Fat`)**, **Resolve (`Res`)**, **Ranged Skill (`RAtk`)** *(max 2)*
+- **Tertiary stats (`1 point` each)**: **Hitpoints (`HP`)**, **Initiative (`Ini`)**, **Ranged Defense (`RDef`)** *(max 2)*
 
-Strict constraints enforced across every background:
-- **Max budget of `7` points** and **no full stat tier** (cannot favor all 2 Primary, all 3 Secondary, or all 3 Tertiary stats).
-- Every background uses one of the **33 maximal non-dominated profiles** (`18` of `4+2+1 = 7`, `6` of `4+1+1 = 6`, and `9` of `2+2+1+1 = 6`), guaranteeing **no background is strictly better than any other**.
+Strict constraints enforced across every recruit:
+- **Max budget of `7` points** and **no full stat tier** (never both Primaries, all 3 Secondaries, or all 3 Tertiaries).
+- Every recruit rolls into one of the **33 maximal profiles** (`18` of `4+2+1 = 7`, `6` of `4+1+1 = 6`, or `9` of `2+2+1+1 = 6`).
 - **Never disfavor stats** — no negative base ranges or red `X`/`XX` penalties.
-- **Never highly favor stats** — favored stats are capped at `★` (`+1` guaranteed star + tight Favored base range); no `★★` guarantees.
-- **No All-Arounder backgrounds** — every background has a defined favored profile, with **random talent stars rolled on top**.
+- **Never highly favor stats** — favored stats receive `★` (`+1` guaranteed star + tight Favored base range); no `★★` guarantees.
+- **Highborn parity** — every Highborn background shares its exact 1- or 2-stat signature with at least one Lowborn background; Highborn are distinguished solely by starting with `+3` to `+6` extra level-ups and starting gear.
 
 ### Legend & Mechanics
 
-- **`★` (Favored)**: Rolls the tight **Favored** range (`3` points, `±1`) and receives **1 guaranteed talent star**.
-- *(Blank — Neutral)*: Rolls standard Vanilla human variance.
-- **Random Bonus Stars**: On top of favored stats, every brother rolls **{params['bonus_slots']}** additional random attribute (with a **{params['bonus_extra_chance']}%** chance for **{params['bonus_slots'] + 1}**) for `+1` ({100 - params['bonus_two_star_chance']}%) or `+2` ({params['bonus_two_star_chance']}%) bonus stars (capped at `★★★`).
+- **`★` (Signature Favored)**: Guaranteed on every recruit of this background (tight Favored base roll + `★` star), visible before hiring.
+- **`+Rnd (Builds)`**: Number of additional favored stats rolled randomly on hire (hidden until hired) and total possible 6–7 pt maximal builds for this signature.
+- **Random Bonus Stars**: On top of the recruit's 3–4 rolled favored stats, every brother rolls **{params['bonus_slots']}** additional random attribute (with a **{params['bonus_extra_chance']}%** chance for **{params['bonus_slots'] + 1}**) for `+1` ({100 - params['bonus_two_star_chance']}%) or `+2` ({params['bonus_two_star_chance']}%) bonus stars (capped at `★★★`).
 - **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.
 - **Hiring Cost Scaling (by effective `BrosHired` in run)**: {hire_str} *(first 3 hires stay flat at 400c on a 3-bro origin, auto-offset by starting roster size so all non-Militia origins reach a 6-bro core at 400c; plus Highborn pending level surcharge and 20%-discounted gear; whenever a brother of Level 4+ dies permanently or is dismissed, `BrosHired` decreases by `1`)*. All brothers share the same level-scaled daily wage curve (`8c/day` at L1 → `46c/day` at L11 via `1.19×/level`, between Vanilla Lowborn ~21c and Highborn ~62c).
 - **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual, and Hardened's Cart Upgrade requirement for the 11th & 12th frontline slots is reverted.
-- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's profile automatically.
+- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's signature automatically.
 
 ---
 
-## All 33 Valid Non-Dominated Profiles (Hireable Distribution)
+## All 35 Guaranteed 1- & 2-Stat Signatures (Hireable Distribution)
 
 {profile_overview_table}
 
@@ -1196,7 +1280,7 @@ Strict constraints enforced across every background:
 
 ## Expected Average Level 11 Stats (Leveled Every Time)
 
-Each value below is the **expected average Level 11 stat** for a newly recruited brother assuming that attribute is leveled on all **10** level-ups (`L1 → L11`), excluding traits/gear/perks and **including** the expected contribution of random bonus talent stars across all 8 attributes. **Bold** values mark Favored (`★`) stats. Under **Hardened**, add `+5` to HP.
+Each value below is the **expected average Level 11 stat** for a newly recruited brother assuming that attribute is leveled on all **10** level-ups (`L1 → L11`), averaged uniformly across all 6–7 pt maximal completions of the background's signature (excluding traits/gear/perks, **including** expected random bonus talent stars). **Bold** values mark the background's guaranteed signature (`★`) stats. Under **Hardened**, add `+5` to HP.
 
 ### Baseline Level 11 Averages by Tier *(before random bonus stars)*
 

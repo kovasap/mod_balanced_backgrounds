@@ -15,216 +15,218 @@ Every background uses the attribute ranges defined in [`mod_balanced_backgrounds
 | **Melee Defense (MDef)** | **Primary** (`4 pts`) | `0–5` | `8–10` |
 | **Ranged Defense (RDef)** | **Tertiary** (`1 pt`) | `0–5` | `6–8` |
 
-### Point Budget & Stat Assignment Rules
+### Signature + Random Completion Rules
 
-Every background is assigned favored stats under a **7-point maximum budget** across three stat tiers:
+Every background defines **1 or 2 Guaranteed ("Signature") Favored Stats** (visible on the Hiring Screen), and each individual recruit then **randomly completes** their remaining points (uniformly) into one of the **33 maximal valid 6- or 7-point profiles** across three stat tiers:
 
-- **Primary stats (`4 points` each)**: **Melee Skill (`MAtk`)**, **Melee Defense (`MDef`)**
-- **Secondary stats (`2 points` each)**: **Fatigue (`Fat`)**, **Resolve (`Res`)**, **Ranged Skill (`RAtk`)**
-- **Tertiary stats (`1 point` each)**: **Hitpoints (`HP`)**, **Initiative (`Ini`)**, **Ranged Defense (`RDef`)**
+- **Primary stats (`4 points` each)**: **Melee Skill (`MAtk`)**, **Melee Defense (`MDef`)** *(max 1)*
+- **Secondary stats (`2 points` each)**: **Fatigue (`Fat`)**, **Resolve (`Res`)**, **Ranged Skill (`RAtk`)** *(max 2)*
+- **Tertiary stats (`1 point` each)**: **Hitpoints (`HP`)**, **Initiative (`Ini`)**, **Ranged Defense (`RDef`)** *(max 2)*
 
-Strict constraints enforced across every background:
-- **Max budget of `7` points** and **no full stat tier** (cannot favor all 2 Primary, all 3 Secondary, or all 3 Tertiary stats).
-- Every background uses one of the **33 maximal non-dominated profiles** (`18` of `4+2+1 = 7`, `6` of `4+1+1 = 6`, and `9` of `2+2+1+1 = 6`), guaranteeing **no background is strictly better than any other**.
+Strict constraints enforced across every recruit:
+- **Max budget of `7` points** and **no full stat tier** (never both Primaries, all 3 Secondaries, or all 3 Tertiaries).
+- Every recruit rolls into one of the **33 maximal profiles** (`18` of `4+2+1 = 7`, `6` of `4+1+1 = 6`, or `9` of `2+2+1+1 = 6`).
 - **Never disfavor stats** — no negative base ranges or red `X`/`XX` penalties.
-- **Never highly favor stats** — favored stats are capped at `★` (`+1` guaranteed star + tight Favored base range); no `★★` guarantees.
-- **No All-Arounder backgrounds** — every background has a defined favored profile, with **random talent stars rolled on top**.
+- **Never highly favor stats** — favored stats receive `★` (`+1` guaranteed star + tight Favored base range); no `★★` guarantees.
+- **Highborn parity** — every Highborn background shares its exact 1- or 2-stat signature with at least one Lowborn background; Highborn are distinguished solely by starting with `+3` to `+6` extra level-ups and starting gear.
 
 ### Legend & Mechanics
 
-- **`★` (Favored)**: Rolls the tight **Favored** range (`3` points, `±1`) and receives **1 guaranteed talent star**.
-- *(Blank — Neutral)*: Rolls standard Vanilla human variance.
-- **Random Bonus Stars**: On top of favored stats, every brother rolls **1** additional random attribute (with a **10%** chance for **2**) for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`).
+- **`★` (Signature Favored)**: Guaranteed on every recruit of this background (tight Favored base roll + `★` star), visible before hiring.
+- **`+Rnd (Builds)`**: Number of additional favored stats rolled randomly on hire (hidden until hired) and total possible 6–7 pt maximal builds for this signature.
+- **Random Bonus Stars**: On top of the recruit's 3–4 rolled favored stats, every brother rolls **1** additional random attribute (with a **10%** chance for **2**) for `+1` (70%) or `+2` (30%) bonus stars (capped at `★★★`).
 - **`Extra Lvls`**: Highborn & veteran combat backgrounds start with guaranteed pending level-ups (`+X-+Y`, `+8`, `+2`, `+0-+1`, or `0`) instead of inflated Level-1 stats.
 - **Hiring Cost Scaling (by effective `BrosHired` in run)**: #1: 400c, #2: 400c, #3: 400c, #4: 550c, #5: 750c, #6: 1,000c, #7: 1,300c, #8: 1,700c, #9: 2,200c, #10: 2,850c, #11: 3,700c, #12: 4,800c, #13: 6,200c, #14: 8,000c *(first 3 hires stay flat at 400c on a 3-bro origin, auto-offset by starting roster size so all non-Militia origins reach a 6-bro core at 400c; plus Highborn pending level surcharge and 20%-discounted gear; whenever a brother of Level 4+ dies permanently or is dismissed, `BrosHired` decreases by `1`)*. All brothers share the same level-scaled daily wage curve (`8c/day` at L1 → `46c/day` at L11 via `1.19×/level`, between Vanilla Lowborn ~21c and Highborn ~62c).
 - **Hardened**: Hardened's global `+5` HP bonus applies on top of these ranges as usual, and Hardened's Cart Upgrade requirement for the 11th & 12th frontline slots is reverted.
-- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's profile automatically.
+- **Southern variants** (`beggar_southern`, `butcher_southern`, `caravan_hand_southern`, `cripple_southern`, `daytaler_southern`, `eunuch_southern`, `executioner_southern`, `fisherman_southern`, `gambler_southern`, `historian_southern`, `juggler_southern`, `peddler_southern`, `servant_southern`, `shepherd_southern`, `tailor_southern`, `thief_southern`) inherit their northern parent's signature automatically.
 
 ---
 
-## All 33 Valid Non-Dominated Profiles (Hireable Distribution)
+## All 35 Guaranteed 1- & 2-Stat Signatures (Hireable Distribution)
 
-| Favored Profile | Shape | Pts | Count | Hireable Backgrounds *(**bold** = Highborn / Extra Lvls)* |
-| :--- | :---: | :---: | :---: | :--- |
-| MAtk★, Fat★, HP★ | `4+2+1` | `7` | 5 | Blacksmith, Lumberjack, Miner, **Berserker**, **Hedge Knight** |
-| MAtk★, Fat★, Ini★ | `4+2+1` | `7` | 4 | Fisherman *(+ Southern)*, Servant *(+ Southern)*, **Bastard**, **Raider** |
-| MAtk★, Fat★, RDef★ | `4+2+1` | `7` | 2 | Manhunter, **Retired Soldier** |
-| MAtk★, Res★, HP★ | `4+2+1` | `7` | 6 | Butcher *(+ Southern)*, Carpenter, Flagellant, **Executioner *(+ Southern)***, **Folk Hero**, **Oathtaker** |
-| MAtk★, Res★, Ini★ | `4+2+1` | `7` | 5 | Dissenter, Minstrel, Surgeon, **Adventurous Noble**, **Outlander** |
-| MAtk★, Res★, RDef★ | `4+2+1` | `7` | 2 | Hangman, **Paladin Commander** |
-| MAtk★, RAtk★, HP★ | `4+2+1` | `7` | 4 | Militia, Skirmisher, **Myrmidon**, **Sellsword** |
-| MAtk★, RAtk★, Ini★ | `4+2+1` | `7` | 2 | Falconer, **Bounty Hunter** |
-| MAtk★, RAtk★, RDef★ | `4+2+1` | `7` | 1 | Town Watchman |
-| MDef★, Fat★, HP★ | `4+2+1` | `7` | 4 | Apprentice, Mason, Miller, **Squire** |
-| MDef★, Fat★, Ini★ | `4+2+1` | `7` | 2 | Cobbler, Roofer |
-| MDef★, Fat★, RDef★ | `4+2+1` | `7` | 1 | Eunuch *(+ Southern)* |
-| MDef★, Res★, HP★ | `4+2+1` | `7` | 3 | Barkeep, Leper, **Bodyguard** |
-| MDef★, Res★, Ini★ | `4+2+1` | `7` | 2 | Gambler *(+ Southern)*, Historian *(+ Southern)* |
-| MDef★, Res★, RDef★ | `4+2+1` | `7` | 2 | Cartographer, Herbalist |
-| MDef★, RAtk★, HP★ | `4+2+1` | `7` | 1 | Shepherd *(+ Southern)* |
-| MDef★, RAtk★, Ini★ | `4+2+1` | `7` | 2 | Juggler *(+ Southern)*, **Nomad (Ranged)** |
-| MDef★, RAtk★, RDef★ | `4+2+1` | `7` | 2 | Atilliator, **Arbalester** |
-| MAtk★, HP★, Ini★ | `4+1+1` | `6` | 12 | Brawler, Con Artist, Drifter, Indebted (Standard), Pimp, Torturer, **Barbarian**, **Champion**, **Disowned Noble**, **Gladiator**, **Lancer**, **Pirate** |
-| MAtk★, HP★, RDef★ | `4+1+1` | `6` | 1 | Graverobber |
-| MAtk★, Ini★, RDef★ | `4+1+1` | `6` | 4 | Cripple *(+ Southern)*, Killer on the Run, **Assassin *(+ Southern)***, **Swordmaster** |
-| MDef★, HP★, Ini★ | `4+1+1` | `6` | 2 | Locksmith, Thief *(+ Southern)* |
-| MDef★, HP★, RDef★ | `4+1+1` | `6` | 2 | Vagabond, **Nomad (Melee)** |
-| MDef★, Ini★, RDef★ | `4+1+1` | `6` | 3 | Beggar *(+ Southern)*, Deserter, Peddler *(+ Southern)* |
-| Fat★, Res★, HP★, Ini★ | `2+2+1+1` | `6` | 6 | Caravan Hand *(+ Southern)*, Cook, Daytaler *(+ Southern)*, Indebted (Northern), Indebted (Southern), Wildman |
-| Fat★, Res★, HP★, RDef★ | `2+2+1+1` | `6` | 6 | Cultist, Druid, Farmhand, Gardener, Gravedigger, Monk |
-| Fat★, Res★, Ini★, RDef★ | `2+2+1+1` | `6` | 2 | Messenger, Refugee |
-| Fat★, RAtk★, HP★, Ini★ | `2+2+1+1` | `6` | 3 | Houndmaster, Tailor *(+ Southern)*, **Beast Slayer** |
-| Fat★, RAtk★, HP★, RDef★ | `2+2+1+1` | `6` | 1 | Ratcatcher |
-| Fat★, RAtk★, Ini★, RDef★ | `2+2+1+1` | `6` | 4 | Fletcher, Poacher, **Hunter**, **Master Archer** |
-| Res★, RAtk★, HP★, Ini★ | `2+2+1+1` | `6` | 1 | Bowyer |
-| Res★, RAtk★, HP★, RDef★ | `2+2+1+1` | `6` | 2 | Anatomist, **Witchhunter** |
-| Res★, RAtk★, Ini★, RDef★ | `2+2+1+1` | `6` | 1 | Painter |
+| Guaranteed Signature | Shape (Pts) | +Rnd (Builds) | Primary % | Count | Hireable Backgrounds *(**bold** = Highborn / Extra Lvls)* |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| MAtk★, Fat★ | `4+2` (`6`) | `+1` (3) | 100% | 5 | Blacksmith, Lumberjack, Miner, **Berserker**, **Hedge Knight** |
+| MAtk★, Res★ | `4+2` (`6`) | `+1` (3) | 100% | 6 | Butcher *(+ Southern)*, Carpenter, Flagellant, **Executioner *(+ Southern)***, **Folk Hero**, **Oathtaker** |
+| MAtk★, RAtk★ | `4+2` (`6`) | `+1` (3) | 100% | 6 | Falconer, Militia, Skirmisher, **Bounty Hunter**, **Myrmidon**, **Sellsword** |
+| MDef★, Fat★ | `4+2` (`6`) | `+1` (3) | 100% | 4 | Cobbler, Mason, Miller, **Squire** |
+| MDef★, Res★ | `4+2` (`6`) | `+1` (3) | 100% | 4 | Barkeep, Eunuch *(+ Southern)*, Leper, **Bodyguard** |
+| MDef★, RAtk★ | `4+2` (`6`) | `+1` (3) | 100% | 4 | Atilliator, Shepherd *(+ Southern)*, **Arbalester**, **Nomad (Ranged)** |
+| MAtk★, HP★ | `4+1` (`5`) | `+1` (5) | 100% | 7 | Brawler, Indebted (Standard), Torturer, **Barbarian**, **Champion**, **Gladiator**, **Pirate** |
+| MAtk★, Ini★ | `4+1` (`5`) | `+1` (5) | 100% | 6 | Con Artist, Killer on the Run, **Assassin *(+ Southern)***, **Disowned Noble**, **Lancer**, **Swordmaster** |
+| MAtk★, RDef★ | `4+1` (`5`) | `+1` (5) | 100% | 5 | Graverobber, Hangman, Manhunter, **Paladin Commander**, **Retired Soldier** |
+| MDef★, HP★ | `4+1` (`5`) | `+1` (5) | 100% | 2 | Vagabond, **Nomad (Melee)** |
+| MDef★, Ini★ | `4+1` (`5`) | `+1` (5) | 100% | 3 | Locksmith, Roofer, Thief *(+ Southern)* |
+| MDef★, RDef★ | `4+1` (`5`) | `+1` (5) | 100% | 2 | Deserter, Town Watchman |
+| Fat★, Res★ | `2+2` (`4`) | `+2` (3) | 0% | 4 | Cultist, Druid, Minstrel, Monk |
+| Fat★, RAtk★ | `2+2` (`4`) | `+2` (3) | 0% | 4 | Fletcher, Poacher, **Hunter**, **Master Archer** |
+| Res★, RAtk★ | `2+2` (`4`) | `+2` (3) | 0% | 3 | Anatomist, Bowyer, **Witchhunter** |
+| Fat★, HP★ | `2+1` (`3`) | `+1–2` (6) | 33% | 5 | Caravan Hand *(+ Southern)*, Farmhand, Indebted (Northern), Indebted (Southern), Wildman |
+| Fat★, Ini★ | `2+1` (`3`) | `+1–2` (6) | 33% | 1 | Messenger |
+| Fat★, RDef★ | `2+1` (`3`) | `+1–2` (6) | 33% | 1 | Refugee |
+| Res★, HP★ | `2+1` (`3`) | `+1–2` (6) | 33% | 1 | Gravedigger |
+| Res★, Ini★ | `2+1` (`3`) | `+1–2` (6) | 33% | 2 | Gambler *(+ Southern)*, Surgeon |
+| Res★, RDef★ | `2+1` (`3`) | `+1–2` (6) | 33% | 2 | Cartographer, Herbalist |
+| RAtk★, HP★ | `2+1` (`3`) | `+1–2` (6) | 33% | 2 | Houndmaster, **Beast Slayer** |
+| RAtk★, Ini★ | `2+1` (`3`) | `+1–2` (6) | 33% | 2 | Juggler *(+ Southern)*, Painter |
+| RAtk★, RDef★ | `2+1` (`3`) | `+1–2` (6) | 33% | 1 | Ratcatcher |
+| HP★, Ini★ | `1+1` (`2`) | `+1–2` (5) | 40% | 2 | Cook, Pimp |
+| HP★, RDef★ | `1+1` (`2`) | `+1–2` (5) | 40% | 2 | Drifter, Gardener |
+| Ini★, RDef★ | `1+1` (`2`) | `+1–2` (5) | 40% | 1 | Cripple *(+ Southern)* |
+| MAtk★ | `4` (`4`) | `+2` (12) | 100% | 6 | Dissenter, Fisherman *(+ Southern)*, **Adventurous Noble**, **Bastard**, **Outlander**, **Raider** |
+| MDef★ | `4` (`4`) | `+2` (12) | 100% | 1 | Peddler *(+ Southern)* |
+| Fat★ | `2` (`2`) | `+2–3` (12) | 50% | 1 | Apprentice |
+| Res★ | `2` (`2`) | `+2–3` (12) | 50% | 1 | Historian *(+ Southern)* |
+| RAtk★ | `2` (`2`) | `+2–3` (12) | 50% | 1 | Tailor *(+ Southern)* |
+| HP★ | `1` (`1`) | `+2–3` (16) | 62% | 1 | Daytaler *(+ Southern)* |
+| Ini★ | `1` (`1`) | `+2–3` (16) | 62% | 1 | Servant *(+ Southern)* |
+| RDef★ | `1` (`1`) | `+2–3` (16) | 62% | 1 | Beggar *(+ Southern)* |
 
 ---
 
 ## Vanilla Backgrounds (Hireable)
 
-| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Pts | Extra Lvls | Notes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Adventurous Noble** |  |  | ★ | ★ | ★ |  |  |  | 7 | +4-+5 | Dashing noble swordsman fighting with poise, speed, and courage |
-| **Anatomist** | ★ |  | ★ |  |  | ★ |  | ★ | 6 | 0 | Fearless, clinical scholar steady under dark magic and arrow fire |
-| **Apprentice** | ★ | ★ |  |  |  |  | ★ |  | 7 | 0 | Eager trainee drilled in shieldwork and carrying heavy gear |
-| **Assassin *(+ Southern)*** |  |  |  | ★ | ★ |  |  | ★ | 6 | +4-+5 | Lightning-fast shadow killer slipping past ranged fire |
-| **Barbarian** | ★ |  |  | ★ | ★ |  |  |  | 6 | +3-+4 | Tough-as-nails melee scrapper rushing headlong into brawls |
-| **Bastard** |  | ★ |  | ★ | ★ |  |  |  | 7 | +3-+4 | Fiercely aggressive household fighter lunging fast with heavy blades |
-| **Beast Slayer** | ★ | ★ |  | ★ |  | ★ |  |  | 6 | +3-+4 | Hardy, swift beast tracker built for long hunts and steady fire |
-| **Beggar *(+ Southern)*** |  |  |  | ★ |  |  | ★ | ★ | 6 | 0 | Dodgy street survivor used to ducking blows and stones |
-| **Bowyer** | ★ |  | ★ | ★ |  | ★ |  |  | 6 | 0 | Steady-nerved bow-maker with crisp, quick ranged draw |
-| **Brawler** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Tough-as-nails melee scrapper rushing headlong into brawls |
-| **Butcher *(+ Southern)*** | ★ |  | ★ |  | ★ |  |  |  | 7 | 0 | Cold-blooded, hardy chopper unfazed by gore and carnage |
-| **Caravan Hand *(+ Southern)*** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Sturdy road escort used to long marches and sudden ambushes |
-| **Cripple *(+ Southern)*** |  |  |  | ★ | ★ |  |  | ★ | 6 | 0 | Cunning, low-profile scrapper relying on sharp timing and strikes |
-| **Cultist** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Fanatical, pain-hardened Davkul devotee marching through fire |
-| **Daytaler *(+ Southern)*** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Hard-working commoner with well-rounded grit and endurance |
-| **Deserter** |  |  |  | ★ |  |  | ★ | ★ | 6 | +0-+1 | Cautious former soldier skilled at staying alive and slipping away |
-| **Disowned Noble** | ★ |  |  | ★ | ★ |  |  |  | 6 | +3-+4 | Slick noble bladesman favoring quick footwork and sharp strikes |
-| **Eunuch *(+ Southern)*** |  | ★ |  |  |  |  | ★ | ★ | 7 | 0 | Composed palace guard skilled at enduring both blades and arrows |
-| **Executioner *(+ Southern)*** | ★ |  | ★ |  | ★ |  |  |  | 7 | +3-+4 | Cold-blooded, hardy chopper unfazed by gore and carnage |
-| **Farmhand** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Tireless, sturdy field laborer built for heavy gear and hard slog |
-| **Fisherman *(+ Southern)*** |  | ★ |  | ★ | ★ |  |  |  | 7 | 0 | Quick, hard-working coastal fighter swinging heavy tools all day |
-| **Flagellant** | ★ |  | ★ |  | ★ |  |  |  | 7 | 0 | Fanatical, pain-hardened zealot driven by iron faith and fury |
-| **Gambler *(+ Southern)*** |  |  | ★ | ★ |  |  | ★ |  | 7 | 0 | Quick-witted risk-taker with cool nerves and lucky footwork |
-| **Gladiator** | ★ |  |  | ★ | ★ |  |  |  | 6 | +4-+5 | Arena-hardened duelist relying on lethal speed and athletic grit |
-| **Gravedigger** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Stoic, tireless laborer unfazed by the dead and rough weather |
-| **Graverobber** | ★ |  |  |  | ★ |  |  | ★ | 6 | 0 | Wiry tomb raider fighting dirty while keeping low under fire |
-| **Hedge Knight** | ★ | ★ |  |  | ★ |  |  |  | 7 | +4-+5 | Heavy-handed powerhouse swinging massive weapons in full plate |
-| **Historian *(+ Southern)*** |  |  | ★ | ★ |  |  | ★ |  | 7 | 0 | Cautious, quick-thinking scholar keeping a cool head behind a shield |
-| **Houndmaster** | ★ | ★ |  | ★ |  | ★ |  |  | 6 | 0 | Hardy, swift beast tracker built for long hunts and steady fire |
-| **Hunter** |  | ★ |  | ★ |  | ★ |  | ★ | 6 | +3-+4 | Dead-eye woodsman with swift draw, endurance, and forest cover |
-| **Indebted (Northern)** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Hardy, fierce northern captive hardened by harsh wilds |
-| **Indebted (Southern)** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Enduring, agile southern laborer hardened by scorching toil |
-| **Indebted (Standard)** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Arena-hardened duelist relying on lethal speed and athletic grit |
-| **Juggler *(+ Southern)*** |  |  |  | ★ |  | ★ | ★ |  | 7 | 0 | Agile skirmisher weaving past blows while loosing quick throws |
-| **Killer on the Run** |  |  |  | ★ | ★ |  |  | ★ | 6 | 0 | Lightning-fast shadow killer slipping past ranged fire |
-| **Lumberjack** | ★ | ★ |  |  | ★ |  |  |  | 7 | 0 | Heavy-handed, sturdy woodsman swinging massive axes without tiring |
-| **Manhunter** |  | ★ |  |  | ★ |  |  | ★ | 7 | 0 | Hardened captor pushing through fire with relentless stamina |
-| **Mason** | ★ | ★ |  |  |  |  | ★ |  | 7 | 0 | Rock-solid stoneworker holding the line like a fortress wall |
-| **Messenger** |  | ★ | ★ | ★ |  |  |  | ★ | 6 | 0 | Long-distance courier braving ambushes and arrows on the road |
-| **Militia** | ★ |  |  |  | ★ | ★ |  |  | 7 | +0-+1 | Hardy levy drilled in spear, halberd, and ranged fire |
-| **Miller** | ★ | ★ |  |  |  |  | ★ |  | 7 | 0 | Broad-shouldered flour-hauler built tough to weather long brawls |
-| **Miner** | ★ | ★ |  |  | ★ |  |  |  | 7 | 0 | Hard-muscled pickaxe digger swinging heavy blows without tiring |
-| **Minstrel** |  |  | ★ | ★ | ★ |  |  |  | 7 | 0 | Dashing, poised entertainer fighting with flair, speed, and nerve |
-| **Monk** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Serene, steadfast ascetic of unwavering resolve and endurance |
-| **Nomad (Melee)** | ★ |  |  |  |  |  | ★ | ★ | 6 | +3-+4 | Wiry desert wanderer adept at surviving blade and arrow alike |
-| **Nomad (Ranged)** |  |  |  | ★ |  | ★ | ★ |  | 7 | +3-+4 | Agile skirmisher weaving past blows while loosing quick, accurate throws |
-| **Oathtaker** | ★ |  | ★ |  | ★ |  |  |  | 7 | +4-+5 | Fanatical, pain-hardened zealot driven by iron faith and fury |
-| **Peddler *(+ Southern)*** |  |  |  | ★ |  |  | ★ | ★ | 6 | 0 | Slippery merchant adept at ducking every blow and arrow |
-| **Pimp** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Slick street bladesman relying on quick footwork and sharp strikes |
-| **Poacher** |  | ★ |  | ★ |  | ★ |  | ★ | 6 | 0 | Dead-eye woodsman with swift draw, endurance, and forest cover |
-| **Raider** |  | ★ |  | ★ | ★ |  |  |  | 7 | +3-+4 | Quick, hard-working coastal fighter swinging heavy weapons all day |
-| **Ratcatcher** | ★ | ★ |  |  |  | ★ |  | ★ | 6 | 0 | Tough, evasive sewer hunter snapping steady shots from cover |
-| **Refugee** |  | ★ | ★ | ★ |  |  |  | ★ | 6 | 0 | Hardened runaway with strong legs, survival nerve, and evasion |
-| **Retired Soldier** |  | ★ |  |  | ★ |  |  | ★ | 7 | +3-+4 | Drilled line veteran marching tirelessly through blades and volleys |
-| **Sellsword** | ★ |  |  |  | ★ | ★ |  |  | 7 | +4-+5 | Hardy, versatile mercenary skilled with blade, polearm, and crossbow |
-| **Servant *(+ Southern)*** |  | ★ |  | ★ | ★ |  |  |  | 7 | 0 | Fiercely aggressive household fighter lunging fast with heavy weapons |
-| **Shepherd *(+ Southern)*** | ★ |  |  |  |  | ★ | ★ |  | 7 | 0 | Hardy hill-walking herder defending the flock with sling and crook |
-| **Squire** | ★ | ★ |  |  |  |  | ★ |  | 7 | +3-+4 | Eager noble trainee drilled in shieldwork and carrying heavy gear |
-| **Swordmaster** |  |  |  | ★ | ★ |  |  | ★ | 6 | +4-+5 | Peerless swift bladesman reading blows before they land |
-| **Tailor *(+ Southern)*** | ★ | ★ |  | ★ |  | ★ |  |  | 6 | 0 | Patient, steady-handed craftsperson with enduring nimble precision |
-| **Thief *(+ Southern)*** | ★ |  |  | ★ |  |  | ★ |  | 6 | 0 | Slippery cutpurse weaving effortlessly through close melee |
-| **Vagabond** | ★ |  |  |  |  |  | ★ | ★ | 6 | 0 | Wiry wanderer adept at surviving blade and arrow alike |
-| **Wildman** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | +0-+1 | Untamed powerhouse of monstrous stamina, vigor, and raw fury |
-| **Witchhunter** | ★ |  | ★ |  |  | ★ |  | ★ | 6 | +3-+4 | Fearless, clinical hunter of horrors steady under fire |
+| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Sig Pts | +Rnd (Builds) | Extra Lvls | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Adventurous Noble** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | +4-+5 | Dashing noble swordsman open to any frontline fighting style |
+| **Anatomist** |  |  | ★ |  |  | ★ |  |  | 4 | +2 (3) | 0 | Fearless, clinical scholar steady under dark magic and ranged fire |
+| **Apprentice** |  | ★ |  |  |  |  |  |  | 2 | +2–3 (12) | 0 | Eager, tireless trainee ready to grow into any company role |
+| **Assassin *(+ Southern)*** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +4-+5 | Lightning-fast shadow killer striking before foes can react |
+| **Barbarian** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | +3-+4 | Tough-as-nails northern scrapper thriving in brutal brawls |
+| **Bastard** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | +3-+4 | Aggressive household fighter trained in lethal weaponwork |
+| **Beast Slayer** | ★ |  |  |  |  | ★ |  |  | 3 | +1–2 (6) | +3-+4 | Hardy monster-tracker steady with bow, net, or hybrid gear |
+| **Beggar *(+ Southern)*** |  |  |  |  |  |  |  | ★ | 1 | +2–3 (16) | 0 | Low-profile street survivor — pure wildcard with 16 possible paths |
+| **Bowyer** |  |  | ★ |  |  | ★ |  |  | 4 | +2 (3) | 0 | Steady-nerved bow-maker built for calm, accurate ranged volleys |
+| **Brawler** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | 0 | Tough-as-nails tavern scrapper thriving in brutal brawls |
+| **Butcher *(+ Southern)*** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | 0 | Cold-blooded chopper completely unfazed by gore and carnage |
+| **Caravan Hand *(+ Southern)*** | ★ | ★ |  |  |  |  |  |  | 3 | +1–2 (6) | 0 | Sturdy road escort used to long marches and heavy packs |
+| **Cripple *(+ Southern)*** |  |  |  | ★ |  |  |  | ★ | 2 | +1–2 (5) | 0 | Wiry, low-profile survivor relying on quick reflexes and cover |
+| **Cultist** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Fanatical, tireless Davkul devotee — pure non-Primary utility/banner |
+| **Daytaler *(+ Southern)*** | ★ |  |  |  |  |  |  |  | 1 | +2–3 (16) | 0 | Hearty everyday commoner — ultimate 16-build blank-slate wildcard |
+| **Deserter** |  |  |  |  |  |  | ★ | ★ | 5 | +1 (5) | +0-+1 | Cautious former soldier skilled at surviving blades and arrows alike |
+| **Disowned Noble** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +3-+4 | Slick noble bladesman favoring quick footwork and sharp strikes |
+| **Eunuch *(+ Southern)*** |  |  | ★ |  |  |  | ★ |  | 6 | +1 (3) | 0 | Composed palace guard standing firm under pressure |
+| **Executioner *(+ Southern)*** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | +3-+4 | Cold-blooded headsman completely unfazed by gore and carnage |
+| **Farmhand** | ★ | ★ |  |  |  |  |  |  | 3 | +1–2 (6) | 0 | Tireless, burly field laborer built for heavy loads and long fights |
+| **Fisherman *(+ Southern)*** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | 0 | Hard-working coastal fighter handy with nets, spears, or heavy arms |
+| **Flagellant** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | 0 | Fanatical zealot driven forward by iron faith and fury |
+| **Gambler *(+ Southern)*** |  |  | ★ | ★ |  |  |  |  | 3 | +1–2 (6) | 0 | Quick-witted risk-taker with cool nerves and snappy timing |
+| **Gladiator** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | +4-+5 | Arena-hardened duelist built for lethal, high-grit exchanges |
+| **Gravedigger** | ★ |  | ★ |  |  |  |  |  | 3 | +1–2 (6) | 0 | Stoic, sturdy laborer unfazed by the dead and rough labor |
+| **Graverobber** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | 0 | Wiry tomb raider fighting dirty while keeping low under fire |
+| **Hedge Knight** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | +4-+5 | Heavy-handed powerhouse swinging massive weapons in full plate |
+| **Historian *(+ Southern)*** |  |  | ★ |  |  |  |  |  | 2 | +2–3 (12) | 0 | Composed scholar open to banner, support, or tactical hybrid roles |
+| **Houndmaster** | ★ |  |  |  |  | ★ |  |  | 3 | +1–2 (6) | 0 | Hardy pack-handler steady at range or backing up the line |
+| **Hunter** |  | ★ |  |  |  | ★ |  |  | 4 | +2 (3) | +3-+4 | Dead-eye woodsman built for sustained volleys and long hunts |
+| **Indebted (Northern)** | ★ | ★ |  |  |  |  |  |  | 3 | +1–2 (6) | 0 | Hardy, tireless northern captive forged in harsh wilds |
+| **Indebted (Southern)** | ★ | ★ |  |  |  |  |  |  | 3 | +1–2 (6) | 0 | Enduring, hardy southern captive hardened by scorching toil |
+| **Indebted (Standard)** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | 0 | Pit-hardened fighter relying on grit and lethal melee strikes |
+| **Juggler *(+ Southern)*** |  |  |  | ★ |  | ★ |  |  | 3 | +1–2 (6) | 0 | Nimble entertainer with quick hands for support, throws, or skirmishing |
+| **Killer on the Run** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | 0 | Lightning-fast killer striking first from the shadows |
+| **Lumberjack** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | 0 | Heavy-handed woodsman swinging massive axes without tiring |
+| **Manhunter** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | 0 | Hardened captor pushing through ranged fire to run down targets |
+| **Mason** |  | ★ |  |  |  |  | ★ |  | 6 | +1 (3) | 0 | Rock-solid stoneworker holding the line in heavy gear |
+| **Messenger** |  | ★ |  | ★ |  |  |  |  | 3 | +1–2 (6) | 0 | Tireless long-distance runner built for speed and flanking |
+| **Militia** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +0-+1 | Versatile town levy drilled in melee linework and ranged fire |
+| **Miller** |  | ★ |  |  |  |  | ★ |  | 6 | +1 (3) | 0 | Broad-shouldered flour-hauler holding firm through long brawls |
+| **Miner** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | 0 | Hard-muscled pickaxe digger swinging heavy blows all day |
+| **Minstrel** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Tireless, poised performer — pure non-Primary musician/banner/support |
+| **Monk** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Serene, steadfast ascetic — pure non-Primary banner/support specialist |
+| **Nomad (Melee)** | ★ |  |  |  |  |  | ★ |  | 5 | +1 (5) | +3-+4 | Wiry, resilient desert wanderer built to survive tough melees |
+| **Nomad (Ranged)** |  |  |  |  |  | ★ | ★ |  | 6 | +1 (3) | +3-+4 | Desert skirmisher weaving past blows while loosing accurate throws |
+| **Oathtaker** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | +4-+5 | Oathbound zealot driven forward by iron faith and martial skill |
+| **Peddler *(+ Southern)*** |  |  |  |  |  |  | ★ |  | 4 | +2 (12) | 0 | Slippery merchant with a knack for staying alive in any role |
+| **Pimp** | ★ |  |  | ★ |  |  |  |  | 2 | +1–2 (5) | 0 | Scrappy, quick-footed street operator adaptable to support or nimble fights |
+| **Poacher** |  | ★ |  |  |  | ★ |  |  | 4 | +2 (3) | 0 | Enduring woodsman built for sustained archery and throwing |
+| **Raider** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | +3-+4 | Fierce coastal reaver dangerous with any frontline weapon |
+| **Ratcatcher** |  |  |  |  |  | ★ |  | ★ | 3 | +1–2 (6) | 0 | Evasive sewer hunter snapping steady shots from cover |
+| **Refugee** |  | ★ |  |  |  |  |  | ★ | 3 | +1–2 (6) | 0 | Hardened runaway used to long marches and ducking stray arrows |
+| **Retired Soldier** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | +3-+4 | Drilled line veteran marching steadily through enemy volleys |
+| **Sellsword** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +4-+5 | Versatile mercenary veteran skilled with blade, polearm, and crossbow |
+| **Servant *(+ Southern)*** |  |  |  | ★ |  |  |  |  | 1 | +2–3 (16) | 0 | Nimble, attentive household hand — open 16-build agile wildcard |
+| **Shepherd *(+ Southern)*** |  |  |  |  |  | ★ | ★ |  | 6 | +1 (3) | 0 | Watchful hill-walking herder defending the flock with sling and crook |
+| **Squire** |  | ★ |  |  |  |  | ★ |  | 6 | +1 (3) | +3-+4 | Noble trainee drilled in shieldwork and wearing heavy plate |
+| **Swordmaster** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +4-+5 | Peerless swift bladesman reading openings before foes move |
+| **Tailor *(+ Southern)*** |  |  |  |  |  | ★ |  |  | 2 | +2–3 (12) | 0 | Steady-handed craftsperson — open ranged, hybrid, or utility wildcard |
+| **Thief *(+ Southern)*** |  |  |  | ★ |  |  | ★ |  | 5 | +1 (5) | 0 | Slippery cutpurse weaving effortlessly through close melee |
+| **Vagabond** | ★ |  |  |  |  |  | ★ |  | 5 | +1 (5) | 0 | Hardy road wanderer built tough to weather rough ambushes |
+| **Wildman** | ★ | ★ |  |  |  |  |  |  | 3 | +1–2 (6) | +0-+1 | Untamed powerhouse of monstrous stamina and raw physical vigor |
+| **Witchhunter** |  |  | ★ |  |  | ★ |  |  | 4 | +2 (3) | +3-+4 | Fearless, clinical hunter of horrors steady with crossbow and bolt |
 
 ## Vanilla Event & Origin Backgrounds
 
-| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Pts | Extra Lvls | Notes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Belly Dancer** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Graceful, razor-quick dancer deadly with light blades |
-| **Companion (1H / Southern)** | ★ | ★ |  |  |  |  | ★ |  | 7 | 0 | Dependable shield-bearing veteran built to hold the line |
-| **Companion (2H / Southern)** | ★ | ★ |  |  | ★ |  |  |  | 7 | 0 | Stout frontline companion swinging heavy two-handed weapons |
-| **Companion (Ranged / Southern)** | ★ | ★ |  | ★ |  | ★ |  |  | 6 | 0 | Quick-eyed ranged companion built for sustained volleys |
-| **Converted Crusader** |  |  | ★ |  | ★ |  |  | ★ | 7 | +4-+5 | Shattered, fanatical crusader marching unyielding through fire |
-| **Converted Cultist** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Newly indoctrinated zealot hardened in body, stamina, and faith |
-| **Crusader** | ★ |  | ★ |  | ★ |  |  |  | 7 | +8 | Holy knight of towering faith, vigor, and relentless strikes |
-| **Gladiator (Old)** | ★ |  |  | ★ | ★ |  |  |  | 6 | +2 | Aging pit fighter relying on swift strikes and grit |
-| **Gladiator (Origin)** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Flashy arena fighter built for swift, hardy melee duels |
-| **King's Guard** | ★ | ★ |  |  | ★ |  |  |  | 7 | 0 | Elite royal bodyguard forged for heavy melee combat |
-| **Lindwurm Slayer** |  |  |  | ★ | ★ | ★ |  |  | 7 | +3-+4 | Daring, quick-reacting dragon-hunter versatile in every weapon |
-| **Monk Turned Flagellant** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Broken ascetic channeling faith into raw endurance |
-| **Oathtaker (Old / Origin)** | ★ |  | ★ |  | ★ |  |  |  | 7 | 0 | Aging oathbound zealot driven by iron faith and martial conviction |
-| **Orc Slayer** | ★ |  | ★ |  | ★ |  |  |  | 7 | +8 | Grim greenskin-hunter built for fearless frontline slugfests |
-| **Pacified Flagellant** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Calmed penitent retaining iron willpower and stamina |
-| **Regent in Absentia** |  |  | ★ | ★ | ★ |  |  |  | 7 | 0 | Commanding noble officer with crisp, poised martial training |
+| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Sig Pts | +Rnd (Builds) | Extra Lvls | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Belly Dancer** | ★ |  |  | ★ |  |  |  |  | 2 | +1–2 (5) | 0 | Graceful, agile performer — nimble utility/entertainer or swift duelist |
+| **Companion (1H / Southern)** |  | ★ |  |  |  |  | ★ |  | 6 | +1 (3) | 0 | Dependable shield-bearing veteran built to hold the line |
+| **Companion (2H / Southern)** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | 0 | Stout frontline companion swinging heavy two-handed weapons |
+| **Companion (Ranged / Southern)** |  | ★ |  |  |  | ★ |  |  | 4 | +2 (3) | 0 | Quick-eyed ranged companion built for sustained volleys |
+| **Converted Crusader** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | +4-+5 | Shattered, unyielding crusader marching relentlessly through fire |
+| **Converted Cultist** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Newly indoctrinated zealot forged in endurance and unshakable faith |
+| **Crusader** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | +8 | Holy knight of towering faith and relentless frontline strikes |
+| **Gladiator (Old)** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | +2 | Aging pit fighter relying on hard strikes and battle grit |
+| **Gladiator (Origin)** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | 0 | Flashy arena fighter built for gritty close-quarters duels |
+| **King's Guard** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | 0 | Elite royal bodyguard forged for heavy armor and massive weapons |
+| **Lindwurm Slayer** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +3-+4 | Daring dragon-hunter versatile across melee and ranged arms |
+| **Monk Turned Flagellant** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Broken ascetic channeling faith into raw stamina and resolve |
+| **Oathtaker (Old / Origin)** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | 0 | Aging oathbound zealot driven by iron faith and martial conviction |
+| **Orc Slayer** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | +8 | Grim greenskin-hunter built for fearless frontline slugfests |
+| **Pacified Flagellant** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | 0 | Calmed penitent retaining iron willpower and endless stamina |
+| **Regent in Absentia** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | 0 | Commanding noble officer with crisp martial training |
 
 ## Reforged Backgrounds
 
-| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Pts | Extra Lvls | Notes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Old Swordmaster** |  |  |  | ★ | ★ |  |  | ★ | 6 | +2 | Aging master duelist with sharp timing and technique |
-| **Renowned Swordmaster** |  |  |  | ★ | ★ |  |  | ★ | 6 | +4-+5 | Legendary swift duelist of unmatched blade artistry |
+| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Sig Pts | +Rnd (Builds) | Extra Lvls | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Old Swordmaster** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +2 | Aging master duelist with sharp timing and technique |
+| **Renowned Swordmaster** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +4-+5 | Legendary swift duelist of unmatched blade artistry |
 
 ## More Backgrounds & Events (XBE) Backgrounds
 
-| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Pts | Extra Lvls | Notes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Arbalester** |  |  |  |  |  | ★ | ★ | ★ | 7 | +3-+4 | Disciplined pavise crossbowman trading shots behind heavy cover |
-| **Atilliator** |  |  |  |  |  | ★ | ★ | ★ | 7 | 0 | Disciplined pavise crossbowman trading shots behind heavy cover |
-| **Barkeep** | ★ |  | ★ |  |  |  | ★ |  | 7 | 0 | Stout, cool-headed protector built to weather brawls and hold the door |
-| **Berserker** | ★ | ★ |  |  | ★ |  |  |  | 7 | +3-+4 | Raw-strength powerhouse swinging heavy weapons relentlessly |
-| **Blacksmith** | ★ | ★ |  |  | ★ |  |  |  | 7 | 0 | Raw-strength powerhouse swinging heavy weapons relentlessly |
-| **Bodyguard** | ★ |  | ★ |  |  |  | ★ |  | 7 | +3-+4 | Stout, cool-headed protector built to weather brawls and hold the door |
-| **Bounty Hunter** |  |  |  | ★ | ★ | ★ |  |  | 7 | +3-+4 | Quick-draw hunter-tracker lethal up close or at range |
-| **Carpenter** | ★ |  | ★ |  | ★ |  |  |  | 7 | 0 | Stout-hearted commoner giant charging boldly into melee |
-| **Cartographer** |  |  | ★ |  |  |  | ★ | ★ | 7 | 0 | Keen-eyed scout reading terrain to avoid blows and enemy fire |
-| **Champion** | ★ |  |  | ★ | ★ |  |  |  | 6 | +5-+6 | Towering melee brute dominating close-quarters exchanges |
-| **Cobbler** |  | ★ |  | ★ |  |  | ★ |  | 7 | 0 | Tireless tradesman light on their feet in prolonged defense |
-| **Con Artist** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Aggressive quick-striker lunging first with ruthless accuracy |
-| **Cook** | ★ | ★ | ★ | ★ |  |  |  |  | 6 | 0 | Hearty, quick-handed camp cook built for long campaigns |
-| **Dissenter** |  |  | ★ | ★ | ★ |  |  |  | 7 | 0 | Bold, defiant fighter relying on speed and nerve |
-| **Drifter** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Agile, opportunistic fighter darting in for fast strikes |
-| **Druid** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | +0-+1 | Wilderness mystic of deep vitality, stamina, and unshakable spirit |
-| **Falconer** |  |  |  | ★ | ★ | ★ |  |  | 7 | 0 | Quick-draw hunter-tracker lethal up close or at range |
-| **Fletcher** |  | ★ |  | ★ |  | ★ |  | ★ | 6 | 0 | Peerless longbow specialist dueling archers from afar |
-| **Folk Hero** | ★ |  | ★ |  | ★ |  |  |  | 7 | +5-+6 | Stout-hearted commoner giant charging boldly into melee |
-| **Gardener** | ★ | ★ | ★ |  |  |  |  | ★ | 6 | 0 | Hardy outdoor tender used to rough weather and taking cover |
-| **Hangman** |  |  | ★ |  | ★ |  |  | ★ | 7 | 0 | Grim, iron-willed authority standing steady under fire |
-| **Herbalist** |  |  | ★ |  |  |  | ★ | ★ | 7 | 0 | Composed wilderness gatherer calm and evasive under ambush |
-| **Lancer** | ★ |  |  | ★ | ★ |  |  |  | 6 | +3-+4 | Aggressive quick-striker lunging first with ruthless accuracy |
-| **Leper** | ★ |  | ★ |  |  |  | ★ |  | 7 | 0 | Numb, fearless outcast shrugging off blows and panic |
-| **Locksmith** | ★ |  |  | ★ |  |  | ★ |  | 6 | 0 | Deft, quick-fingered craftsman slipping past grabs |
-| **Master Archer** |  | ★ |  | ★ |  | ★ |  | ★ | 6 | +4-+5 | Peerless longbow specialist dueling archers from afar |
-| **Myrmidon** | ★ |  |  |  | ★ | ★ |  |  | 7 | +3-+4 | Hardy spear-and-javelin skirmisher dangerous at any range |
-| **Outlander** |  |  | ★ | ★ | ★ |  |  |  | 7 | +3-+4 | Bold, defiant fighter relying on speed and nerve |
-| **Painter** |  |  | ★ | ★ |  | ★ |  | ★ | 6 | 0 | Keen-eyed, nimble artist with composed ranged precision |
-| **Paladin Commander** |  |  | ★ |  | ★ |  |  | ★ | 7 | +5-+6 | Grim, iron-willed authority standing steady under fire |
-| **Pirate** | ★ |  |  | ★ | ★ |  |  |  | 6 | +3-+4 | Agile, opportunistic fighter darting in for fast strikes |
-| **Roofer** |  | ★ |  | ★ |  |  | ★ |  | 7 | 0 | Sure-footed acrobat with uncanny balance and endurance |
-| **Skirmisher** | ★ |  |  |  | ★ | ★ |  |  | 7 | +0-+1 | Hardy spear-and-javelin skirmisher dangerous at any range |
-| **Surgeon** |  |  | ★ | ★ | ★ |  |  |  | 7 | 0 | Cool-headed battlefield sawbones with swift, precise bladework |
-| **Torturer** | ★ |  |  | ★ | ★ |  |  |  | 6 | 0 | Towering melee brute dominating close-quarters exchanges |
-| **Town Watchman** |  |  |  |  | ★ | ★ |  | ★ | 7 | 0 | City levy drilled in halberd, crossbow, and taking cover |
+| Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | Sig Pts | +Rnd (Builds) | Extra Lvls | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Arbalester** |  |  |  |  |  | ★ | ★ |  | 6 | +1 (3) | +3-+4 | Disciplined pavise crossbowman trading shots behind heavy cover |
+| **Atilliator** |  |  |  |  |  | ★ | ★ |  | 6 | +1 (3) | 0 | Disciplined pavise crossbowman trading shots behind heavy cover |
+| **Barkeep** |  |  | ★ |  |  |  | ★ |  | 6 | +1 (3) | 0 | Cool-headed tavern protector built to weather brawls and hold the door |
+| **Berserker** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | +3-+4 | Raw-strength powerhouse swinging heavy weapons relentlessly |
+| **Blacksmith** |  | ★ |  |  | ★ |  |  |  | 6 | +1 (3) | 0 | Raw-strength smith swinging heavy hammers without tiring |
+| **Bodyguard** |  |  | ★ |  |  |  | ★ |  | 6 | +1 (3) | +3-+4 | Composed hired protector holding the line without flinching |
+| **Bounty Hunter** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +3-+4 | Versatile hunter-tracker lethal up close or at range |
+| **Carpenter** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | 0 | Stout-hearted tradesman stepping boldly into melee |
+| **Cartographer** |  |  | ★ |  |  |  |  | ★ | 3 | +1–2 (6) | 0 | Keen-eyed scout reading terrain to stay calm and avoid enemy fire |
+| **Champion** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | +5-+6 | Towering melee brute dominating close-quarters exchanges |
+| **Cobbler** |  | ★ |  |  |  |  | ★ |  | 6 | +1 (3) | 0 | Tireless tradesman steady on their feet in prolonged defense |
+| **Con Artist** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | 0 | Aggressive quick-striker lunging first with ruthless timing |
+| **Cook** | ★ |  |  | ★ |  |  |  |  | 2 | +1–2 (5) | 0 | Hearty, quick-handed camp cook adaptable to any company role |
+| **Dissenter** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | 0 | Bold, defiant rebel dangerous in any frontline build |
+| **Drifter** | ★ |  |  |  |  |  |  | ★ | 2 | +1–2 (5) | 0 | Hardy road drifter skilled at surviving rough ambushes and fire |
+| **Druid** |  | ★ | ★ |  |  |  |  |  | 4 | +2 (3) | +0-+1 | Wilderness mystic of deep stamina and unshakable spirit |
+| **Falconer** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | 0 | Versatile hunter-tracker lethal up close or at range |
+| **Fletcher** |  | ★ |  |  |  | ★ |  |  | 4 | +2 (3) | 0 | Dedicated bowyer-archer built for sustained longbow volleys |
+| **Folk Hero** |  |  | ★ |  | ★ |  |  |  | 6 | +1 (3) | +5-+6 | Stout-hearted commoner champion charging fearlessly into melee |
+| **Gardener** | ★ |  |  |  |  |  |  | ★ | 2 | +1–2 (5) | 0 | Hardy outdoor tender used to rough weather and taking cover |
+| **Hangman** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | 0 | Grim, cold-eyed authority advancing steadily under fire |
+| **Herbalist** |  |  | ★ |  |  |  |  | ★ | 3 | +1–2 (6) | 0 | Composed wilderness gatherer calm and evasive under ambush |
+| **Lancer** |  |  |  | ★ | ★ |  |  |  | 5 | +1 (5) | +3-+4 | Aggressive quick-striker lunging first with ruthless accuracy |
+| **Leper** |  |  | ★ |  |  |  | ★ |  | 6 | +1 (3) | 0 | Numb, fearless outcast shrugging off blows and panic |
+| **Locksmith** |  |  |  | ★ |  |  | ★ |  | 5 | +1 (5) | 0 | Deft, quick-fingered craftsman slipping past grabs |
+| **Master Archer** |  | ★ |  |  |  | ★ |  |  | 4 | +2 (3) | +4-+5 | Peerless longbow specialist loosing relentless volleys |
+| **Myrmidon** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +3-+4 | Versatile spear-and-javelin skirmisher dangerous at any range |
+| **Outlander** |  |  |  |  | ★ |  |  |  | 4 | +2 (12) | +3-+4 | Bold, defiant fighter adaptable to any frontline weapon |
+| **Painter** |  |  |  | ★ |  | ★ |  |  | 3 | +1–2 (6) | 0 | Keen-eyed, nimble artist with crisp ranged timing |
+| **Paladin Commander** |  |  |  |  | ★ |  |  | ★ | 5 | +1 (5) | +5-+6 | Grim, battle-hardened commander advancing steadily under fire |
+| **Pirate** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | +3-+4 | Hard-bitten sea raider thriving in bloody close quarters |
+| **Roofer** |  |  |  | ★ |  |  | ★ |  | 5 | +1 (5) | 0 | Sure-footed acrobat with uncanny balance and reflexes |
+| **Skirmisher** |  |  |  |  | ★ | ★ |  |  | 6 | +1 (3) | +0-+1 | Versatile spear-and-javelin skirmisher dangerous at any range |
+| **Surgeon** |  |  | ★ | ★ |  |  |  |  | 3 | +1–2 (6) | 0 | Cool-headed battlefield sawbones with swift, steady hands |
+| **Torturer** | ★ |  |  |  | ★ |  |  |  | 5 | +1 (5) | 0 | Towering melee brute dominating close-quarters exchanges |
+| **Town Watchman** |  |  |  |  |  |  | ★ | ★ | 5 | +1 (5) | 0 | City guard drilled in holding the line under blades and bolts |
 
 ---
 
 ## Expected Average Level 11 Stats (Leveled Every Time)
 
-Each value below is the **expected average Level 11 stat** for a newly recruited brother assuming that attribute is leveled on all **10** level-ups (`L1 → L11`), excluding traits/gear/perks and **including** the expected contribution of random bonus talent stars across all 8 attributes. **Bold** values mark Favored (`★`) stats. Under **Hardened**, add `+5` to HP.
+Each value below is the **expected average Level 11 stat** for a newly recruited brother assuming that attribute is leveled on all **10** level-ups (`L1 → L11`), averaged uniformly across all 6–7 pt maximal completions of the background's signature (excluding traits/gear/perks, **including** expected random bonus talent stars). **Bold** values mark the background's guaranteed signature (`★`) stats. Under **Hardened**, add `+5` to HP.
 
 ### Baseline Level 11 Averages by Tier *(before random bonus stars)*
 
@@ -258,139 +260,139 @@ For comparison, each row below picks the Vanilla hireable Lowborn and Highborn b
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Adventurous Noble** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Anatomist** | **102.9** | 125.9 | **89.9** | 145.9 | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Apprentice** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Assassin *(+ Southern)*** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Barbarian** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Bastard** | 85.9 | **152.9** | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Beast Slayer** | **102.9** | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | 33.4 |
-| **Beggar *(+ Southern)*** | 85.9 | 125.9 | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Bowyer** | **102.9** | 125.9 | **89.9** | **164.9** | 72.9 | **88.9** | 23.4 | 33.4 |
-| **Brawler** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Butcher *(+ Southern)*** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Caravan Hand *(+ Southern)*** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Cripple *(+ Southern)*** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Cultist** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Daytaler *(+ Southern)*** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Deserter** | 85.9 | 125.9 | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Disowned Noble** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Eunuch *(+ Southern)*** | 85.9 | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Executioner *(+ Southern)*** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Farmhand** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Fisherman *(+ Southern)*** | 85.9 | **152.9** | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Flagellant** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Gambler *(+ Southern)*** | 85.9 | 125.9 | **89.9** | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Gladiator** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Gravedigger** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Graverobber** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Hedge Knight** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Historian *(+ Southern)*** | 85.9 | 125.9 | **89.9** | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Houndmaster** | **102.9** | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | 33.4 |
-| **Hunter** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Indebted (Northern)** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Indebted (Southern)** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Indebted (Standard)** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Juggler *(+ Southern)*** | 85.9 | 125.9 | 65.9 | **164.9** | 72.9 | **88.9** | **34.9** | 33.4 |
-| **Killer on the Run** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Lumberjack** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Manhunter** | 85.9 | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Mason** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Messenger** | 85.9 | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Militia** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Miller** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Miner** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Minstrel** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Monk** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Nomad (Melee)** | **102.9** | 125.9 | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Nomad (Ranged)** | 85.9 | 125.9 | 65.9 | **164.9** | 72.9 | **88.9** | **34.9** | 33.4 |
-| **Oathtaker** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Peddler *(+ Southern)*** | 85.9 | 125.9 | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Pimp** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Poacher** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Raider** | 85.9 | **152.9** | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Ratcatcher** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Refugee** | 85.9 | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Retired Soldier** | 85.9 | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Sellsword** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Servant *(+ Southern)*** | 85.9 | **152.9** | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Shepherd *(+ Southern)*** | **102.9** | 125.9 | 65.9 | 145.9 | 72.9 | **88.9** | **34.9** | 33.4 |
-| **Squire** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Swordmaster** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Tailor *(+ Southern)*** | **102.9** | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | 33.4 |
-| **Thief *(+ Southern)*** | **102.9** | 125.9 | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Vagabond** | **102.9** | 125.9 | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Wildman** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Witchhunter** | **102.9** | 125.9 | **89.9** | 145.9 | 72.9 | **88.9** | 23.4 | **42.9** |
+| **Adventurous Noble** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Anatomist** | 97.2 | 125.9 | **89.9** | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Apprentice** | 94.4 | **152.9** | 71.9 | 155.4 | 77.1 | 73.1 | 26.3 | 38.1 |
+| **Assassin *(+ Southern)*** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Barbarian** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Bastard** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Beast Slayer** | **102.9** | 134.9 | 73.9 | 152.2 | 75.7 | **88.9** | 25.3 | 36.6 |
+| **Beggar *(+ Southern)*** | 91.2 | 136.0 | 74.9 | 151.8 | 78.2 | 75.8 | 27.0 | **42.9** |
+| **Bowyer** | 97.2 | 125.9 | **89.9** | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Brawler** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Butcher *(+ Southern)*** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Caravan Hand *(+ Southern)*** | **102.9** | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Cripple *(+ Southern)*** | 85.9 | 136.7 | 75.5 | **164.9** | 76.3 | 76.3 | 25.7 | **42.9** |
+| **Cultist** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Daytaler *(+ Southern)*** | **102.9** | 136.0 | 74.9 | 151.8 | 78.2 | 75.8 | 27.0 | 36.4 |
+| **Deserter** | 89.3 | 131.3 | 70.7 | 149.7 | 72.9 | 72.1 | **34.9** | **42.9** |
+| **Disowned Noble** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Eunuch *(+ Southern)*** | 91.6 | 125.9 | **89.9** | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Executioner *(+ Southern)*** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Farmhand** | **102.9** | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Fisherman *(+ Southern)*** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Flagellant** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Gambler *(+ Southern)*** | 91.6 | 134.9 | **89.9** | **164.9** | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Gladiator** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Gravedigger** | **102.9** | 134.9 | **89.9** | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Graverobber** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Hedge Knight** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Historian *(+ Southern)*** | 94.4 | 132.6 | **89.9** | 155.4 | 77.1 | 73.1 | 26.3 | 38.1 |
+| **Houndmaster** | **102.9** | 134.9 | 73.9 | 152.2 | 75.7 | **88.9** | 25.3 | 36.6 |
+| **Hunter** | 97.2 | **152.9** | 65.9 | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Indebted (Northern)** | **102.9** | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Indebted (Southern)** | **102.9** | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Indebted (Standard)** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Juggler *(+ Southern)*** | 91.6 | 134.9 | 73.9 | **164.9** | 75.7 | **88.9** | 25.3 | 36.6 |
+| **Killer on the Run** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Lumberjack** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Manhunter** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Mason** | 91.6 | **152.9** | 65.9 | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Messenger** | 91.6 | **152.9** | 73.9 | **164.9** | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Militia** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Miller** | 91.6 | **152.9** | 65.9 | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Miner** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Minstrel** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Monk** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Nomad (Melee)** | **102.9** | 131.3 | 70.7 | 149.7 | 72.9 | 72.1 | **34.9** | 35.3 |
+| **Nomad (Ranged)** | 91.6 | 125.9 | 65.9 | 152.2 | 72.9 | **88.9** | **34.9** | 36.6 |
+| **Oathtaker** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Peddler *(+ Southern)*** | 93.0 | 132.6 | 71.9 | 153.8 | 72.9 | 73.1 | **34.9** | 37.4 |
+| **Pimp** | **102.9** | 136.7 | 75.5 | **164.9** | 76.3 | 76.3 | 25.7 | 33.4 |
+| **Poacher** | 97.2 | **152.9** | 65.9 | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Raider** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Ratcatcher** | 91.6 | 134.9 | 73.9 | 152.2 | 75.7 | **88.9** | 25.3 | **42.9** |
+| **Refugee** | 91.6 | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | **42.9** |
+| **Retired Soldier** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Sellsword** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Servant *(+ Southern)*** | 91.2 | 136.0 | 74.9 | **164.9** | 78.2 | 75.8 | 27.0 | 36.4 |
+| **Shepherd *(+ Southern)*** | 91.6 | 125.9 | 65.9 | 152.2 | 72.9 | **88.9** | **34.9** | 36.6 |
+| **Squire** | 91.6 | **152.9** | 65.9 | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Swordmaster** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Tailor *(+ Southern)*** | 94.4 | 132.6 | 71.9 | 155.4 | 77.1 | **88.9** | 26.3 | 38.1 |
+| **Thief *(+ Southern)*** | 89.3 | 131.3 | 70.7 | **164.9** | 72.9 | 72.1 | **34.9** | 35.3 |
+| **Vagabond** | **102.9** | 131.3 | 70.7 | 149.7 | 72.9 | 72.1 | **34.9** | 35.3 |
+| **Wildman** | **102.9** | **152.9** | 73.9 | 152.2 | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Witchhunter** | 97.2 | 125.9 | **89.9** | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
 
 ### Vanilla Event & Origin Backgrounds — Expected Level 11
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Belly Dancer** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Companion (1H / Southern)** | **102.9** | **152.9** | 65.9 | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Companion (2H / Southern)** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Companion (Ranged / Southern)** | **102.9** | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | 33.4 |
-| **Converted Crusader** | 85.9 | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Converted Cultist** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Crusader** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Gladiator (Old)** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Gladiator (Origin)** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **King's Guard** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Lindwurm Slayer** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Monk Turned Flagellant** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Oathtaker (Old / Origin)** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Orc Slayer** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Pacified Flagellant** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Regent in Absentia** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
+| **Belly Dancer** | **102.9** | 136.7 | 75.5 | **164.9** | 76.3 | 76.3 | 25.7 | 33.4 |
+| **Companion (1H / Southern)** | 91.6 | **152.9** | 65.9 | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Companion (2H / Southern)** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Companion (Ranged / Southern)** | 97.2 | **152.9** | 65.9 | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Converted Crusader** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Converted Cultist** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Crusader** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Gladiator (Old)** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Gladiator (Origin)** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **King's Guard** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Lindwurm Slayer** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Monk Turned Flagellant** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Oathtaker (Old / Origin)** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Orc Slayer** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Pacified Flagellant** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Regent in Absentia** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
 
 ### Reforged Backgrounds — Expected Level 11
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Old Swordmaster** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Renowned Swordmaster** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | **42.9** |
+| **Old Swordmaster** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Renowned Swordmaster** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
 
 ### More Backgrounds & Events (XBE) Backgrounds — Expected Level 11
 
 | Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Arbalester** | 85.9 | 125.9 | 65.9 | 145.9 | 72.9 | **88.9** | **34.9** | **42.9** |
-| **Atilliator** | 85.9 | 125.9 | 65.9 | 145.9 | 72.9 | **88.9** | **34.9** | **42.9** |
-| **Barkeep** | **102.9** | 125.9 | **89.9** | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Berserker** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Blacksmith** | **102.9** | **152.9** | 65.9 | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Bodyguard** | **102.9** | 125.9 | **89.9** | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Bounty Hunter** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Carpenter** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Cartographer** | 85.9 | 125.9 | **89.9** | 145.9 | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Champion** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Cobbler** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Con Artist** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Cook** | **102.9** | **152.9** | **89.9** | **164.9** | 72.9 | 67.9 | 23.4 | 33.4 |
-| **Dissenter** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Drifter** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Druid** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Falconer** | 85.9 | 125.9 | 65.9 | **164.9** | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Fletcher** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Folk Hero** | **102.9** | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Gardener** | **102.9** | **152.9** | **89.9** | 145.9 | 72.9 | 67.9 | 23.4 | **42.9** |
-| **Hangman** | 85.9 | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Herbalist** | 85.9 | 125.9 | **89.9** | 145.9 | 72.9 | 67.9 | **34.9** | **42.9** |
-| **Lancer** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Leper** | **102.9** | 125.9 | **89.9** | 145.9 | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Locksmith** | **102.9** | 125.9 | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Master Archer** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Myrmidon** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Outlander** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Painter** | 85.9 | 125.9 | **89.9** | **164.9** | 72.9 | **88.9** | 23.4 | **42.9** |
-| **Paladin Commander** | 85.9 | 125.9 | **89.9** | 145.9 | **89.9** | 67.9 | 23.4 | **42.9** |
-| **Pirate** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Roofer** | 85.9 | **152.9** | 65.9 | **164.9** | 72.9 | 67.9 | **34.9** | 33.4 |
-| **Skirmisher** | **102.9** | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | 33.4 |
-| **Surgeon** | 85.9 | 125.9 | **89.9** | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Torturer** | **102.9** | 125.9 | 65.9 | **164.9** | **89.9** | 67.9 | 23.4 | 33.4 |
-| **Town Watchman** | 85.9 | 125.9 | 65.9 | 145.9 | **89.9** | **88.9** | 23.4 | **42.9** |
+| **Arbalester** | 91.6 | 125.9 | 65.9 | 152.2 | 72.9 | **88.9** | **34.9** | 36.6 |
+| **Atilliator** | 91.6 | 125.9 | 65.9 | 152.2 | 72.9 | **88.9** | **34.9** | 36.6 |
+| **Barkeep** | 91.6 | 125.9 | **89.9** | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Berserker** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Blacksmith** | 91.6 | **152.9** | 65.9 | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Bodyguard** | 91.6 | 125.9 | **89.9** | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Bounty Hunter** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Carpenter** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Cartographer** | 91.6 | 134.9 | **89.9** | 152.2 | 75.7 | 74.9 | 25.3 | **42.9** |
+| **Champion** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Cobbler** | 91.6 | **152.9** | 65.9 | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Con Artist** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Cook** | **102.9** | 136.7 | 75.5 | **164.9** | 76.3 | 76.3 | 25.7 | 33.4 |
+| **Dissenter** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Drifter** | **102.9** | 136.7 | 75.5 | 145.9 | 76.3 | 76.3 | 25.7 | **42.9** |
+| **Druid** | 97.2 | **152.9** | **89.9** | 158.6 | 72.9 | 67.9 | 23.4 | 39.7 |
+| **Falconer** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Fletcher** | 97.2 | **152.9** | 65.9 | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Folk Hero** | 91.6 | 125.9 | **89.9** | 152.2 | **89.9** | 67.9 | 23.4 | 36.6 |
+| **Gardener** | **102.9** | 136.7 | 75.5 | 145.9 | 76.3 | 76.3 | 25.7 | **42.9** |
+| **Hangman** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Herbalist** | 91.6 | 134.9 | **89.9** | 152.2 | 75.7 | 74.9 | 25.3 | **42.9** |
+| **Lancer** | 89.3 | 131.3 | 70.7 | **164.9** | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Leper** | 91.6 | 125.9 | **89.9** | 152.2 | 72.9 | 67.9 | **34.9** | 36.6 |
+| **Locksmith** | 89.3 | 131.3 | 70.7 | **164.9** | 72.9 | 72.1 | **34.9** | 35.3 |
+| **Master Archer** | 97.2 | **152.9** | 65.9 | 158.6 | 72.9 | **88.9** | 23.4 | 39.7 |
+| **Myrmidon** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Outlander** | 93.0 | 132.6 | 71.9 | 153.8 | **89.9** | 73.1 | 23.4 | 37.4 |
+| **Painter** | 91.6 | 134.9 | 73.9 | **164.9** | 75.7 | **88.9** | 25.3 | 36.6 |
+| **Paladin Commander** | 89.3 | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | **42.9** |
+| **Pirate** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Roofer** | 89.3 | 131.3 | 70.7 | **164.9** | 72.9 | 72.1 | **34.9** | 35.3 |
+| **Skirmisher** | 91.6 | 125.9 | 65.9 | 152.2 | **89.9** | **88.9** | 23.4 | 36.6 |
+| **Surgeon** | 91.6 | 134.9 | **89.9** | **164.9** | 75.7 | 74.9 | 25.3 | 36.6 |
+| **Torturer** | **102.9** | 131.3 | 70.7 | 149.7 | **89.9** | 72.1 | 23.4 | 35.3 |
+| **Town Watchman** | 89.3 | 131.3 | 70.7 | 149.7 | 72.9 | 72.1 | **34.9** | **42.9** |
 
 ---
 
@@ -404,71 +406,74 @@ Unlike the per-stat ceilings above (which assume one stat is leveled all 10 time
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Vanilla Lowborn** *(45 bgs)* | 54.5 | 97.0 | 36.6 | 105.8 | 52.3 | 37.9 | 3.1 | 3.0 | **390.2** | 349.3 | +4.50 |
 | **Vanilla Highborn** *(19 bgs)* | 55.0 | 95.4 | 41.1 | 106.0 | 60.3 | 40.6 | 6.2 | 3.5 | **407.9** | 363.8 | +4.50 |
-| **BB All Hireables** *(100 bgs)* | 62.1 | 103.8 | 42.2 | 112.7 | 57.8 | 40.9 | 4.2 | 4.1 | **427.7** | 382.8 | +4.70 |
-| ├─ **BB 4+2+1** *(Primary + Secondary + Tertiary, 50)* | 60.5 | 103.0 | 42.6 | 109.8 | 59.5 | 40.9 | 5.0 | 3.4 | **424.6** | 380.3 | +4.43 |
-| ├─ **BB 4+1+1** *(Primary + 2 Tertiary, 24)* | 63.5 | 95.0 | 35.0 | 117.3 | 60.5 | 37.0 | 4.4 | 4.4 | **417.1** | 375.7 | +4.44 |
-| └─ **BB 2+2+1+1** *(2 Secondary + 2 Tertiary, 26)* | 63.8 | 113.6 | 48.2 | 114.2 | 52.0 | 44.4 | 2.5 | 5.3 | **443.9** | 394.2 | +5.42 |
+| **BB All Hireables** *(100 bgs)* | 61.0 | 103.5 | 42.1 | 111.6 | 57.6 | 43.0 | 4.2 | 4.5 | **427.5** | 380.0 | +4.71 |
+| ├─ **BB `4+2` Sig** *(Primary + Secondary, 29)* | 58.9 | 101.9 | 41.6 | 109.7 | 59.0 | 42.5 | 5.2 | 4.0 | **422.9** | 376.4 | +4.43 |
+| ├─ **BB `4+1` Sig** *(Primary + Tertiary, 25)* | 60.8 | 99.3 | 38.7 | 111.9 | 60.6 | 40.2 | 4.3 | 4.5 | **420.4** | 375.8 | +4.42 |
+| ├─ **BB `2+2` Sig** *(2 Secondary, non-Primary, 11)* | 63.0 | 111.0 | 47.1 | 114.3 | 52.0 | 47.1 | 2.5 | 5.5 | **442.6** | 389.9 | +5.42 |
+| ├─ **BB `2+1` Sig** *(Secondary + Tertiary, 17)* | 62.7 | 108.2 | 45.1 | 112.5 | 54.0 | 45.5 | 3.6 | 4.7 | **436.2** | 386.0 | +5.10 |
+| ├─ **BB `1+1` Sig** *(2 Tertiary, 5)* | 64.6 | 103.9 | 42.6 | 113.4 | 54.4 | 43.5 | 3.8 | 5.2 | **431.4** | 382.7 | +5.02 |
+| └─ **BB 1-Stat Wildcards** *(12–16 builds, 13)* | 60.6 | 102.4 | 41.3 | 111.5 | 59.1 | 42.5 | 3.8 | 4.6 | **425.7** | 378.6 | +4.63 |
 
 ### Battleforged Fat-Neutral 2H *(MAtk×10, MDef×10, remaining 10 picks → Res/HP/Fat)*
 
 | Background | HP | Fat | Res | Ini | MAtk | MDef | Core-6 | Top-10% MAtk / MDef / HP |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **V: Hedge Knight** *(Highborn)* | 90.4 | 107.5 | 54.7 | 94.5 | 86.3 | 31.7 | **465.1** | 92.0 / 38.6 / 91.4 |
-| **V: Oathtaker** *(Highborn)* | 84.6 | 100.2 | 56.0 | 117.6 | 87.3 | 30.8 | **476.6** | 92.0 / 39.1 / 86.1 |
-| **V: Farmhand** *(Best Lowborn)* | 82.4 | 110.0 | 52.0 | 105.1 | 74.7 | 24.9 | **449.2** | 80.2 / 32.3 / 83.3 |
-| **BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★, HP★)* | 87.7 | 117.0 | 50.8 | 104.9 | 89.9 | 23.4 | **473.7** | 91.7 / 30.0 / 88.6 |
-| **BB: Oathtaker / Butcher** *(MAtk★, Res★, HP★)* | 97.6 | 98.9 | 56.6 | 105.0 | 89.9 | 23.3 | **471.3** | 91.6 / 29.7 / 99.1 |
-| **BB: Brawler / Gladiator** *(MAtk★, HP★, Ini★)* | 86.9 | 96.2 | 50.6 | 119.1 | 89.9 | 23.5 | **466.2** | 91.9 / 30.1 / 87.5 |
-| **BB: Mason / Squire** *(MDef★, Fat★, HP★)* | 87.7 | 117.0 | 50.8 | 105.0 | 72.9 | 34.9 | **468.3** | 77.5 / 39.4 / 88.7 |
-| **BB: Bodyguard / Barkeep** *(MDef★, Res★, HP★)* | 97.5 | 99.0 | 56.6 | 105.0 | 72.7 | 34.9 | **465.7** | 77.6 / 39.3 / 97.4 |
-| **BB: Thief / Locksmith** *(MDef★, HP★, Ini★)* | 86.8 | 96.4 | 50.6 | 119.0 | 72.8 | 34.9 | **460.6** | 77.5 / 39.6 / 88.0 |
-| **BB: Farmhand / Gravedigger** *(Fat★, Res★, HP★, RDef★)* | 100.8 | 117.0 | 56.6 | 105.1 | 72.7 | 23.4 | **475.7** | 77.3 / 29.3 / 100.8 |
+| **V: Hedge Knight** *(Highborn)* | 90.4 | 107.5 | 54.6 | 94.4 | 86.0 | 31.6 | **464.5** | 91.7 / 38.3 / 91.7 |
+| **V: Oathtaker** *(Highborn)* | 84.7 | 100.2 | 56.0 | 117.5 | 87.3 | 30.7 | **476.3** | 91.8 / 39.1 / 85.9 |
+| **V: Farmhand** *(Best Lowborn)* | 82.2 | 110.1 | 52.1 | 105.0 | 74.7 | 24.9 | **449.0** | 80.3 / 32.0 / 83.6 |
+| **BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★ +1 rnd)* | 77.3 | 117.0 | 51.8 | 109.4 | 89.8 | 23.4 | **468.7** | 92.0 / 29.1 / 83.3 |
+| **BB: Oathtaker / Butcher** *(MAtk★, Res★ +1 rnd)* | 87.0 | 99.4 | 56.5 | 109.7 | 89.8 | 23.4 | **466.0** | 91.7 / 29.6 / 92.7 |
+| **BB: Brawler / Gladiator** *(MAtk★, HP★ +1 rnd)* | 89.2 | 101.0 | 51.9 | 107.7 | 90.0 | 23.4 | **463.2** | 92.0 / 29.1 / 94.0 |
+| **BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)* | 77.3 | 117.0 | 51.8 | 109.9 | 72.9 | 34.9 | **463.8** | 77.5 / 38.8 / 83.1 |
+| **BB: Bodyguard / Barkeep** *(MDef★, Res★ +1 rnd)* | 86.9 | 99.7 | 56.6 | 109.5 | 73.1 | 35.0 | **460.7** | 77.4 / 38.9 / 93.9 |
+| **BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)* | 76.5 | 101.5 | 52.7 | 119.0 | 72.8 | 34.9 | **457.4** | 77.5 / 39.2 / 80.2 |
+| **BB: Farmhand / Wildman** *(Fat★, HP★ +1–2 rnd)* | 92.2 | 117.0 | 52.7 | 109.8 | 75.8 | 25.2 | **472.7** | 84.4 / 31.8 / 90.1 |
 
 ### Battleforged Berserker 2H *(MAtk×10, MDef×10, remaining 10 picks → Fat/HP/Res)*
 
 | Background | HP | Fat | Res | Ini | MAtk | MDef | Core-6 | Top-10% MAtk / MDef / Fat |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **V: Hedge Knight** *(Highborn)* | 79.4 | 125.9 | 49.7 | 94.6 | 86.3 | 31.6 | **467.5** | 91.6 / 39.1 / 128.3 |
-| **V: Wildman** *(Lowborn)* | 80.0 | 134.4 | 50.8 | 100.0 | 77.9 | 22.8 | **465.8** | 82.1 / 31.1 / 138.0 |
-| **BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★, HP★)* | 77.8 | 133.2 | 46.8 | 104.9 | 89.9 | 23.3 | **476.0** | 92.7 / 29.3 / 135.5 |
-| **BB: Fisherman / Raider** *(MAtk★, Fat★, Ini★)* | 68.3 | 130.4 | 46.5 | 119.0 | 89.9 | 23.4 | **477.5** | 92.5 / 29.1 / 133.0 |
-| **BB: Mason / Squire** *(MDef★, Fat★, HP★)* | 77.9 | 133.3 | 46.7 | 105.0 | 72.9 | 34.8 | **470.5** | 78.2 / 38.5 / 135.2 |
-| **BB: Wildman / Caravan Hand** *(Fat★, Res★, HP★, Ini★)* | 80.8 | 141.5 | 54.0 | 119.0 | 72.9 | 23.5 | **491.6** | 78.1 / 28.4 / 143.2 |
+| **V: Hedge Knight** *(Highborn)* | 79.5 | 125.6 | 49.8 | 94.5 | 86.3 | 31.8 | **467.6** | 92.2 / 39.0 / 127.9 |
+| **V: Wildman** *(Lowborn)* | 80.1 | 134.3 | 50.7 | 100.0 | 77.8 | 22.6 | **465.4** | 82.1 / 31.3 / 137.8 |
+| **BB: Hedge Knight / Lumberjack** *(MAtk★, Fat★ +1 rnd)* | 71.5 | 131.3 | 46.7 | 109.8 | 89.9 | 23.4 | **472.7** | 92.2 / 29.2 / 133.8 |
+| **BB: Raider / Adv. Noble** *(MAtk★ +2 rnd)* | 74.9 | 113.1 | 49.1 | 111.1 | 90.0 | 23.3 | **461.5** | 91.7 / 27.7 / 126.5 |
+| **BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)* | 71.6 | 131.2 | 46.6 | 109.9 | 72.9 | 34.9 | **467.1** | 78.2 / 38.5 / 134.3 |
+| **BB: Wildman / Farmhand** *(Fat★, HP★ +1–2 rnd)* | 78.8 | 135.7 | 49.1 | 109.6 | 75.8 | 25.4 | **474.5** | 84.0 / 32.1 / 135.4 |
 
 ### Nimble Dodge Duelist *(MAtk×10, MDef×10, remaining 10 picks → HP/Ini/Res)*
 
 | Background | HP | Fat | Res | Ini | MAtk | MDef | Core-6 | Top-10% MAtk / MDef / HP / Ini |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **V: Assassin** *(Highborn)* | 73.5 | 90.0 | 47.4 | 134.6 | 85.7 | 32.7 | **464.0** | 91.3 / 40.5 / 74.5 / 135.2 |
-| **V: Gladiator** *(Highborn)* | 81.4 | 95.0 | 45.0 | 111.3 | 86.2 | 31.8 | **450.7** | 91.5 / 39.3 / 82.6 / 113.4 |
-| **V: Thief** *(Lowborn)* | 79.6 | 95.0 | 44.8 | 121.8 | 74.6 | 31.8 | **447.6** | 79.6 / 39.6 / 80.2 / 123.5 |
-| **BB: Gladiator / Brawler** *(MAtk★, HP★, Ini★)* | 92.7 | 95.1 | 43.9 | 122.4 | 89.9 | 23.4 | **467.4** | 92.1 / 29.6 / 93.7 / 122.7 |
-| **BB: Assassin / Swordmaster** *(MAtk★, Ini★, RDef★)* | 75.0 | 95.1 | 44.4 | 127.4 | 89.8 | 23.5 | **455.2** | 92.2 / 29.4 / 76.4 / 128.7 |
-| **BB: Adv. Noble / Surgeon** *(MAtk★, Res★, Ini★)* | 79.5 | 94.9 | 54.0 | 133.3 | 89.9 | 23.4 | **475.1** | 91.8 / 29.6 / 80.1 / 134.3 |
-| **BB: Thief / Locksmith** *(MDef★, HP★, Ini★)* | 92.6 | 94.9 | 43.8 | 122.5 | 72.9 | 34.9 | **461.6** | 79.0 / 38.7 / 93.2 / 123.0 |
-| **BB: Peddler / Deserter** *(MDef★, Ini★, RDef★)* | 75.1 | 95.0 | 44.3 | 127.5 | 72.9 | 35.0 | **449.7** | 77.6 / 39.9 / 75.7 / 128.9 |
+| **V: Assassin** *(Highborn)* | 73.6 | 90.0 | 47.4 | 134.5 | 85.6 | 32.6 | **463.7** | 91.0 / 40.4 / 74.0 / 135.9 |
+| **V: Gladiator** *(Highborn)* | 81.1 | 95.0 | 45.0 | 111.7 | 86.3 | 31.9 | **451.1** | 91.7 / 39.2 / 81.5 / 113.5 |
+| **V: Thief** *(Lowborn)* | 79.5 | 95.0 | 44.8 | 122.1 | 74.7 | 31.9 | **448.0** | 79.9 / 39.8 / 80.4 / 123.1 |
+| **BB: Gladiator / Brawler** *(MAtk★, HP★ +1 rnd)* | 94.4 | 99.6 | 45.9 | 110.7 | 89.9 | 23.4 | **463.9** | 92.1 / 29.4 / 96.0 / 114.2 |
+| **BB: Assassin / Swordmaster** *(MAtk★, Ini★ +1 rnd)* | 79.4 | 99.1 | 46.2 | 127.7 | 89.8 | 23.4 | **465.5** | 91.7 / 29.1 / 82.9 / 129.7 |
+| **BB: Adv. Noble / Raider** *(MAtk★ +2 rnd)* | 84.0 | 100.3 | 46.6 | 117.4 | 89.8 | 23.4 | **461.5** | 91.7 / 29.1 / 87.4 / 121.3 |
+| **BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)* | 79.4 | 99.7 | 46.2 | 127.6 | 72.7 | 34.9 | **460.6** | 77.5 / 38.7 / 83.5 / 128.5 |
+| **BB: Deserter / Town Watchman** *(MDef★, RDef★ +1 rnd)* | 80.6 | 99.3 | 46.4 | 114.4 | 72.9 | 34.9 | **448.4** | 78.3 / 39.0 / 83.2 / 116.8 |
 
 ### Non-`MAtk+MDef` Specialists *(Archers, Hybrids, Bannermen, Megatanks)*
 
 | Archetype & Background | HP | Fat | Res | Ini | MAtk | RAtk | MDef | RDef | All-8 Sum |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Archer — V: Hunter** *(Highborn)* | 79.6 | 124.3 | 46.1 | 116.2 | 51.9 | 88.4 | 2.5 | 14.4 | **523.4** |
-| **Archer — V: Poacher** *(Lowborn)* | 78.7 | 121.3 | 45.5 | 113.8 | 52.9 | 80.9 | 2.5 | 11.6 | **507.2** |
-| **Archer — BB: Hunter / Poacher** *(Fat★, RAtk★, Ini★, RDef★)* | 78.5 | 129.0 | 46.2 | 132.1 | 52.0 | 89.0 | 2.5 | 23.8 | **553.1** |
-| **Archer — BB: Tailor / Beast Slayer** *(Fat★, RAtk★, HP★, Ini★)* | 86.3 | 130.6 | 46.3 | 140.1 | 52.1 | 88.8 | 2.5 | 15.9 | **562.6** |
-| **Archer — BB: Witchhunter / Anatomist** *(Res★, RAtk★, HP★, RDef★)* | 86.1 | 120.2 | 54.0 | 114.0 | 52.0 | 88.9 | 2.5 | 28.3 | **546.0** |
-| **Archer — BB: Bowyer** *(Res★, RAtk★, HP★, Ini★)* | 86.1 | 120.5 | 54.0 | 137.2 | 52.0 | 88.9 | 2.5 | 16.2 | **557.3** |
-| **Hybrid — V: Sellsword** *(Highborn)* | 72.6 | 104.3 | 45.6 | 104.9 | 86.5 | 80.8 | 13.9 | 8.9 | **517.5** |
-| **Hybrid — BB: Militia / Sellsword** *(MAtk★, RAtk★, HP★)* | 80.0 | 104.4 | 45.0 | 105.0 | 89.9 | 88.9 | 7.1 | 2.5 | **522.7** |
-| **Hybrid — BB: Juggler / Nomad (Ranged)** *(MDef★, RAtk★, Ini★)* | 70.3 | 102.3 | 43.2 | 119.0 | 72.8 | 88.8 | 15.2 | 2.4 | **514.1** |
-| **Banner — V: Adv. Noble** *(Highborn)* | 69.8 | 118.1 | 85.3 | 105.0 | 84.9 | 37.0 | 10.4 | -5.0 | **505.5** |
-| **Banner — V: Cultist** *(Lowborn)* | 69.7 | 118.8 | 80.2 | 105.1 | 74.7 | 37.0 | 3.8 | 2.5 | **491.7** |
-| **Banner — BB: Oathtaker / Butcher** *(MAtk★, Res★, HP★)* | 82.2 | 115.3 | 89.9 | 105.0 | 89.9 | 37.0 | 3.5 | 2.4 | **525.2** |
-| **Banner — BB: Adv. Noble / Surgeon** *(MAtk★, Res★, Ini★)* | 68.4 | 116.1 | 89.9 | 119.0 | 89.8 | 37.1 | 3.6 | 2.5 | **526.3** |
-| **Banner — BB: Cultist / Monk** *(Fat★, Res★, HP★, RDef★)* | 85.0 | 129.9 | 90.0 | 105.1 | 73.0 | 36.9 | 7.8 | 7.0 | **534.7** |
-| **Tank — V: Hedge Knight** *(Highborn)* | 97.1 | 130.8 | 62.1 | 94.6 | 62.5 | 36.9 | 31.8 | 2.5 | **518.2** |
-| **Tank — V: Thief** *(Lowborn)* | 83.7 | 120.3 | 56.1 | 116.0 | 52.1 | 37.0 | 31.9 | 9.0 | **506.0** |
-| **Tank — BB: Mason / Squire** *(MDef★, Fat★, HP★)* | 101.3 | 135.4 | 55.1 | 105.0 | 52.0 | 36.9 | 34.9 | 2.5 | **523.0** |
-| **Tank — BB: Bodyguard / Barkeep** *(MDef★, Res★, HP★)* | 101.3 | 118.0 | 69.4 | 105.0 | 52.1 | 37.0 | 34.9 | 2.5 | **520.1** |
-| **Tank — BB: Thief / Locksmith** *(MDef★, HP★, Ini★)* | 100.2 | 117.5 | 50.9 | 119.0 | 52.0 | 37.0 | 34.9 | 2.5 | **514.1** |
-| **Tank — BB: Farmhand / Gravedigger** *(Fat★, Res★, HP★, RDef★)* | 101.2 | 143.2 | 67.9 | 105.1 | 52.0 | 37.0 | 23.5 | 7.0 | **536.8** |
+| **Archer — V: Hunter** *(Highborn)* | 79.6 | 124.2 | 46.1 | 115.9 | 52.0 | 88.5 | 2.5 | 14.4 | **523.2** |
+| **Archer — V: Poacher** *(Lowborn)* | 78.9 | 121.5 | 45.4 | 114.1 | 53.0 | 80.7 | 2.4 | 11.3 | **507.3** |
+| **Archer — BB: Hunter / Poacher** *(Fat★, RAtk★ +2 rnd)* | 83.6 | 129.6 | 46.3 | 130.2 | 51.9 | 89.0 | 2.6 | 22.4 | **555.5** |
+| **Archer — BB: Beast Slayer / Houndmaster** *(RAtk★, HP★ +1–2 rnd)* | 86.1 | 123.5 | 48.8 | 123.0 | 54.2 | 89.0 | 3.5 | 18.6 | **546.7** |
+| **Archer — BB: Witchhunter / Bowyer** *(Res★, RAtk★ +2 rnd)* | 83.4 | 119.8 | 54.0 | 127.4 | 51.9 | 88.9 | 2.5 | 22.7 | **550.6** |
+| **Archer — BB: Tailor** *(RAtk★ +2–3 rnd)* | 81.8 | 121.8 | 48.1 | 123.1 | 55.2 | 88.9 | 4.0 | 18.6 | **541.4** |
+| **Hybrid — V: Sellsword** *(Highborn)* | 72.8 | 104.2 | 45.5 | 105.0 | 86.5 | 80.8 | 14.0 | 9.0 | **517.7** |
+| **Hybrid — BB: Militia / Sellsword** *(MAtk★, RAtk★ +1 rnd)* | 74.5 | 103.2 | 44.1 | 109.5 | 89.9 | 88.9 | 6.4 | 4.1 | **520.7** |
+| **Hybrid — BB: Shepherd / Nomad (Ranged)** *(MDef★, RAtk★ +1 rnd)* | 72.8 | 102.7 | 43.8 | 109.7 | 72.9 | 88.9 | 15.5 | 4.0 | **510.3** |
+| **Banner — V: Adv. Noble** *(Highborn)* | 70.0 | 118.0 | 85.1 | 105.1 | 84.9 | 37.0 | 10.3 | -5.0 | **505.4** |
+| **Banner — V: Cultist** *(Lowborn)* | 69.8 | 118.9 | 80.4 | 105.1 | 74.7 | 37.0 | 3.9 | 2.5 | **492.2** |
+| **Banner — BB: Oathtaker / Butcher** *(MAtk★, Res★ +1 rnd)* | 72.8 | 115.9 | 90.0 | 109.6 | 90.0 | 36.9 | 3.7 | 3.9 | **522.9** |
+| **Banner — BB: Minstrel / Monk / Cultist** *(Fat★, Res★ +2 rnd)* | 82.2 | 129.3 | 89.9 | 114.5 | 73.1 | 37.1 | 7.1 | 5.4 | **538.5** |
+| **Banner — BB: Historian** *(Res★ +2–3 rnd)* | 76.5 | 119.1 | 89.9 | 112.0 | 77.5 | 40.7 | 6.3 | 4.6 | **526.6** |
+| **Tank — V: Hedge Knight** *(Highborn)* | 97.1 | 130.8 | 62.0 | 94.5 | 62.5 | 37.0 | 31.7 | 2.5 | **518.2** |
+| **Tank — V: Thief** *(Lowborn)* | 83.3 | 120.0 | 56.1 | 115.9 | 51.9 | 37.0 | 31.9 | 8.9 | **505.0** |
+| **Tank — BB: Mason / Squire** *(MDef★, Fat★ +1 rnd)* | 88.2 | 138.2 | 55.9 | 109.7 | 52.0 | 36.9 | 35.0 | 3.8 | **519.8** |
+| **Tank — BB: Bodyguard / Barkeep** *(MDef★, Res★ +1 rnd)* | 87.9 | 118.8 | 71.7 | 109.4 | 52.0 | 36.8 | 34.8 | 4.1 | **515.6** |
+| **Tank — BB: Thief / Locksmith** *(MDef★, Ini★ +1 rnd)* | 84.6 | 123.4 | 57.4 | 119.0 | 52.0 | 40.3 | 34.9 | 3.4 | **515.0** |
+| **Tank — BB: Peddler** *(MDef★ +2 rnd)* | 89.7 | 123.7 | 57.3 | 110.7 | 52.1 | 41.1 | 34.9 | 4.4 | **513.9** |

@@ -25,8 +25,8 @@ if (::BalancedBackgrounds.hasMod("mod_reforged"))
 
 			if (::BalancedBackgrounds.Params.EnableOriginRebalance && _bro != null && _bro.getBackground() != null)
 			{
-				local profile = ::BalancedBackgrounds.Economy.getBackgroundProfile(_bro.getBackground());
-				if (profile != null && profile.Affinities.MeleeSkill > 0)
+				local effAff = ::BalancedBackgrounds.Economy.getActorEffectiveAffinities(_bro, _bro.getBackground(), false);
+				if (effAff != null && effAff.MeleeSkill > 0)
 				{
 					return false;
 				}

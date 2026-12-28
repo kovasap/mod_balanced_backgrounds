@@ -15,6 +15,7 @@ Usage:
 
 import argparse
 import glob
+import itertools
 import math
 import os
 import random
@@ -380,13 +381,43 @@ def expected_level_gain(k: str, t: int) -> float:
     return 0.5 * (lo + hi)
 
 
+def _build_maximal_profiles() -> list[frozenset[str]]:
+    prim = ["MeleeSkill", "MeleeDefense"]
+    sec = ["Stamina", "Bravery", "RangedSkill"]
+    tert = ["Hitpoints", "Initiative", "RangedDefense"]
+    out = []
+    for p in prim:
+        for s in sec:
+            for t in tert:
+                out.append(frozenset((p, s, t)))
+    for p in prim:
+        for t1, t2 in itertools.combinations(tert, 2):
+            out.append(frozenset((p, t1, t2)))
+    for s1, s2 in itertools.combinations(sec, 2):
+        for t1, t2 in itertools.combinations(tert, 2):
+            out.append(frozenset((s1, s2, t1, t2)))
+    return out
+
+
+MAXIMAL_PROFILES = _build_maximal_profiles()
+
+
+def roll_completed_affinities(sig_aff: dict, rng: random.Random) -> dict:
+    sig = frozenset(k for k in ATTR_KEYS if sig_aff[k] > 0)
+    matches = [m for m in MAXIMAL_PROFILES if sig <= m]
+    chosen = rng.choice(matches) if matches else sig
+    return {k: (1 if k in chosen else 0) for k in ATTR_KEYS}
+
+
 def simulate_recruit(bg: dict, params: dict, by_class: dict, by_id: dict, rng: random.Random, bros_hired: int = 0, hardened_hp: bool = True) -> dict:
     entry = get_bb_entry(bg, by_class, by_id)
+    eff_aff = roll_completed_affinities(entry["affinities"], rng) if not entry["all_arounder"] else entry["affinities"]
+    eff_entry = dict(entry, affinities=eff_aff)
     stats = {}
     for k in ATTR_KEYS:
-        lo, hi = get_stat_range(k, entry["affinities"][k], entry["all_arounder"], params, hardened_hp)
+        lo, hi = get_stat_range(k, eff_aff[k], entry["all_arounder"], params, hardened_hp)
         stats[k] = rng.randint(lo, hi)
-    talents = roll_bb_talents(entry, params, rng)
+    talents = roll_bb_talents(eff_entry, params, rng)
     level = roll_bb_level(bg, entry, params, rng)
 
     hire_table = params["HiringCostByBrosHired"]

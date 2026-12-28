@@ -140,8 +140,13 @@
 	}
 
 	// Build the 2-column HTML tooltip panel showing this background's `[Min - Max]` Base
-	// Attribute Ranges with stars for Favored (+1/+2) stats, red Xs for Disfavored (-1/-2)
-	// stats, All-Arounder status, and Highborn starting extra level-ups.
+	// Attribute Ranges:
+	//   - Hiring screen (`_hideRolledValues == true`): shows only the background's 1-2
+	//     Guaranteed Signature stats plus how many additional favored stats roll on hire
+	//     (never spoiling hidden rolled stats before hiring).
+	//   - Character screen (`_hideRolledValues == false`): shows the brother's full rolled
+	//     6- or 7-point profile (`BB_FavoredMask`) alongside rolled base values and a note
+	//     distinguishing Signature vs Rolled favored stats.
 	q.BB_getBackgroundInfoTooltip <- function( _hideRolledValues = true )
 	{
 		local p = ::BalancedBackgrounds.Params;
@@ -151,10 +156,25 @@
 		local container = this.getContainer();
 		local actor = (container != null) ? container.getActor() : null;
 		local baseProps = (!_hideRolledValues && actor != null) ? actor.getBaseProperties() : null;
+		local hasRolledMask = (!_hideRolledValues && actor != null && ("getFlags" in actor) && actor.getFlags() != null && actor.getFlags().has("BB_FavoredMask"));
+		local displayAff = _hideRolledValues
+			? profile.Affinities
+			: econ.getActorEffectiveAffinities(actor, this, false);
+
+		local shortLabels = {
+			Hitpoints     = "HP",
+			Stamina       = "Fat",
+			Bravery       = "Res",
+			Initiative    = "Ini",
+			MeleeSkill    = "MAtk",
+			RangedSkill   = "RAtk",
+			MeleeDefense  = "MDef",
+			RangedDefense = "RDef"
+		};
 
 		local function fmtCell( _img, _attrKey )
 		{
-			local aff = profile.Affinities[_attrKey];
+			local aff = displayAff[_attrKey];
 			local rng = econ.getAttributeRangeForStat(_attrKey, aff, profile.IsAllArounder);
 			local minVal = rng[0];
 			local maxVal = rng[1];
@@ -195,7 +215,11 @@
 			return format("<span class='bb-bg-affinities-item'><img class='bb-bg-attr-icon' src='coui://%s'/>%s<span class='%s'>[%i - %i]</span>%s</span>", _img, rolledHtml, rangeCls, minVal, maxVal, talentHtml);
 		}
 
-		local html = "<div class='bb-bg-affinities-header'>Base Attribute Ranges for this Background:</div>";
+		local headerText = _hideRolledValues
+			? "Guaranteed Signature Stats:"
+			: (hasRolledMask ? "Base Attribute Ranges (Rolled Profile):" : "Base Attribute Ranges for this Background:");
+
+		local html = "<div class='bb-bg-affinities-header'>" + headerText + "</div>";
 		html += "<div class='bb-bg-affinities-container'>";
 		html += fmtCell("gfx/ui/icons/health.png", "Hitpoints");
 		html += fmtCell("gfx/ui/icons/melee_skill.png", "MeleeSkill");
@@ -207,9 +231,58 @@
 		html += fmtCell("gfx/ui/icons/ranged_defense.png", "RangedDefense");
 		html += "</div>";
 
-		if (profile.IsAllArounder)
+		if (_hideRolledValues)
 		{
-			html += "<div class='bb-bg-affinities-note'><span class='bb-affinity-allaround-tag'>All-Arounder:</span> Slightly elevated stats across the board (random talents)</div>";
+			local summary = econ.getSignatureSummary(this);
+
+			if (summary.MaxRandom > 0)
+			{
+				local countStr = summary.MinRandom == summary.MaxRandom
+					? format("+%i random favored %s", summary.MinRandom, summary.MinRandom == 1 ? "stat" : "stats")
+					: format("+%i to +%i random favored stats", summary.MinRandom, summary.MaxRandom);
+				local detailStr = (!summary.HasPrimaryGuaranteed && !summary.CanRollPrimary)
+					? format("%i builds, non-Primary specialist", summary.OutcomeCount)
+					: format("%i possible 6-7 pt builds", summary.OutcomeCount);
+
+				html += format("<div class='bb-bg-affinities-note'><span class='bb-affinity-allaround-tag'>%s</span> on hire (%s)</div>", countStr, detailStr);
+			}
+		}
+		else if (hasRolledMask)
+		{
+			local sigNames = [];
+			local rolledNames = [];
+			local keyOrder = [ "MeleeSkill", "MeleeDefense", "Stamina", "Bravery", "RangedSkill", "Hitpoints", "Initiative", "RangedDefense" ];
+
+			foreach (k in keyOrder)
+			{
+				if (displayAff[k] > 0)
+				{
+					if (profile.Affinities[k] > 0)
+					{
+						sigNames.push(shortLabels[k]);
+					}
+					else
+					{
+						rolledNames.push(shortLabels[k]);
+					}
+				}
+			}
+
+			local joinNames = function( _arr )
+			{
+				local s = "";
+				for (local i = 0; i < _arr.len(); ++i)
+				{
+					if (i > 0) s += ", ";
+					s += _arr[i];
+				}
+				return s;
+			};
+
+			if (rolledNames.len() > 0 && sigNames.len() > 0)
+			{
+				html += format("<div class='bb-bg-affinities-note'>Signature: <span class='bb-range-favored'>%s</span> &nbsp;|&nbsp; Rolled: <span class='bb-affinity-allaround-tag'>%s</span></div>", joinNames(sigNames), joinNames(rolledNames));
+			}
 		}
 
 		if (p.EnableHighbornPendingLevels && this.getID() != "background.companion" && profile.PendingLevels != null)
@@ -223,7 +296,7 @@
 
 			if (originID == "scenario.militia")
 			{
-				html += "<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Peasant Militia:</span> No random bonus talent star beyond background's favored stats</div>";
+				html += "<div class='bb-bg-affinities-note'><span class='bb-range-disfavored'>Peasant Militia:</span> No random bonus talent star beyond favored stats</div>";
 			}
 			else if (originID == "scenario.manhunters" && this.getID() == "background.slave")
 			{
